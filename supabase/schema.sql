@@ -236,3 +236,17 @@ create policy "anon delete favorites"
 
 -- discovery_queue：只读开放给 anon；写入由发现脚本用 service_role key
 --（service_role 绕过 RLS）执行，不在此建 anon 写策略。
+
+-- ============================================================
+-- 7. 表级授权（GRANT）
+-- 说明：RLS 策略只是“放行条件”，角色还必须先有表级权限，
+-- 否则会报 permission denied for table。anon 读 4 张表，
+-- 写 submissions / favorites（删除只限 favorites）。
+-- ============================================================
+grant select on public.submissions to anon;
+grant select on public.effect_stats to anon;
+grant select on public.favorites to anon;
+grant select on public.discovery_queue to anon;
+grant insert on public.submissions to anon;
+grant insert on public.favorites to anon;
+grant delete on public.favorites to anon;
