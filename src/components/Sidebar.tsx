@@ -113,6 +113,16 @@ export default function Sidebar({
     }
   }, [activeCategory]);
 
+  // 全部折叠 / 全部展开：只要还有展开的目录，按钮就是“全部折叠”
+  const anyExpanded = expanded.size > 0;
+  const toggleAll = () => {
+    if (anyExpanded) {
+      setExpanded(new Set());
+    } else {
+      setExpanded(new Set(COMPONENT_CATEGORIES.map((c) => c.value)));
+    }
+  };
+
   const toggle = (c: ComponentCategory) => {
     setExpanded((prev) => {
       const next = new Set(prev);
@@ -156,7 +166,17 @@ export default function Sidebar({
 
       <div className="my-3 border-t border-neutral-200" />
 
-      <p className="px-3 pb-1 text-xs font-medium text-neutral-600">分类</p>
+      <div className="flex items-center justify-between px-3 pb-1">
+        <p className="text-xs font-medium text-neutral-600">分类</p>
+        <button
+          type="button"
+          onClick={toggleAll}
+          aria-label={anyExpanded ? '折叠全部目录' : '展开全部目录'}
+          className="rounded px-1.5 py-0.5 text-xs text-neutral-600 transition hover:bg-neutral-200 hover:text-neutral-900"
+        >
+          {anyExpanded ? '全部折叠' : '全部展开'}
+        </button>
+      </div>
 
       {COMPONENT_CATEGORIES.map((c) => {
         const cat = c.value;
