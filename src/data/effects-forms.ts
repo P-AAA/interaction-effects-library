@@ -2,20 +2,29 @@ import AddressPicker from '../demos/forms/AddressPicker';
 import AgreementCheckbox from '../demos/forms/AgreementCheckbox';
 import AmountInput from '../demos/forms/AmountInput';
 import AutocompleteInput from '../demos/forms/AutocompleteInput';
+import AutosaveInput from '../demos/forms/AutosaveInput';
 import CharCountInput from '../demos/forms/CharCountInput';
 import CheckboxGroup from '../demos/forms/CheckboxGroup';
 import ClearableInput from '../demos/forms/ClearableInput';
+import ColorSwatchInput from '../demos/forms/ColorSwatchInput';
+import ConditionalFormSection from '../demos/forms/ConditionalFormSection';
 import CreditCardInput from '../demos/forms/CreditCardInput';
 import DatePickerPopover from '../demos/forms/DatePickerPopover';
 import DateRangePicker from '../demos/forms/DateRangePicker';
+import DragNumberInput from '../demos/forms/DragNumberInput';
 import DualRangeSlider from '../demos/forms/DualRangeSlider';
+import ElasticStepperInput from '../demos/forms/ElasticStepperInput';
 import EmailSuffixSuggest from '../demos/forms/EmailSuffixSuggest';
+import EmojiPickerInput from '../demos/forms/EmojiPickerInput';
 import FileUploadCard from '../demos/forms/FileUploadCard';
 import FloatingLabelInput from '../demos/forms/FloatingLabelInput';
 import FormFillProgress from '../demos/forms/FormFillProgress';
 import FormValidation from '../demos/forms/FormValidation';
+import GlowBorderInput from '../demos/forms/GlowBorderInput';
 import ImageUploadPreview from '../demos/forms/ImageUploadPreview';
 import InertiaNumber from '../demos/forms/InertiaNumber';
+import InlineEditInput from '../demos/forms/InlineEditInput';
+import InputDissolve from '../demos/forms/InputDissolve';
 import InputShakeError from '../demos/forms/InputShakeError';
 import MarkedSlider from '../demos/forms/MarkedSlider';
 import MaskedInput from '../demos/forms/MaskedInput';
@@ -26,26 +35,37 @@ import MultiSelectTags from '../demos/forms/MultiSelectTags';
 import MultiStepForm from '../demos/forms/MultiStepForm';
 import NumberKeypad from '../demos/forms/NumberKeypad';
 import OtpInput from '../demos/forms/OtpInput';
+import OutlinedNotchInput from '../demos/forms/OutlinedNotchInput';
 import PasswordStrength from '../demos/forms/PasswordStrength';
 import PasswordVisibility from '../demos/forms/PasswordVisibility';
 import PhoneInput from '../demos/forms/PhoneInput';
 import PrefixSuffixInput from '../demos/forms/PrefixSuffixInput';
+import PricingSliderInput from '../demos/forms/PricingSliderInput';
 import QuantityStepper from '../demos/forms/QuantityStepper';
 import RadioGroup from '../demos/forms/RadioGroup';
 import RatingStarsInput from '../demos/forms/RatingStarsInput';
+import RecurrencePickerForm from '../demos/forms/RecurrencePickerForm';
 import RichTextToolbar from '../demos/forms/RichTextToolbar';
+import RulerPickerInput from '../demos/forms/RulerPickerInput';
 import SearchExpand from '../demos/forms/SearchExpand';
 import SearchHistory from '../demos/forms/SearchHistory';
 import SearchSuggest from '../demos/forms/SearchSuggest';
+import SegmentedFormControl from '../demos/forms/SegmentedFormControl';
 import SelectAllCheckbox from '../demos/forms/SelectAllCheckbox';
 import SelectDropdown from '../demos/forms/SelectDropdown';
 import SendCodeButton from '../demos/forms/SendCodeButton';
 import SliderCaptcha from '../demos/forms/SliderCaptcha';
 import SliderInput from '../demos/forms/SliderInput';
+import SortReorderForm from '../demos/forms/SortReorderForm';
 import SwitchFormItem from '../demos/forms/SwitchFormItem';
 import TagInput from '../demos/forms/TagInput';
 import TextareaAutogrow from '../demos/forms/TextareaAutogrow';
+import TickSliderInput from '../demos/forms/TickSliderInput';
 import TimePicker from '../demos/forms/TimePicker';
+import TimeScrubberInput from '../demos/forms/TimeScrubberInput';
+import TransferListForm from '../demos/forms/TransferListForm';
+import TypeformStyleForm from '../demos/forms/TypeformStyleForm';
+import UnderlineFocusInput from '../demos/forms/UnderlineFocusInput';
 import VoiceInputButton from '../demos/forms/VoiceInputButton';
 import WeekdayPicker from '../demos/forms/WeekdayPicker';
 import type { Effect } from '../types';
@@ -3750,6 +3770,1325 @@ export const effectsForms: Effect[] = [
 </body>
 </html>`,
     sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'underline-focus-input',
+    componentCategory: '输入与表单',
+    interactionType: '状态切换',
+    titleZh: '下划线聚焦输入框',
+    titleEn: 'Underline Focus Input',
+    description: '无边框输入框，聚焦时底部 2px 强调线从中心向两侧展开，标签同步上浮缩小。',
+    demoComponent: UnderlineFocusInput,
+    promptZh:
+      '输入框聚焦时，底部 2px 强调线在 300ms 内以 cubic-bezier(0.2,1.5,0.35,1) 弹簧曲线从 scaleX(0) 展开到 scaleX(1)，从中心向两侧生长；标签在 200ms 内从框内 14px 上浮到框顶 11px 并变为 #0284c7；失焦且为空时下划线与标签在 200ms 内复位。',
+    promptEn:
+      'On focus, the 2px accent underline grows from scaleX(0) to scaleX(1) within 300ms with cubic-bezier(0.2,1.5,0.35,1), expanding from the center outward; the label floats from 14px inside to 11px above in 200ms and turns #0284c7; on blur with empty content both reset within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .field { position: relative; width: 300px; }
+  .field input { width: 100%; box-sizing: border-box; padding: 10px 0; border: 0; border-bottom: 1px solid #d4d4d4; background: transparent; font-size: 14px; outline: none; }
+  .field label { position: absolute; left: 0; top: 10px; font-size: 14px; color: #a3a3a3; pointer-events: none; transition: all 200ms ease; }
+  .field input:focus + label, .field input:not(:placeholder-shown) + label { top: -12px; font-size: 11px; font-weight: 600; color: #0284c7; }
+  .line { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: #0ea5e9; transform: scaleX(0); transition: transform 300ms cubic-bezier(.2,1.5,.35,1); }
+  .field:focus-within .line { transform: scaleX(1); }
+  .note { margin-top: 16px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="field">
+      <input id="email" type="text" placeholder=" ">
+      <label for="email">邮箱地址</label>
+      <span class="line"></span>
+    </div>
+    <div class="note">聚焦时下划线从中心向两侧生长，300ms 弹簧曲线</div>
+  </div>
+</body>
+</html>`,
+    sourceUrl: 'https://animationpatterns.art/animations/animated-form-inputs/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'glow-border-input',
+    componentCategory: '输入与表单',
+    interactionType: '状态切换',
+    titleZh: '辉光边框输入框',
+    titleEn: 'Glow Border Input',
+    description: '聚焦时青→品红→琥珀渐变边框点亮并泛起彩色光晕，失焦后回到灰度。',
+    demoComponent: GlowBorderInput,
+    promptZh:
+      '输入框聚焦时，边框在 300ms 内从灰色渐变为青→品红→琥珀三色渐变，同时泛起 24px 青色光晕与 48px 品红光晕，饱和度从 0.4 升到 1；失焦时渐变与光晕在 300ms 内淡回灰度。',
+    promptEn:
+      'On focus, the border transitions from gray to a cyan → magenta → amber gradient within 300ms, while a 24px cyan glow and a 48px magenta glow bloom and saturation rises from 0.4 to 1; on blur the gradient and glow fade back to gray within 300ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .glow { width: 300px; padding: 2px; border-radius: 14px; background: linear-gradient(120deg, #d4d4d4, #d4d4d4); filter: saturate(.4); transition: background 300ms ease, filter 300ms ease, box-shadow 300ms ease; }
+  .glow:focus-within { background: linear-gradient(120deg, #22d3ee, #e879f9, #fbbf24); filter: saturate(1); box-shadow: 0 0 24px rgba(56,189,248,.45), 0 0 48px rgba(232,121,249,.2); }
+  .glow input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 0; border-radius: 12px; font-size: 14px; outline: none; }
+  .note { margin-top: 16px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="glow"><input type="text" placeholder="聚焦我，边框会发光"></div>
+    <div class="note">聚焦时渐变边框点亮并泛起彩色光晕，300ms 淡入</div>
+  </div>
+</body>
+</html>`,
+    sourceUrl: 'https://animationpatterns.art/animations/animated-form-inputs/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'outlined-notch-input',
+    componentCategory: '输入与表单',
+    interactionType: '状态切换',
+    titleZh: '缺口描边输入框',
+    titleEn: 'Outlined Notch Input',
+    description: 'Material 风格描边输入框，标签上浮时顶边自动留出缺口，聚焦边框加粗变蓝。',
+    demoComponent: OutlinedNotchInput,
+    promptZh:
+      '输入框聚焦或有内容时，标签在 200ms 内从框内 14px 上浮到顶边 11px，同时顶边为标签留出等宽缺口；边框聚焦时从 1px #d4d4d4 变为 2px #0ea5e9，标签同步变为 #0284c7；失焦且为空时标签落回框内、缺口在 200ms 内闭合。',
+    promptEn:
+      'When the field is focused or has content, the label floats from 14px inside to 11px on the top edge within 200ms, while the top border opens a notch exactly as wide as the label; the focused border changes from 1px #d4d4d4 to 2px #0ea5e9 and the label turns #0284c7; on blur with empty content the label falls back inside and the notch closes within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .notch { width: 300px; margin: 0; padding: 0 12px 4px; border: 1px solid #d4d4d4; border-radius: 12px; background: #fff; transition: border-color 200ms ease; }
+  .notch:focus-within, .notch.filled { border: 2px solid #0ea5e9; padding: 0 11px 3px; }
+  .notch legend { padding: 0 4px; font-size: 11px; font-weight: 600; color: #a3a3a3; max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width 200ms ease, color 200ms ease; }
+  .notch:focus-within legend, .notch.filled legend { max-width: 80px; color: #0284c7; }
+  .notch input { width: 100%; box-sizing: border-box; border: 0; padding: 8px 0; font-size: 14px; outline: none; }
+  .note { margin-top: 16px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <fieldset class="notch" id="notch">
+      <legend>用户名</legend>
+      <input type="text" placeholder="用户名" id="input">
+    </fieldset>
+    <div class="note">聚焦时标签上浮进顶边缺口，边框加粗变蓝</div>
+  </div>
+<script>
+  var f = document.getElementById('notch');
+  var i = document.getElementById('input');
+  i.addEventListener('input', function () { f.classList.toggle('filled', !!i.value); });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://animationpatterns.art/animations/animated-form-inputs/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'color-swatch-input',
+    componentCategory: '输入与表单',
+    interactionType: '状态切换',
+    titleZh: '颜色选择输入框',
+    titleEn: 'Color Swatch Input',
+    description: '点色块选中颜色，黑色圆环以弹簧滑到新色块，顶部预览区颜色 300ms 平滑过渡。',
+    demoComponent: ColorSwatchInput,
+    promptZh:
+      '点击任一色块时，黑色选中圆环以 spring(stiffness:400, damping:28) 滑到该色块，顶部预览区背景色在 300ms 内以 ease-out 平滑过渡到新颜色，色值文字同步更新为大写十六进制；悬停色块放大 1.1 倍，按下缩到 0.9。',
+    promptEn:
+      'Tapping a swatch slides the black selection ring to it with spring(stiffness:400, damping:28), while the preview area background eases to the new color within 300ms with ease-out and the hex label updates to uppercase; hovering a swatch scales it to 1.1, pressing to 0.9.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .preview { display: flex; justify-content: space-between; align-items: center; width: 300px; box-sizing: border-box; padding: 20px 16px; border-radius: 12px; background: #0ea5e9; color: #fff; font-size: 14px; font-weight: 600; transition: background 300ms ease-out; }
+  .preview code { padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,.2); font-size: 12px; }
+  .row { display: flex; gap: 12px; margin-top: 16px; justify-content: center; }
+  .sw { position: relative; width: 36px; height: 36px; border: 0; border-radius: 50%; cursor: pointer; transition: transform 150ms ease; }
+  .sw:hover { transform: scale(1.1); }
+  .sw:active { transform: scale(.9); }
+  .sw.sel::after { content: ''; position: absolute; inset: -6px; border: 2px solid #171717; border-radius: 50%; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="preview" id="preview"><span>当前颜色</span><code id="code">#0EA5E9</code></div>
+    <div class="row" id="row"></div>
+  </div>
+<script>
+  var colors = ['#0ea5e9', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+  var row = document.getElementById('row');
+  var preview = document.getElementById('preview');
+  var code = document.getElementById('code');
+  colors.forEach(function (c) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sw' + (c === colors[0] ? ' sel' : '');
+    b.style.background = c;
+    b.setAttribute('aria-label', '选择颜色 ' + c);
+    b.addEventListener('click', function () {
+      row.querySelectorAll('.sw').forEach(function (x) { x.classList.remove('sel'); });
+      b.classList.add('sel');
+      preview.style.background = c;
+      code.textContent = c.toUpperCase();
+    });
+    row.appendChild(b);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'http://vibary.ai/category/forms',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'segmented-form-control',
+    componentCategory: '输入与表单',
+    interactionType: '状态切换',
+    titleZh: '分段选择表单',
+    titleEn: 'Segmented Form Control',
+    description: 'iOS 风格分段选择器，白色胶囊高亮以弹簧滑动跟随所选段并自适应宽度。',
+    demoComponent: SegmentedFormControl,
+    promptZh:
+      '点击某一段时，白色胶囊高亮以 spring(stiffness:400, damping:32) 在约 300ms 内滑动到该段并自适应其宽度，所选段文字变为 #171717，未选段为 #737373；下方文字同步显示当前所选视图。',
+    promptEn:
+      'Tapping a segment slides the white capsule highlight to it with spring(stiffness:400, damping:32) in ~300ms, resizing to that segment width; the selected label turns #171717 while unselected ones stay #737373; the caption below updates to the chosen view.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .seg { position: relative; display: flex; padding: 4px; border-radius: 999px; background: #e5e5e5; }
+  .pill { position: absolute; top: 4px; bottom: 4px; border-radius: 999px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); transition: left 300ms cubic-bezier(.34,1.3,.64,1), width 300ms cubic-bezier(.34,1.3,.64,1); }
+  .seg button { position: relative; z-index: 1; border: 0; background: none; padding: 8px 20px; font-size: 14px; font-weight: 500; color: #737373; cursor: pointer; }
+  .seg button.sel { color: #171717; }
+  .note { margin-top: 16px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="seg" id="seg">
+      <span class="pill" id="pill"></span>
+      <button type="button" class="sel">日视图</button>
+      <button type="button">周视图</button>
+      <button type="button">月视图</button>
+      <button type="button">年视图</button>
+    </div>
+    <div class="note" id="note">当前按「日」查看</div>
+  </div>
+<script>
+  var seg = document.getElementById('seg');
+  var pill = document.getElementById('pill');
+  var note = document.getElementById('note');
+  var btns = Array.prototype.slice.call(seg.querySelectorAll('button'));
+  function place(btn) {
+    pill.style.left = btn.offsetLeft + 'px';
+    pill.style.width = btn.offsetWidth + 'px';
+  }
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      btns.forEach(function (x) { x.classList.remove('sel'); });
+      b.classList.add('sel');
+      place(b);
+      note.textContent = '当前按「' + b.textContent.replace('视图', '') + '」查看';
+    });
+  });
+  place(btns[0]);
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://gsapvault.com/ui-elements/category/inputs-controls',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'inline-edit-input',
+    componentCategory: '输入与表单',
+    interactionType: '状态切换',
+    titleZh: '行内编辑输入框',
+    titleEn: 'Inline Edit Input',
+    description: '点文字就地变成输入框，回车或失焦保存并打勾确认，Esc 取消恢复原值。',
+    demoComponent: InlineEditInput,
+    promptZh:
+      '点击文字时它在 180ms 内以 ease-out 淡入变为带蓝框的输入框并自动聚焦、全选文字；按回车或失焦保存新值，下方显示“已保存为…”并在 1200ms 后消失；按 Esc 取消并恢复原值。',
+    promptEn:
+      'Clicking the text turns it in place into a blue-bordered input within 180ms with ease-out, auto-focusing and selecting the text; pressing Enter or blurring saves the new value and shows "Saved as…" below, fading after 1200ms; pressing Esc cancels and restores the original value.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .view { width: 300px; padding: 10px 12px; border: 1px solid transparent; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; transition: border-color 150ms ease, background 150ms ease; }
+  .view:hover { border-color: #d4d4d4; background: #fff; }
+  .view span { float: right; font-size: 12px; font-weight: 400; color: #a3a3a3; }
+  .edit { display: none; width: 300px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #0ea5e9; border-radius: 12px; background: #fff; font-size: 14px; outline: none; box-shadow: 0 0 0 3px rgba(14,165,233,.2); animation: fade 180ms ease-out; }
+  @keyframes fade { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+  .note { margin-top: 16px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="view" id="view">我的项目名称 <span>点击编辑</span></div>
+    <input class="edit" id="edit" type="text">
+    <div class="note" id="note">点文字就地编辑，回车保存，Esc 取消</div>
+  </div>
+<script>
+  var view = document.getElementById('view');
+  var edit = document.getElementById('edit');
+  var note = document.getElementById('note');
+  view.addEventListener('click', function () {
+    edit.value = view.firstChild.textContent.trim();
+    view.style.display = 'none';
+    edit.style.display = 'block';
+    edit.focus();
+    edit.select();
+  });
+  function save() {
+    var v = edit.value.trim();
+    if (v) view.firstChild.textContent = v + ' ';
+    view.style.display = 'block';
+    edit.style.display = 'none';
+    note.textContent = '已保存为「' + view.firstChild.textContent.trim() + '」';
+  }
+  edit.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') save();
+    if (e.key === 'Escape') { view.style.display = 'block'; edit.style.display = 'none'; }
+  });
+  edit.addEventListener('blur', save);
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://reactmotionkit.com/docs/components/category/forms',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'autosave-input',
+    componentCategory: '输入与表单',
+    interactionType: '状态切换',
+    titleZh: '自动保存输入框',
+    titleEn: 'Autosave Input',
+    description: '停止输入 800ms 后自动保存，边框泛起一次绿色脉冲并写下保存时间。',
+    demoComponent: AutosaveInput,
+    promptZh:
+      '输入时状态显示“输入中…”；停止输入 800ms 后状态变为“正在保存…”，400ms 后写入当前时间并显示“已自动保存于 HH:MM:SS”，同时边框泛起一次 600ms 的绿色脉冲环从 0 扩散到 6px 后消失。',
+    promptEn:
+      'While typing the status reads "Typing…"; 800ms after typing stops it changes to "Saving…", then after 400ms writes the current time as "Autosaved at HH:MM:SS" while the border emits one 600ms green pulse ring expanding from 0 to 6px and fading out.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  input { width: 300px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d4d4d4; border-radius: 12px; background: #fff; font-size: 14px; outline: none; }
+  input:focus { border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14,165,233,.2); }
+  input.pulse { animation: pulse 600ms ease-out; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.45); } 100% { box-shadow: 0 0 0 6px rgba(34,197,94,0); } }
+  .note { margin-top: 12px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <input id="input" type="text" placeholder="输入内容，停下 800ms 自动保存">
+    <div class="note" id="note">尚未输入</div>
+  </div>
+<script>
+  var input = document.getElementById('input');
+  var note = document.getElementById('note');
+  var timer = null;
+  input.addEventListener('input', function () {
+    note.textContent = '输入中…';
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () {
+      note.textContent = '正在保存…';
+      setTimeout(function () {
+        var now = new Date();
+        var t = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+        note.textContent = '已自动保存于 ' + t;
+        input.classList.remove('pulse');
+        void input.offsetWidth;
+        input.classList.add('pulse');
+      }, 400);
+    }, 800);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'http://vibary.ai/category/forms',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'conditional-form-section',
+    componentCategory: '输入与表单',
+    interactionType: '展开/折叠',
+    titleZh: '条件展开表单',
+    titleEn: 'Conditional Form Section',
+    description: '选“需要发票”后发票信息区以 250ms 高度动画展开，未选时收起隐藏。',
+    demoComponent: ConditionalFormSection,
+    promptZh:
+      '点击“需要发票”时，下方发票抬头与纳税人识别号字段区在 250ms 内以 ease-out 从高度 0、透明度 0 展开到自适应高度、透明度 1；切回“不需要”时在 250ms 内收起；按钮切换带 150ms 按压缩放。',
+    promptEn:
+      'Tapping "Need invoice" expands the invoice title and tax ID fields below from height 0 and opacity 0 to auto height and opacity 1 within 250ms with ease-out; switching back to "No invoice" collapses them in 250ms; the toggle buttons scale down on press within 150ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { width: 300px; padding: 16px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+  .card b { font-size: 14px; }
+  .opts { display: flex; gap: 8px; margin-top: 10px; }
+  .opts button { border: 1px solid #d4d4d4; border-radius: 999px; background: #fff; padding: 6px 16px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 150ms ease; }
+  .opts button:active { transform: scale(.95); }
+  .opts button.sel { border-color: #0ea5e9; background: #f0f9ff; color: #0369a1; }
+  .extra { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 250ms ease-out, opacity 250ms ease-out; }
+  .extra.open { max-height: 140px; opacity: 1; }
+  .extra .inner { margin-top: 12px; padding-top: 12px; border-top: 1px solid #f5f5f5; }
+  .extra input { display: block; width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 8px 12px; border: 1px solid #d4d4d4; border-radius: 8px; font-size: 14px; outline: none; }
+  .extra input:focus { border-color: #0ea5e9; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <b>是否需要开具发票？</b>
+    <div class="opts">
+      <button type="button" class="sel" id="no">不需要</button>
+      <button type="button" id="yes">需要发票</button>
+    </div>
+    <div class="extra" id="extra">
+      <div class="inner">
+        <input type="text" placeholder="发票抬头">
+        <input type="text" placeholder="纳税人识别号">
+      </div>
+    </div>
+  </div>
+<script>
+  var no = document.getElementById('no');
+  var yes = document.getElementById('yes');
+  var extra = document.getElementById('extra');
+  no.addEventListener('click', function () { no.classList.add('sel'); yes.classList.remove('sel'); extra.classList.remove('open'); });
+  yes.addEventListener('click', function () { yes.classList.add('sel'); no.classList.remove('sel'); extra.classList.add('open'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'http://vibary.ai/category/forms',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'typeform-style-form',
+    componentCategory: '输入与表单',
+    interactionType: '展开/折叠',
+    titleZh: '问答式表单',
+    titleEn: 'Typeform Style Form',
+    description: '一次只问一题，卡片 250ms 从右侧滑入，顶部进度条随回答推进，答完汇总。',
+    demoComponent: TypeformStyleForm,
+    promptZh:
+      '每题卡片在 250ms 内以 ease-out 从 x 偏移 48px、透明度 0 滑入，离开时向左滑出；顶部进度条按“已答题数 / 3”在 300ms 内平滑推进；最后一题提交后显示汇总卡片，可一键再答一次；回车可直接进入下一题。',
+    promptEn:
+      'Each question card slides in within 250ms with ease-out from x offset 48px and opacity 0, and exits sliding left; the top progress bar advances smoothly in 300ms by answered / 3; after the last question a summary card appears with a restart button; pressing Enter moves to the next question.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .box { width: 300px; }
+  .track { height: 6px; border-radius: 999px; background: #e5e5e5; overflow: hidden; margin-bottom: 12px; }
+  .fill { height: 100%; width: 0; background: #0ea5e9; transition: width 300ms ease; }
+  .card { padding: 16px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.05); animation: slide 250ms ease-out; }
+  @keyframes slide { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
+  .card small { color: #a3a3a3; font-size: 11px; }
+  .card b { display: block; margin: 4px 0 12px; font-size: 14px; }
+  .card input { width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid #d4d4d4; border-radius: 8px; font-size: 14px; outline: none; }
+  .card input:focus { border-color: #0ea5e9; }
+  .row { display: flex; justify-content: space-between; margin-top: 12px; }
+  .row button { border: 0; border-radius: 999px; padding: 6px 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .back { background: none; color: #737373; }
+  .next { background: #171717; color: #fff; }
+  .next:disabled { opacity: .3; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="card" id="card"></div>
+  </div>
+<script>
+  var qs = [
+    { q: '你叫什么名字？', p: '输入你的名字' },
+    { q: '你目前的职业是？', p: '如：产品经理' },
+    { q: '今年最想实现的目标？', p: '一句话描述' }
+  ];
+  var answers = ['', '', ''];
+  var step = 0;
+  var card = document.getElementById('card');
+  var fill = document.getElementById('fill');
+  function progress() {
+    fill.style.width = (answers.filter(function (a) { return a; }).length / qs.length * 100) + '%';
+  }
+  function render() {
+    progress();
+    if (step >= qs.length) {
+      card.innerHTML = '';
+      var done = document.createElement('div');
+      done.innerHTML = '<b>已完成，谢谢 ' + (answers[0] || '你') + '！</b><div style="font-size:12px;color:#737373;line-height:1.8">职业：' + (answers[1] || '未填') + '<br>目标：' + (answers[2] || '未填') + '</div>';
+      var again = document.createElement('button');
+      again.className = 'next';
+      again.style.marginTop = '12px';
+      again.textContent = '再答一次';
+      again.addEventListener('click', function () { answers = ['', '', '']; step = 0; render(); });
+      card.appendChild(done);
+      card.appendChild(again);
+      return;
+    }
+    card.innerHTML = '';
+    var small = document.createElement('small');
+    small.textContent = '第 ' + (step + 1) + ' / ' + qs.length + ' 题';
+    var b = document.createElement('b');
+    b.textContent = qs[step].q;
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = qs[step].p;
+    input.value = answers[step];
+    input.addEventListener('input', function () { answers[step] = input.value; next.disabled = !input.value.trim(); progress(); });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && input.value.trim()) { step++; render(); } });
+    var row = document.createElement('div');
+    row.className = 'row';
+    var back = document.createElement('button');
+    back.className = 'back';
+    back.textContent = '← 上一题';
+    back.disabled = step === 0;
+    back.addEventListener('click', function () { step--; render(); });
+    var next = document.createElement('button');
+    next.className = 'next';
+    next.textContent = step === qs.length - 1 ? '提交 ✓' : '下一题 →';
+    next.disabled = !answers[step].trim();
+    next.addEventListener('click', function () { step++; render(); });
+    row.appendChild(back);
+    row.appendChild(next);
+    card.appendChild(small);
+    card.appendChild(b);
+    card.appendChild(input);
+    card.appendChild(row);
+    setTimeout(function () { input.focus(); }, 50);
+  }
+  render();
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://vibecodecomponents.com/form-components',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'ruler-picker-input',
+    componentCategory: '输入与表单',
+    interactionType: '拖拽/滑动',
+    titleZh: '刻度尺选择输入框',
+    titleEn: 'Ruler Picker Input',
+    description: '横向拖动刻度尺选 0–100 的值，中央蓝色指针锁定数值，松手吸附到整数。',
+    demoComponent: RulerPickerInput,
+    promptZh:
+      '左右拖动刻度尺时，顶部大号数字实时跟随中央指针所指刻度变化；每 5 格一根中刻度、每 10 格一根长刻度并标注数字；松手后刻度尺在 200ms 内平滑滚动吸附到最近整数刻度。',
+    promptEn:
+      'Dragging the ruler horizontally updates the large number live to the value under the fixed center needle; medium ticks appear every 5 units and long labeled ticks every 10; on release the ruler scrolls smoothly within 200ms to snap to the nearest integer tick.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .num { text-align: center; font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .num small { font-size: 12px; font-weight: 400; color: #a3a3a3; }
+  .wrap { position: relative; width: 300px; margin-top: 12px; }
+  .needle { position: absolute; left: 50%; top: 0; z-index: 2; width: 2px; height: 100%; background: #0ea5e9; transform: translateX(-50%); }
+  .ruler { display: flex; height: 64px; overflow-x: auto; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; scrollbar-width: none; }
+  .ruler::-webkit-scrollbar { display: none; }
+  .tick { flex: 0 0 8px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 8px; }
+  .tick i { display: block; width: 1px; background: #d4d4d4; }
+  .tick span { margin-top: 4px; font-size: 9px; color: #a3a3a3; }
+  .note { margin-top: 12px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="num"><span id="num">42</span> <small>/ 100</small></div>
+    <div class="wrap">
+      <div class="needle"></div>
+      <div class="ruler" id="ruler"></div>
+    </div>
+    <div class="note">拖动刻度尺，松手吸附到最近整数</div>
+  </div>
+<script>
+  var ruler = document.getElementById('ruler');
+  var num = document.getElementById('num');
+  var pad = document.createElement('div');
+  pad.style.cssText = 'flex:0 0 150px';
+  ruler.appendChild(pad);
+  for (var t = 0; t <= 100; t++) {
+    var d = document.createElement('div');
+    d.className = 'tick';
+    var h = t % 10 === 0 ? 32 : t % 5 === 0 ? 20 : 12;
+    d.innerHTML = '<i style="height:' + h + 'px"></i>' + (t % 10 === 0 ? '<span>' + t + '</span>' : '');
+    ruler.appendChild(d);
+  }
+  var pad2 = document.createElement('div');
+  pad2.style.cssText = 'flex:0 0 150px';
+  ruler.appendChild(pad2);
+  var snapTimer = null;
+  function value() {
+    var center = ruler.scrollLeft + ruler.clientWidth / 2 - 150;
+    return Math.max(0, Math.min(100, Math.round(center / 8)));
+  }
+  ruler.addEventListener('scroll', function () {
+    num.textContent = value();
+    if (snapTimer) clearTimeout(snapTimer);
+    snapTimer = setTimeout(function () {
+      ruler.scrollTo({ left: 150 + value() * 8 - ruler.clientWidth / 2, behavior: 'smooth' });
+    }, 120);
+  });
+  ruler.scrollLeft = 150 + 42 * 8 - ruler.clientWidth / 2;
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://www.nexus-ui.com/components/category/inputs-controls',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'time-scrubber-input',
+    componentCategory: '输入与表单',
+    interactionType: '拖拽/滑动',
+    titleZh: '时间刻度选择输入框',
+    titleEn: 'Time Scrubber Input',
+    description: '拖动 24 小时时间标尺，固定指针划过刻度，顶部天空贴片随时间在夜晚/清晨/白天间变色。',
+    demoComponent: TimeScrubberInput,
+    promptZh:
+      '横向拖动时间标尺时，每 15 分钟一格，中央指针所指时间实时显示为 HH:MM；顶部贴片按时间段在 300ms 内变色：0–6 点深蓝夜晚、6–10 点橙色清晨、10–18 点浅蓝白天；松手后 200ms 吸附到最近 15 分钟刻度。',
+    promptEn:
+      'Dragging the time ruler horizontally moves in 15-minute steps, with the time under the fixed center needle shown live as HH:MM; the sky chip recolors within 300ms by period — dark-blue night 00–06, orange dawn 06–10, light-blue day 10–18; on release it snaps to the nearest 15-minute tick within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .sky { display: flex; justify-content: space-between; align-items: center; width: 300px; box-sizing: border-box; padding: 12px 16px; border-radius: 12px; background: #38bdf8; color: #fff; transition: background 300ms ease; }
+  .sky b { font-size: 24px; font-variant-numeric: tabular-nums; }
+  .sky span { padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.2); font-size: 12px; }
+  .wrap { position: relative; width: 300px; margin-top: 12px; }
+  .needle { position: absolute; left: 50%; top: 0; z-index: 2; width: 2px; height: 100%; background: #0ea5e9; transform: translateX(-50%); }
+  .ruler { display: flex; height: 56px; overflow-x: auto; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; scrollbar-width: none; }
+  .ruler::-webkit-scrollbar { display: none; }
+  .tick { flex: 0 0 24px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 8px; }
+  .tick i { display: block; width: 1px; background: #d4d4d4; }
+  .tick span { margin-top: 4px; font-size: 9px; color: #a3a3a3; }
+  .note { margin-top: 12px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="sky" id="sky"><b id="time">09:00</b><span id="label">白天</span></div>
+    <div class="wrap">
+      <div class="needle"></div>
+      <div class="ruler" id="ruler"></div>
+    </div>
+    <div class="note">拖动时间标尺，每 15 分钟一格，松手吸附</div>
+  </div>
+<script>
+  var ruler = document.getElementById('ruler');
+  var timeEl = document.getElementById('time');
+  var label = document.getElementById('label');
+  var sky = document.getElementById('sky');
+  var pad = document.createElement('div');
+  pad.style.cssText = 'flex:0 0 150px';
+  ruler.appendChild(pad);
+  for (var t = 0; t < 96; t++) {
+    var m = t * 15;
+    var d = document.createElement('div');
+    d.className = 'tick';
+    var hour = m % 60 === 0;
+    d.innerHTML = '<i style="height:' + (hour ? 28 : 16) + 'px"></i>' + (hour ? '<span>' + String(m / 60).padStart(2, '0') + '</span>' : '');
+    ruler.appendChild(d);
+  }
+  var pad2 = document.createElement('div');
+  pad2.style.cssText = 'flex:0 0 150px';
+  ruler.appendChild(pad2);
+  function step() {
+    var center = ruler.scrollLeft + ruler.clientWidth / 2 - 150;
+    return Math.max(0, Math.min(95, Math.round(center / 24)));
+  }
+  function paint() {
+    var s = step();
+    var m = s * 15;
+    var hh = String(Math.floor(m / 60)).padStart(2, '0');
+    var mm = String(m % 60).padStart(2, '0');
+    timeEl.textContent = hh + ':' + mm;
+    if (m < 360) { sky.style.background = '#1e293b'; label.textContent = '夜晚'; }
+    else if (m < 600) { sky.style.background = '#fb923c'; label.textContent = '清晨'; }
+    else if (m < 1080) { sky.style.background = '#38bdf8'; label.textContent = '白天'; }
+    else { sky.style.background = '#1e293b'; label.textContent = '夜晚'; }
+  }
+  var snapTimer = null;
+  ruler.addEventListener('scroll', function () {
+    paint();
+    if (snapTimer) clearTimeout(snapTimer);
+    snapTimer = setTimeout(function () {
+      ruler.scrollTo({ left: 150 + step() * 24 - ruler.clientWidth / 2, behavior: 'smooth' });
+    }, 120);
+  });
+  ruler.scrollLeft = 150 + 36 * 24 - ruler.clientWidth / 2;
+  paint();
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://www.nexus-ui.com/components/category/inputs-controls',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'tick-slider-input',
+    componentCategory: '输入与表单',
+    interactionType: '拖拽/滑动',
+    titleZh: '刻度条滑块输入框',
+    titleEn: 'Tick Slider Input',
+    description: '一排 40 根刻度随数值逐个点亮变蓝，指针向移动方向倾斜 ±10°，停下 250ms 回正。',
+    demoComponent: TickSliderInput,
+    promptZh:
+      '按住拖动刻度条时，数值 0–40 实时变化，已越过的刻度逐根变蓝并增高到 22px，靠近指针的刻度放大 1.25 倍；指针向移动方向倾斜 10°，停下 250ms 后回正；数字以 150ms 淡入更新。',
+    promptEn:
+      'While dragging the tick bar, the value 0–40 updates live; passed ticks turn blue one by one and grow to 22px, ticks near the needle scale to 1.25; the needle leans 10° in the direction of movement and straightens 250ms after stopping; the number cross-fades within 150ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .num { text-align: center; font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .num small { font-size: 12px; font-weight: 400; color: #a3a3a3; }
+  .track { position: relative; display: flex; align-items: flex-end; justify-content: space-between; width: 300px; box-sizing: border-box; margin-top: 12px; padding: 16px 12px; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; cursor: pointer; touch-action: none; }
+  .tick { width: 4px; border-radius: 999px; background: #d4d4d4; transition: height 150ms ease, background 150ms ease; }
+  .tick.on { background: #0ea5e9; }
+  .needle { position: absolute; top: -6px; width: 2px; height: 16px; background: #171717; border-radius: 999px; transform: translateX(-50%); transition: left 120ms ease, transform 250ms ease; }
+  .note { margin-top: 12px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="num"><span id="num">18</span> <small>/ 40</small></div>
+    <div class="track" id="track"><div class="needle" id="needle"></div></div>
+    <div class="note">按住拖动，指针随方向倾斜，停下 250ms 回正</div>
+  </div>
+<script>
+  var track = document.getElementById('track');
+  var needle = document.getElementById('needle');
+  var num = document.getElementById('num');
+  var COUNT = 40;
+  var value = 18;
+  var leanTimer = null;
+  for (var i = 0; i < COUNT; i++) {
+    var t = document.createElement('div');
+    t.className = 'tick';
+    t.style.height = '12px';
+    track.appendChild(t);
+  }
+  var ticks = Array.prototype.slice.call(track.querySelectorAll('.tick'));
+  function paint(lean) {
+    num.textContent = value;
+    ticks.forEach(function (t, i) {
+      t.classList.toggle('on', i < value);
+      t.style.height = i < value ? '22px' : '12px';
+    });
+    needle.style.left = (12 + (value / COUNT) * (track.clientWidth - 24)) + 'px';
+    needle.style.transform = 'translateX(-50%) rotate(' + (lean || 0) + 'deg)';
+  }
+  function update(clientX) {
+    var rect = track.getBoundingClientRect();
+    var ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    var next = Math.round(ratio * COUNT);
+    var lean = next > value ? 10 : next < value ? -10 : 0;
+    value = next;
+    paint(lean);
+    if (leanTimer) clearTimeout(leanTimer);
+    leanTimer = setTimeout(function () { paint(0); }, 250);
+  }
+  track.addEventListener('pointerdown', function (e) { track.setPointerCapture(e.pointerId); update(e.clientX); });
+  track.addEventListener('pointermove', function (e) { if (e.buttons === 1) update(e.clientX); });
+  paint(0);
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://www.nexus-ui.com/components/category/inputs-controls',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'pricing-slider-input',
+    componentCategory: '输入与表单',
+    interactionType: '拖拽/滑动',
+    titleZh: '定价滑块输入框',
+    titleEn: 'Pricing Slider Input',
+    description: '拖动人数滑块，总价实时滚动累加并显示档位，松手 4 人内吸附到最近档位。',
+    demoComponent: PricingSliderInput,
+    promptZh:
+      '拖动 1–100 人滑块时，总价按每人 ¥12 实时计算，大号金额以 150ms 上滚动画更新，档位标签在小团队/成长版/业务版/企业版之间切换；松手时若与 10/25/50/75/100 档位相差 4 人以内，滑块自动吸附到该档位。',
+    promptEn:
+      'Dragging the 1–100 seat slider recomputes the total live at ¥12 per seat, the large amount rolling up with a 150ms animation, and the tier label switching between Small / Growth / Business / Enterprise; on release, if within 4 seats of a 10/25/50/75/100 tier, the slider snaps to that tier.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .price { text-align: center; font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .price small { font-size: 12px; font-weight: 400; color: #a3a3a3; }
+  .tier { display: inline-block; margin: 8px 0 16px; padding: 4px 12px; border-radius: 999px; background: #f0f9ff; color: #0369a1; font-size: 12px; font-weight: 500; }
+  .wrap { text-align: center; }
+  input[type="range"] { width: 300px; accent-color: #0ea5e9; cursor: pointer; }
+  .note { margin-top: 12px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="price">¥<span id="price">240</span> <small>/ 月</small></div>
+    <div class="tier" id="tier">小团队 · 20 人 × ¥12</div>
+    <br>
+    <input type="range" id="range" min="1" max="100" value="20">
+    <div class="note">拖动滑块改人数，松手吸附到 10 / 25 / 50 / 75 / 100 档</div>
+  </div>
+<script>
+  var range = document.getElementById('range');
+  var price = document.getElementById('price');
+  var tier = document.getElementById('tier');
+  function paint() {
+    var n = Number(range.value);
+    price.textContent = n * 12;
+    var t = n <= 25 ? '小团队' : n <= 50 ? '成长版' : n <= 75 ? '业务版' : '企业版';
+    tier.textContent = t + ' · ' + n + ' 人 × ¥12';
+  }
+  range.addEventListener('input', paint);
+  range.addEventListener('change', function () {
+    var points = [10, 25, 50, 75, 100];
+    var n = Number(range.value);
+    var best = points[0];
+    points.forEach(function (p) { if (Math.abs(p - n) < Math.abs(best - n)) best = p; });
+    if (Math.abs(best - n) <= 4) { range.value = best; paint(); }
+  });
+  paint();
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://gsapvault.com/ui-elements/category/inputs-controls',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'elastic-stepper-input',
+    componentCategory: '输入与表单',
+    interactionType: '物理回弹/惯性',
+    titleZh: '弹性步进输入框',
+    titleEn: 'Elastic Stepper Input',
+    description: '点 ＋/− 时数字像计数轮一样以弹簧滚动切换，圆点轨道同步拉伸点亮。',
+    demoComponent: ElasticStepperInput,
+    promptZh:
+      '点击 ＋/− 时，数字以 spring(stiffness:400, damping:28) 从上方或下方 24px 处滚动进入，旧数字反向滑出；下方 10 个圆点中已达数量的圆点放大到 1.35 倍并变蓝；按钮按下时 scale(0.85)，到 0 或 10 时禁用。',
+    promptEn:
+      'Tapping ＋/− rolls the number in like a counter wheel with spring(stiffness:400, damping:28), entering from 24px above or below while the old number slides out the opposite way; the filled dots among the 10 below scale to 1.35 and turn blue; buttons scale to 0.85 while pressed and disable at 0 or 10.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .row { display: flex; align-items: center; gap: 16px; }
+  .btn { width: 40px; height: 40px; border: 1px solid #d4d4d4; border-radius: 50%; background: #fff; font-size: 18px; cursor: pointer; transition: transform 120ms ease; }
+  .btn:active { transform: scale(.85); }
+  .btn:disabled { opacity: .3; }
+  .numbox { width: 64px; height: 48px; overflow: hidden; text-align: center; }
+  .num { display: block; font-size: 32px; font-weight: 700; line-height: 48px; font-variant-numeric: tabular-nums; animation: roll 250ms cubic-bezier(.34,1.56,.64,1); }
+  @keyframes roll { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .dots { display: flex; gap: 6px; margin-top: 16px; justify-content: center; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #d4d4d4; transition: all 200ms cubic-bezier(.34,1.56,.64,1); }
+  .dot.on { background: #0ea5e9; transform: scale(1.35); }
+  .note { margin-top: 12px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="row">
+      <button class="btn" id="minus" type="button">−</button>
+      <div class="numbox"><span class="num" id="num">3</span></div>
+      <button class="btn" id="plus" type="button">＋</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="note">点 ＋/−，数字以弹簧滚动切换，圆点同步点亮</div>
+  </div>
+<script>
+  var value = 3;
+  var num = document.getElementById('num');
+  var dots = document.getElementById('dots');
+  var minus = document.getElementById('minus');
+  var plus = document.getElementById('plus');
+  for (var i = 0; i < 10; i++) {
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dots.appendChild(d);
+  }
+  function paint() {
+    num.textContent = value;
+    num.style.animation = 'none';
+    void num.offsetWidth;
+    num.style.animation = '';
+    dots.querySelectorAll('.dot').forEach(function (d, i) { d.classList.toggle('on', i < value); });
+    minus.disabled = value === 0;
+    plus.disabled = value === 10;
+  }
+  minus.addEventListener('click', function () { value = Math.max(0, value - 1); paint(); });
+  plus.addEventListener('click', function () { value = Math.min(10, value + 1); paint(); });
+  paint();
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://www.nexus-ui.com/components/category/inputs-controls',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-number-input',
+    componentCategory: '输入与表单',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽数字输入框',
+    titleEn: 'Drag Number Input',
+    description: '按住数字左右拖动 scrub 数值，每 2px 改 1 单位，拖动时卡片放大并显示实时速度。',
+    demoComponent: DragNumberInput,
+    promptZh:
+      '按住数字左右拖动时，数值按每 2px 变化 1 单位在 0–999 之间增减，卡片放大到 1.03 并出现蓝色边框与光晕；下方实时显示拖动速度 px/ms；松手后卡片在 150ms 内恢复原样。',
+    promptEn:
+      'Holding the number and dragging sideways scrubs the value by 1 unit per 2px between 0–999, while the card scales to 1.03 with a blue border and glow; the current drag speed in px/ms shows live below; on release the card settles back within 150ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .num { padding: 16px 24px; border: 1px solid #d4d4d4; border-radius: 12px; background: #fff; font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: ew-resize; user-select: none; transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
+  .num small { font-size: 12px; font-weight: 400; color: #a3a3a3; }
+  .num.drag { transform: scale(1.03); border-color: #0ea5e9; background: #f0f9ff; box-shadow: 0 0 0 3px rgba(14,165,233,.2); }
+  .note { margin-top: 12px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="num" id="num">24 <small>px</small></div>
+    <div class="note" id="note">按住数字左右拖动 scrub 数值</div>
+  </div>
+<script>
+  var el = document.getElementById('num');
+  var note = document.getElementById('note');
+  var value = 24;
+  var startX = 0, startV = 0, lastX = 0, lastT = 0, dragging = false;
+  el.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    startX = e.clientX; startV = value; lastX = e.clientX; lastT = performance.now();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('drag');
+  });
+  el.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var now = performance.now();
+    var v = Math.round(((e.clientX - lastX) / Math.max(1, now - lastT)) * 100) / 100;
+    lastX = e.clientX; lastT = now;
+    value = Math.max(0, Math.min(999, Math.round(startV + (e.clientX - startX) / 2)));
+    el.firstChild.textContent = value + ' ';
+    note.textContent = '拖动中 · 速度 ' + v + ' px/ms，每 2px 改 1 单位';
+  });
+  el.addEventListener('pointerup', function () {
+    dragging = false;
+    el.classList.remove('drag');
+    note.textContent = '按住数字左右拖动 scrub 数值';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://reactmotionkit.com/docs/components/category/forms',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'input-dissolve',
+    componentCategory: '输入与表单',
+    interactionType: '状态切换',
+    titleZh: '发送消散输入框',
+    titleEn: 'Input Dissolve',
+    description: '点发送后文字从末字起每 30ms 依次碎成微粒向上飘散，输入框随之清空。',
+    demoComponent: InputDissolve,
+    promptZh:
+      '点击发送后，输入框文字从最后一个字起每 30ms 依次向上飘散：每个字在 700ms 内以 ease-out 上移 28–44px、横向偏移 ±6–18px、缩小到 0.4 倍并淡出；全部飘散后输入框清空，可继续输入。',
+    promptEn:
+      'On send, the field text dissolves letter by letter starting from the last one every 30ms: each character drifts up 28–44px, sideways ±6–18px, shrinks to 0.4× and fades out over 700ms with ease-out; once all letters are gone the field is cleared and ready for new input.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .box { position: relative; display: flex; align-items: center; gap: 8px; width: 300px; padding: 8px 12px; border: 1px solid #d4d4d4; border-radius: 12px; background: #fff; }
+  .box:focus-within { border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14,165,233,.2); }
+  .box input { flex: 1; min-width: 0; border: 0; outline: 0; font-size: 14px; }
+  .box button { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .box button:active { transform: scale(.9); }
+  .burst { position: absolute; left: 12px; bottom: 100%; margin-bottom: 4px; display: flex; pointer-events: none; }
+  .burst span { display: inline-block; font-size: 14px; color: #737373; transition: transform 700ms ease-out, opacity 700ms ease-out; }
+  .note { margin-top: 12px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="box" id="box">
+      <input id="input" type="text" value="你好，今天天气真好">
+      <button id="send" type="button">发送</button>
+    </div>
+    <div class="note">点发送，文字从末字起每 30ms 依次碎散飘走</div>
+  </div>
+<script>
+  var box = document.getElementById('box');
+  var input = document.getElementById('input');
+  document.getElementById('send').addEventListener('click', function () {
+    var text = input.value;
+    if (!text.trim()) return;
+    var burst = document.createElement('div');
+    burst.className = 'burst';
+    text.split('').forEach(function (ch) {
+      var s = document.createElement('span');
+      s.textContent = ch === ' ' ? ' ' : ch;
+      burst.appendChild(s);
+    });
+    box.appendChild(burst);
+    input.value = '';
+    var spans = Array.prototype.slice.call(burst.querySelectorAll('span'));
+    spans.forEach(function (s, i) {
+      var delay = (spans.length - 1 - i) * 30;
+      var dx = (i % 2 === 0 ? -1 : 1) * (6 + (i % 4) * 4);
+      var dy = -28 - (i % 3) * 8;
+      setTimeout(function () {
+        s.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(.4)';
+        s.style.opacity = '0';
+      }, delay);
+    });
+    setTimeout(function () { burst.remove(); }, 700 + spans.length * 30 + 100);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://beamline-staging.dprvda.workers.dev/components/forms',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'emoji-picker-input',
+    componentCategory: '输入与表单',
+    interactionType: '展开/折叠',
+    titleZh: '表情选择输入框',
+    titleEn: 'Emoji Picker Input',
+    description: '点笑脸按钮弹出 12 格表情网格，选中后表情以弹簧缩放回填，气泡 180ms 淡入。',
+    demoComponent: EmojiPickerInput,
+    promptZh:
+      '点击笑脸按钮时，表情网格气泡在 180ms 内以 ease-out 从透明度 0、y 偏移 -6px、scale(0.97) 淡入展开；点击任一表情后气泡收起，按钮上的表情以 spring(stiffness:500, damping:18) 从 scale(0.5) 旋转弹入；悬停表情放大 1.25 倍。',
+    promptEn:
+      'Tapping the smiley opens the 12-emoji grid popover, fading in within 180ms with ease-out from opacity 0, y -6px, scale(0.97); picking an emoji closes the popover and the button emoji springs in from scale(0.5) with a rotation using spring(stiffness:500, damping:18); hovering an emoji scales it to 1.25.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 300px; }
+  .field { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #d4d4d4; border-radius: 12px; background: #fff; }
+  .field:focus-within { border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14,165,233,.2); }
+  .field input { flex: 1; min-width: 0; border: 0; outline: 0; font-size: 14px; }
+  .emo { border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; transition: transform 150ms cubic-bezier(.34,1.56,.64,1); }
+  .emo:active { transform: scale(.85); }
+  .pop { position: absolute; left: 0; top: calc(100% + 8px); display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 240px; padding: 8px; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(0,0,0,.15); animation: pop 180ms ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+  .pop button { border: 0; border-radius: 8px; background: none; padding: 6px 0; font-size: 20px; cursor: pointer; transition: transform 100ms ease; }
+  .pop button:hover { transform: scale(1.25); background: #f5f5f5; }
+  .note { margin-top: 12px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="wrap">
+      <div class="field">
+        <button class="emo" id="emo" type="button">😀</button>
+        <input type="text" placeholder="配上表情，说点什么…">
+      </div>
+      <div class="pop" id="pop" hidden></div>
+    </div>
+    <div class="note">点笑脸打开表情网格，选中后弹簧弹回按钮</div>
+  </div>
+<script>
+  var emojis = ['😀','😂','😍','🤔','😎','🥳','😴','🤯','😢','👍','🔥','🎉'];
+  var emo = document.getElementById('emo');
+  var pop = document.getElementById('pop');
+  emojis.forEach(function (e) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = e;
+    b.addEventListener('click', function () {
+      emo.textContent = e;
+      pop.hidden = true;
+      emo.style.transform = 'scale(.5) rotate(-20deg)';
+      setTimeout(function () { emo.style.transform = ''; }, 30);
+    });
+    pop.appendChild(b);
+  });
+  emo.addEventListener('click', function () { pop.hidden = !pop.hidden; });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://beamline-staging.dprvda.workers.dev/components/forms',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'recurrence-picker-form',
+    componentCategory: '输入与表单',
+    interactionType: '展开/折叠',
+    titleZh: '重复规则表单',
+    titleEn: 'Recurrence Picker Form',
+    description: '选每天/每周/每月后，规则实时写成一句话，周模式可多选星期，胶囊滑动跟随。',
+    demoComponent: RecurrencePickerForm,
+    promptZh:
+      '切换每天/每周/每月时，黑色胶囊以 spring(stiffness:400, damping:30) 滑到所选频率；选“每周”时星期圆钮区在 200ms 内淡入，可多选星期；下方规则句子实时拼成“每周一周三、周五 09:00 重复”，200ms 内淡入更新。',
+    promptEn:
+      'Switching daily / weekly / monthly slides the black capsule to the chosen frequency with spring(stiffness:400, damping:30); picking "Weekly" fades in the weekday round buttons within 200ms for multi-select; the rule sentence below composes live as "Every Mon, Wed, Fri at 09:00" and cross-fades within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { width: 300px; padding: 16px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+  .freq { display: flex; gap: 8px; }
+  .freq button { border: 0; border-radius: 999px; background: #f5f5f5; padding: 6px 16px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 150ms ease; }
+  .freq button.sel { background: #171717; color: #fff; }
+  .days { display: flex; gap: 6px; margin-top: 12px; }
+  .days button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #f5f5f5; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 150ms ease; }
+  .days button:active { transform: scale(.9); }
+  .days button.sel { background: #0ea5e9; color: #fff; }
+  .time { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: #737373; }
+  .time input { padding: 6px 8px; border: 1px solid #d4d4d4; border-radius: 8px; font-size: 14px; outline: none; }
+  .sentence { margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: #f0f9ff; color: #0369a1; font-size: 12px; font-weight: 500; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="freq" id="freq">
+      <button type="button">每天</button>
+      <button type="button" class="sel">每周</button>
+      <button type="button">每月</button>
+    </div>
+    <div class="days" id="days"></div>
+    <div class="time">时间 <input type="time" id="time" value="09:00"></div>
+    <div class="sentence" id="sentence"></div>
+  </div>
+<script>
+  var freq = '每周';
+  var days = ['一', '三', '五'];
+  var timeEl = document.getElementById('time');
+  var sentence = document.getElementById('sentence');
+  var daysEl = document.getElementById('days');
+  var freqBtns = Array.prototype.slice.call(document.querySelectorAll('#freq button'));
+  ['一','二','三','四','五','六','日'].forEach(function (d) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = d;
+    b.addEventListener('click', function () {
+      var i = days.indexOf(d);
+      if (i === -1) days.push(d); else days.splice(i, 1);
+      paint();
+    });
+    daysEl.appendChild(b);
+  });
+  function paint() {
+    freqBtns.forEach(function (b) { b.classList.toggle('sel', b.textContent === freq); });
+    daysEl.style.display = freq === '每周' ? 'flex' : 'none';
+    daysEl.querySelectorAll('button').forEach(function (b) { b.classList.toggle('sel', days.indexOf(b.textContent) !== -1); });
+    var s = freq === '每天' ? '每天 ' + timeEl.value + ' 重复'
+      : freq === '每周' ? '每周' + (days.length ? ' ' + days.map(function (d) { return '周' + d; }).join('、') : '（未选星期）') + ' ' + timeEl.value + ' 重复'
+      : '每月 1 日 ' + timeEl.value + ' 重复';
+    sentence.textContent = s;
+  }
+  freqBtns.forEach(function (b) {
+    b.addEventListener('click', function () { freq = b.textContent; paint(); });
+  });
+  timeEl.addEventListener('change', paint);
+  paint();
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://reactmotionkit.com/docs/components/category/forms',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'transfer-list-form',
+    componentCategory: '输入与表单',
+    interactionType: '拖拽/滑动',
+    titleZh: '穿梭选择表单',
+    titleEn: 'Transfer List Form',
+    description: '左右两栏之间点选转移任务，行以 180ms 布局动画滑过，≫/≪ 全部转移。',
+    demoComponent: TransferListForm,
+    promptZh:
+      '点击左侧一行时，该行在 180ms 内以 ease-out 从 scale(0.9)、透明度 0 滑入右侧“已选”栏，同时左侧行以布局动画补位；点击右侧行移回左侧；≫/≪ 按钮一次性转移全部行，空栏显示提示文字。',
+    promptEn:
+      'Clicking a row on the left slides it into the right "Selected" column within 180ms with ease-out from scale(0.9) and opacity 0, while the remaining left rows reflow with a layout animation; clicking a right row moves it back; the ≫ / ≪ buttons transfer all rows at once, and an empty column shows a hint.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; align-items: flex-start; gap: 8px; }
+  .col { width: 128px; padding: 8px; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; }
+  .col small { display: block; padding: 0 4px 4px; font-size: 11px; font-weight: 500; color: #a3a3a3; }
+  .col ul { list-style: none; margin: 0; padding: 0; min-height: 132px; }
+  .col li { display: flex; justify-content: space-between; margin-bottom: 4px; padding: 8px 10px; border-radius: 8px; background: #f5f5f5; font-size: 12px; cursor: pointer; animation: in 180ms ease-out; transition: background 150ms ease; }
+  .col li:hover { background: #f0f9ff; color: #0369a1; }
+  @keyframes in { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+  .mid { display: flex; flex-direction: column; gap: 8px; padding-top: 32px; }
+  .mid button { border: 1px solid #d4d4d4; border-radius: 999px; background: #fff; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+  .mid button:active { transform: scale(.9); }
+  .note { margin-top: 12px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="wrap">
+      <div class="col"><small id="leftCount"></small><ul id="left"></ul></div>
+      <div class="mid">
+        <button type="button" id="allRight">≫</button>
+        <button type="button" id="allLeft">≪</button>
+      </div>
+      <div class="col"><small id="rightCount"></small><ul id="right"></ul></div>
+    </div>
+    <div class="note">点一行在两栏间转移，≫ / ≪ 全部转移</div>
+  </div>
+<script>
+  var left = ['设计评审', '开发联调', '测试验收', '上线发布', '复盘总结'];
+  var right = [];
+  var leftEl = document.getElementById('left');
+  var rightEl = document.getElementById('right');
+  function render() {
+    document.getElementById('leftCount').textContent = '待选 · ' + left.length;
+    document.getElementById('rightCount').textContent = '已选 · ' + right.length;
+    leftEl.innerHTML = '';
+    rightEl.innerHTML = '';
+    left.forEach(function (item) { leftEl.appendChild(row(item, true)); });
+    right.forEach(function (item) { rightEl.appendChild(row(item, false)); });
+  }
+  function row(item, toRight) {
+    var li = document.createElement('li');
+    li.textContent = item + ' ';
+    var arrow = document.createElement('span');
+    arrow.textContent = toRight ? '›' : '‹';
+    li.appendChild(arrow);
+    li.addEventListener('click', function () {
+      if (toRight) { left = left.filter(function (x) { return x !== item; }); right.push(item); }
+      else { right = right.filter(function (x) { return x !== item; }); left.push(item); }
+      render();
+    });
+    return li;
+  }
+  document.getElementById('allRight').addEventListener('click', function () { right = right.concat(left); left = []; render(); });
+  document.getElementById('allLeft').addEventListener('click', function () { left = left.concat(right); right = []; render(); });
+  render();
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://reactmotionkit.com/docs/components/category/forms',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'sort-reorder-form',
+    componentCategory: '输入与表单',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽排序表单',
+    titleEn: 'Sort Reorder Form',
+    description: '拖动字段行的手柄上下换位，邻行以弹簧让位滑开，松手落位并更新序号。',
+    demoComponent: SortReorderForm,
+    promptZh:
+      '拖动某行手柄时，经过的行以 spring(stiffness:400, damping:30) 让位滑开，目标位置出现蓝色描边与淡蓝光晕；松手后该行在 150ms 内落位，全部行的“第 N 位”序号同步更新；也可用行尾 ▲/▼ 逐位移动。',
+    promptEn:
+      'Dragging a row by its handle makes the rows it passes slide aside with spring(stiffness:400, damping:30), while the drop target shows a blue border and light-blue glow; on release the row settles within 150ms and every row "No. N" label updates; the ▲ / ▼ buttons at each row end also move it one step.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .list { width: 300px; }
+  .row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 10px 12px; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; font-size: 14px; cursor: grab; box-shadow: 0 1px 4px rgba(0,0,0,.05); transition: border-color 150ms ease, box-shadow 150ms ease; }
+  .row.over { border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14,165,233,.2); }
+  .row .grip { color: #a3a3a3; }
+  .row .name { flex: 1; }
+  .row .pos { padding: 2px 6px; border-radius: 6px; background: #f5f5f5; font-size: 10px; color: #a3a3a3; }
+  .note { margin-top: 12px; text-align: center; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="list" id="list"></div>
+    <div class="note">拖动手柄上下换位，松手落位并更新序号</div>
+  </div>
+<script>
+  var fields = ['姓名', '邮箱', '手机号', '城市', '备注'];
+  var list = document.getElementById('list');
+  var dragFrom = -1;
+  function render() {
+    list.innerHTML = '';
+    fields.forEach(function (f, i) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      row.draggable = true;
+      row.innerHTML = '<span class="grip">⠿</span><span class="name">' + f + '</span><span class="pos">第 ' + (i + 1) + ' 位</span>';
+      row.addEventListener('dragstart', function () { dragFrom = i; });
+      row.addEventListener('dragover', function (e) { e.preventDefault(); row.classList.add('over'); });
+      row.addEventListener('dragleave', function () { row.classList.remove('over'); });
+      row.addEventListener('drop', function (e) {
+        e.preventDefault();
+        if (dragFrom === -1 || dragFrom === i) return;
+        var moved = fields.splice(dragFrom, 1)[0];
+        fields.splice(i, 0, moved);
+        dragFrom = -1;
+        render();
+      });
+      row.addEventListener('dragend', function () { dragFrom = -1; render(); });
+      list.appendChild(row);
+    });
+  }
+  render();
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://reactmotionkit.com/docs/components/category/forms',
     addedAt: '2026-12-08',
     source: 'official',
   },

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Link, NavLink, useMatch } from 'react-router-dom';
 import { COMPONENT_CATEGORIES } from '../data/effects';
 import { VALID_COMBOS } from '../lib/validation';
@@ -20,6 +21,116 @@ interface SidebarProps {
   onWidthChange: (width: number) => void;
 }
 
+/** 侧边栏图标：内联 SVG 手写，stroke 风格（与顶栏汉堡图标一致），不用 emoji / 图标库 */
+function SidebarSvg({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      {children}
+    </svg>
+  );
+}
+
+/** 顶部 4 个入口的图标：首页（房子）、我的收藏（星星）、投稿（上传）、数据分析（柱状图） */
+const TOP_LINK_ICONS: Record<string, ReactNode> = {
+  '/': (
+    <SidebarSvg>
+      <path d="M4 11l8-7 8 7" />
+      <path d="M6 9.5V20h12V9.5" />
+      <path d="M10 20v-5h4v5" />
+    </SidebarSvg>
+  ),
+  '/favorites': (
+    <SidebarSvg>
+      <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" />
+    </SidebarSvg>
+  ),
+  '/submit': (
+    <SidebarSvg>
+      <path d="M12 15V4" />
+      <path d="M7 8.5L12 3.5l5 5" />
+      <path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />
+    </SidebarSvg>
+  ),
+  '/analytics': (
+    <SidebarSvg>
+      <path d="M4 20h16" />
+      <path d="M7 16v-5" />
+      <path d="M12 16V6" />
+      <path d="M17 16v-3" />
+    </SidebarSvg>
+  ),
+};
+
+/** 8 个一级分类的图标：按钮（药丸按钮）、开关（拨动开关）、卡片（叠放卡片）、
+ * 导航（指南针）、输入（表单）、覆盖层（前后窗口）、加载（环形箭头）、手势（四向拖动） */
+const CATEGORY_ICONS: Record<ComponentCategory, ReactNode> = {
+  按钮与触发器: (
+    <SidebarSvg>
+      <rect x="3" y="8" width="18" height="9" rx="4.5" />
+      <circle cx="12" cy="12.5" r="1.5" fill="currentColor" stroke="none" />
+    </SidebarSvg>
+  ),
+  开关与选择器: (
+    <SidebarSvg>
+      <rect x="3" y="8" width="18" height="9" rx="4.5" />
+      <circle cx="16" cy="12.5" r="2.8" />
+    </SidebarSvg>
+  ),
+  卡片与容器: (
+    <SidebarSvg>
+      <rect x="4" y="5" width="14" height="12" rx="2" />
+      <path d="M8 19h10a2 2 0 0 0 2-2V8" />
+    </SidebarSvg>
+  ),
+  导航与标签: (
+    <SidebarSvg>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M15.5 8.5l-2 5-5 2 2-5z" />
+    </SidebarSvg>
+  ),
+  输入与表单: (
+    <SidebarSvg>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M7 10h8" />
+      <path d="M7 14h4" />
+      <path d="M13.5 13v3.5" />
+    </SidebarSvg>
+  ),
+  覆盖层: (
+    <SidebarSvg>
+      <rect x="3" y="4" width="15" height="13" rx="2" />
+      <rect x="8" y="9" width="13" height="9" rx="1.5" />
+    </SidebarSvg>
+  ),
+  加载与反馈: (
+    <SidebarSvg>
+      <path d="M20 12a8 8 0 1 1-2.3-5.6" />
+      <path d="M20 3v4.5h-4.5" />
+    </SidebarSvg>
+  ),
+  手势与拖拽: (
+    <SidebarSvg>
+      <path d="M12 3v18" />
+      <path d="M3 12h18" />
+      <path d="M9 6l3-3 3 3" />
+      <path d="M9 18l3 3 3-3" />
+      <path d="M6 9l-3 3 3 3" />
+      <path d="M18 9l3 3-3 3" />
+    </SidebarSvg>
+  ),
+};
+
 const TOP_LINKS = [
   { to: '/', label: '首页', end: true },
   { to: '/favorites', label: '我的收藏', end: false },
@@ -37,10 +148,13 @@ function isComponentCategory(value: string | undefined): value is ComponentCateg
 /**
  * 左侧边栏目录：
  * - 桌面端：宽 248px、白色背景、右边框、独立滚动，随页面固定；
+ *   折叠/展开是单根 aside 的宽度过渡（300ms ease-in-out），两层内容交叉淡入淡出；
+ *   拖拽调宽时去掉过渡、宽度实时跟手。
  * - 移动端：收成抽屉，汉堡按钮打开，点链接后自动收起。
- * 内容顺序：首页 / 我的收藏 / 投稿，分隔线，8 个一级分类（可折叠），
+ * 内容顺序：首页 / 我的收藏 / 投稿 / 数据分析，分隔线，8 个一级分类（可折叠），
  * 二级只用 VALID_COMBOS 矩阵里的合法组合；当前路由对应的一级/二级高亮，
  * 当前一级分组按路由自动展开；每项后带该分类的效果数。
+ * 折叠成窄边时只显示图标（图标可点，进对应页面/分类），展开后显示图标 + 文字。
  */
 export default function Sidebar({
   open,
@@ -153,14 +267,15 @@ export default function Sidebar({
           end={l.end}
           onClick={onClose}
           className={({ isActive }) =>
-            `rounded-lg px-3 py-2 text-sm transition ${
+            `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition ${
               isActive
                 ? 'bg-neutral-900 font-medium text-white'
                 : 'text-neutral-800 hover:bg-neutral-200'
             }`
           }
         >
-          {l.label}
+          {TOP_LINK_ICONS[l.to]}
+          <span className="truncate">{l.label}</span>
         </NavLink>
       ))}
 
@@ -192,12 +307,13 @@ export default function Sidebar({
               <Link
                 to={`/category/${encodeURIComponent(cat)}`}
                 onClick={onClose}
-                className={`min-w-0 flex-1 truncate px-3 py-2 text-sm ${
+                className={`flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-sm ${
                   isActiveCat ? 'font-medium text-neutral-900' : 'text-neutral-800'
                 }`}
               >
-                {cat}
-                <span className="ml-1.5 text-xs text-neutral-500">
+                {CATEGORY_ICONS[cat]}
+                <span className="min-w-0 truncate">{cat}</span>
+                <span className="shrink-0 text-xs text-neutral-500">
                   {counts.byCat.get(cat) ?? 0}
                 </span>
               </Link>
@@ -245,58 +361,126 @@ export default function Sidebar({
     </div>
   );
 
+  /** 折叠态图标轨：只显示图标，每个图标可点（进对应页面/分类），悬停显示名字 */
+  const rail = (
+    <div className="flex flex-col items-center gap-1 px-1 py-2">
+      {TOP_LINKS.map((l) => (
+        <NavLink
+          key={l.to}
+          to={l.to}
+          end={l.end}
+          onClick={onClose}
+          title={l.label}
+          aria-label={l.label}
+          className={({ isActive }) =>
+            `flex h-9 w-9 items-center justify-center rounded-lg transition ${
+              isActive
+                ? 'bg-neutral-900 text-white'
+                : 'text-neutral-800 hover:bg-neutral-200'
+            }`
+          }
+        >
+          {TOP_LINK_ICONS[l.to]}
+        </NavLink>
+      ))}
+      <div className="my-2 w-6 border-t border-neutral-200" />
+      {COMPONENT_CATEGORIES.map((c) => {
+        const cat = c.value;
+        const isActiveCat = activeCategory === cat;
+        return (
+          <Link
+            key={cat}
+            to={`/category/${encodeURIComponent(cat)}`}
+            onClick={onClose}
+            title={`${cat}（${counts.byCat.get(cat) ?? 0}）`}
+            aria-label={cat}
+            className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${
+              isActiveCat
+                ? 'bg-neutral-200 text-neutral-900'
+                : 'text-neutral-800 hover:bg-neutral-200'
+            }`}
+          >
+            {CATEGORY_ICONS[cat]}
+          </Link>
+        );
+      })}
+    </div>
+  );
+
   return (
     <>
-      {/* 桌面端：固定侧边栏，独立滚动；折叠时只剩一条窄边 + 展开按钮 */}
-      {collapsed ? (
-        <aside className="hidden w-12 shrink-0 self-start border-r border-neutral-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:items-center lg:py-4">
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label="展开侧边栏"
-            title="展开侧边栏"
-            className="rounded-lg p-1 text-4xl leading-none text-neutral-800 hover:bg-neutral-200"
-          >
-            »
-          </button>
-        </aside>
-      ) : (
+      {/* 桌面端：单根 aside，宽度 300ms 过渡；展开态与图标轨两层交叉淡入淡出 */}
+      <div className="hidden shrink-0 self-start lg:sticky lg:top-0 lg:flex lg:h-screen">
         <aside
-          className="hidden shrink-0 self-start lg:sticky lg:top-0 lg:flex lg:h-screen"
-          style={{ width }}
+          className={`overflow-hidden border-r border-neutral-200 bg-white ${
+            resizing
+              ? 'transition-none'
+              : 'transition-[width] duration-300 ease-in-out'
+          }`}
+          style={{ width: collapsed ? 48 : width }}
         >
-          <div className="min-w-0 flex-1 overflow-y-auto border-r border-neutral-200 bg-white">
-            <div className="flex justify-end px-2 pt-2">
-              <button
-                type="button"
-                onClick={onToggleCollapse}
-                aria-label="收起侧边栏"
-                title="收起侧边栏"
-                className="rounded-lg p-1 text-4xl leading-none text-neutral-800 hover:bg-neutral-200"
-              >
-                «
-              </button>
-            </div>
-            {content}
-          </div>
-          {/* 拖拽手柄：右边缘左右拖动调宽度（180–360px），平时低调、悬停可见 */}
-          <div
-            role="separator"
-            aria-orientation="vertical"
-            aria-label="拖动调整侧边栏宽度"
-            title="拖动调整宽度"
-            onPointerDown={startResize}
-            data-resize-handle="sidebar"
-            className="group w-3 shrink-0 cursor-ew-resize touch-none"
-          >
+          <div className="relative h-full overflow-hidden">
+            {/* 展开态：内容宽度固定，避免折叠过程中文字换行跳动；由 aside 裁剪 */}
             <div
-              className={`mx-auto h-full w-[3px] transition-colors ${
-                resizing ? 'bg-neutral-500' : 'bg-transparent group-hover:bg-neutral-400'
+              className={`absolute inset-0 overflow-hidden transition-opacity duration-300 ${
+                collapsed ? 'pointer-events-none opacity-0' : 'opacity-100'
               }`}
-            />
+            >
+              <div className="h-full overflow-y-auto" style={{ width }}>
+                <div className="flex justify-end px-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={onToggleCollapse}
+                    aria-label="收起侧边栏"
+                    title="收起侧边栏"
+                    className="rounded-lg p-1 text-4xl leading-none text-neutral-800 hover:bg-neutral-200"
+                  >
+                    «
+                  </button>
+                </div>
+                {content}
+              </div>
+            </div>
+            {/* 折叠态图标轨 */}
+            <div
+              className={`absolute inset-0 overflow-y-auto transition-opacity duration-300 ${
+                collapsed ? 'opacity-100' : 'pointer-events-none opacity-0'
+              }`}
+            >
+              <div className="flex justify-center px-1 pt-2">
+                <button
+                  type="button"
+                  onClick={onToggleCollapse}
+                  aria-label="展开侧边栏"
+                  title="展开侧边栏"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-3xl leading-none text-neutral-800 hover:bg-neutral-200"
+                >
+                  »
+                </button>
+              </div>
+              {rail}
+            </div>
           </div>
         </aside>
-      )}
+        {/* 拖拽手柄：右边缘左右拖动调宽度（180–360px），平时低调、悬停可见；折叠时隐藏 */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="拖动调整侧边栏宽度"
+          title="拖动调整宽度"
+          onPointerDown={startResize}
+          data-resize-handle="sidebar"
+          className={`group w-3 shrink-0 cursor-ew-resize touch-none ${
+            collapsed ? 'invisible pointer-events-none' : ''
+          }`}
+        >
+          <div
+            className={`mx-auto h-full w-[3px] transition-colors ${
+              resizing ? 'bg-neutral-500' : 'bg-transparent group-hover:bg-neutral-400'
+            }`}
+          />
+        </div>
+      </div>
 
       {/* 移动端：遮罩 + 抽屉 */}
       {open && (

@@ -35,7 +35,10 @@ function readSidebarCollapsed(): boolean {
 
 function readSidebarWidth(): number {
   try {
-    const v = Number(window.localStorage.getItem(SIDEBAR_WIDTH_KEY));
+    const raw = window.localStorage.getItem(SIDEBAR_WIDTH_KEY);
+    // 没存过时直接回默认值；Number(null) 是 0，会被 clamp 成最小值 180，不能这么算
+    if (raw === null || raw === '') return SIDEBAR_WIDTH_DEFAULT;
+    const v = Number(raw);
     if (Number.isFinite(v)) {
       return Math.min(SIDEBAR_WIDTH_MAX, Math.max(SIDEBAR_WIDTH_MIN, v));
     }
@@ -83,7 +86,7 @@ export default function App() {
   return (
     <div
       className="flex min-h-screen"
-      style={{ '--sidebar-offset': `${sidebarCollapsed ? 48 : sidebarWidth}px` } as React.CSSProperties}
+      style={{ '--sidebar-offset': `${(sidebarCollapsed ? 48 : sidebarWidth) + 12}px` } as React.CSSProperties}
     >
       <Sidebar
         open={drawerOpen}

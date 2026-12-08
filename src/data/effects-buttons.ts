@@ -47,6 +47,26 @@ import ElasticStretchButton from '../demos/buttons/ElasticStretchButton';
 import StarBurstButton from '../demos/buttons/StarBurstButton';
 import SparkleButton from '../demos/buttons/SparkleButton';
 import ScrollDownButton from '../demos/buttons/ScrollDownButton';
+import LiquidRiseButton from '../demos/buttons/LiquidRiseButton';
+import SkewSlideButton from '../demos/buttons/SkewSlideButton';
+import GooeyMergeButton from '../demos/buttons/GooeyMergeButton';
+import GradientBorderButton from '../demos/buttons/GradientBorderButton';
+import IconBounceButton from '../demos/buttons/IconBounceButton';
+import SpotlightFollowButton from '../demos/buttons/SpotlightFollowButton';
+import ConfettiBurstButton from '../demos/buttons/ConfettiBurstButton';
+import MorphPillButton from '../demos/buttons/MorphPillButton';
+import Flip3dButton from '../demos/buttons/Flip3dButton';
+import ExpandingRingButton from '../demos/buttons/ExpandingRingButton';
+import ScrambleTextButton from '../demos/buttons/ScrambleTextButton';
+import FoldCornerButton from '../demos/buttons/FoldCornerButton';
+import RotatingHaloButton from '../demos/buttons/RotatingHaloButton';
+import HeartbeatButton from '../demos/buttons/HeartbeatButton';
+import SnakeBorderButton from '../demos/buttons/SnakeBorderButton';
+import PowerGlowButton from '../demos/buttons/PowerGlowButton';
+import ShutterFlashButton from '../demos/buttons/ShutterFlashButton';
+import BellShakeButton from '../demos/buttons/BellShakeButton';
+import UploadFlyButton from '../demos/buttons/UploadFlyButton';
+import ChatPopButton from '../demos/buttons/ChatPopButton';
 import type { Effect } from '../types';
 
 /**
@@ -2050,6 +2070,816 @@ export const effectsButtons: Effect[] = [
     var n = document.getElementById('n');
     var c = 0;
     btn.addEventListener('click', function () { c += 1; n.textContent = '已向下滚动 ' + c + ' 次'; window.scrollBy({ top: 200, behavior: 'smooth' }); });
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'liquid-rise-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '悬停过渡',
+    titleZh: '液体上升按钮',
+    titleEn: 'Liquid Rise Button',
+    description: '悬停时蓝色液体从底部 0.5s 涌满按钮，顶部带弧形液面，文字同步由蓝变白。',
+    demoComponent: LiquidRiseButton,
+    promptZh:
+      '悬停时按钮内的蓝色液体层从底部 translateY(100%) 在 0.5s 内用 ease-out 上升到 translateY(0)，液体顶部带 50% 椭圆弧形液面；文字颜色同步在 0.3s 内由 #0284c7 变白；鼠标离开后液体 0.5s 落回底部。',
+    promptEn:
+      'On hover, the blue liquid layer inside the button rises from translateY(100%) to translateY(0) in 0.5s with ease-out, its top edge an elliptical 50% liquid surface. The label changes from #0284c7 to white within 0.3s; on leave the liquid drops back in 0.5s.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { position: relative; width: 176px; height: 48px; overflow: hidden; border: 2px solid #0284c7; border-radius: 16px; background: #fff; color: #0284c7; font: 600 15px/1 system-ui; cursor: pointer; }
+  .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 130%; border-radius: 50% 50% 0 0; background: #0284c7; transform: translateY(100%); transition: transform .5s ease-out; }
+  .btn:hover .fill { transform: translateY(0); }
+  .btn .lbl { position: relative; z-index: 1; transition: color .3s ease; }
+  .btn:hover .lbl { color: #fff; }
+</style>
+</head>
+<body>
+  <button class="btn" type="button"><span class="fill"></span><span class="lbl">悬停看液体上升</span></button>
+  <script>
+
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'skew-slide-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '悬停过渡',
+    titleZh: '斜切滑动按钮',
+    titleEn: 'Skew Slide Button',
+    description: '悬停时按钮整体斜切 -6° 并右移 4px，玫红底色 0.3s 从左滑入。',
+    demoComponent: SkewSlideButton,
+    promptZh:
+      '悬停时按钮整体在 0.3s 内用 ease-out 斜切 skewX(-6deg) 并向右平移 4px，同时玫红色填充层从左侧 translateX(-100%) 在 0.3s 内滑到 0 覆盖按钮；鼠标离开后 0.3s 内全部复位；点击时按钮 scale(0.96)。',
+    promptEn:
+      'On hover, the whole button skews -6deg and shifts 4px right in 0.3s with ease-out, while a rose fill layer slides from translateX(-100%) to 0 in 0.3s to cover the button. On leave everything resets within 0.3s; on press the button scales to 0.96.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { position: relative; overflow: hidden; border: 0; border-radius: 12px; padding: 14px 32px; background: #171717; color: #fff; font: 600 15px/1 system-ui; cursor: pointer; transition: transform .3s ease-out; }
+  .btn:hover { transform: skewX(-6deg) translateX(4px); }
+  .btn:active { transform: skewX(-6deg) translateX(4px) scale(.96); }
+  .fill { position: absolute; inset: 0; background: #f43f5e; transform: translateX(-100%); transition: transform .3s ease-out; }
+  .btn:hover .fill { transform: translateX(0); }
+  .btn .lbl { position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+  <button class="btn" type="button"><span class="fill"></span><span class="lbl">斜切滑动</span></button>
+  <script>
+
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'gooey-merge-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '形变/变形',
+    titleZh: '粘性融合按钮',
+    titleEn: 'Gooey Merge Button',
+    description: '悬停时两侧 16px 圆点滑向按钮，SVG 粘性滤镜让它们 0.4s 融为一体。',
+    demoComponent: GooeyMergeButton,
+    promptZh:
+      '按钮左右两侧各有一个 16px 紫色圆点，悬停时它们在 0.4s 内用 ease-out 向按钮中心各平移 20px；整个区域套用 SVG gooey 滤镜（feGaussianBlur stdDeviation 6 + feColorMatrix alpha 18/-7），圆点靠近按钮时边缘拉丝融合；鼠标离开后 0.4s 分离复位。',
+    promptEn:
+      'A 16px violet dot sits on each side of the button. On hover, both slide 20px toward the button center in 0.4s with ease-out. The whole area uses an SVG gooey filter (feGaussianBlur stdDeviation 6 plus feColorMatrix alpha 18/-7), so the dots stretch and merge into the button as they approach; on leave they separate back in 0.4s.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; display: flex; align-items: center; justify-content: center; padding: 0 32px; filter: url(#goo); }
+  .dot { position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: #8b5cf6; transition: transform .4s ease-out; }
+  .dot.l { left: 8px; }
+  .dot.r { right: 8px; }
+  .wrap:hover .dot.l { transform: translateX(20px); }
+  .wrap:hover .dot.r { transform: translateX(-20px); }
+  .btn { position: relative; border: 0; border-radius: 999px; padding: 14px 32px; background: #8b5cf6; color: #fff; font: 600 15px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true"><defs><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur"/><feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"/></filter></defs></svg>
+  <div class="wrap"><span class="dot l"></span><span class="dot r"></span><button class="btn" type="button">悬停看粘合</button></div>
+  <script>
+
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'gradient-border-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '悬停过渡',
+    titleZh: '渐变边框按钮',
+    titleEn: 'Gradient Border Button',
+    description: '悬停时 2px 边框由灰变靛粉琥珀三色流动渐变，2s 流转一圈，按钮轻抬 2px。',
+    demoComponent: GradientBorderButton,
+    promptZh:
+      '按钮常态为 2px 中性灰边框；悬停时边框层在 0.3s 内淡入靛蓝 #6366f1 → 粉 #ec4899 → 琥珀 #f59e0b 的三色渐变（background-size 200%，2s linear 无限流转），按钮同时在 0.3s 内上移 2px；鼠标离开后边框 0.3s 淡回灰色。',
+    promptEn:
+      'By default the button has a 2px neutral gray border. On hover, the border layer fades in over 0.3s as a three-color gradient (indigo #6366f1 to pink #ec4899 to amber #f59e0b, 200% background size, flowing once every 2s with linear easing, looping forever), and the button lifts 2px within 0.3s. On leave the border fades back to gray in 0.3s.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; border-radius: 999px; padding: 2px; background: #d4d4d4; transition: transform .3s ease; }
+  .wrap:hover { transform: translateY(-2px); }
+  .glow { position: absolute; inset: 0; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #ec4899, #f59e0b, #6366f1); background-size: 200% 100%; opacity: 0; transition: opacity .3s ease; animation: flow 2s linear infinite; }
+  .wrap:hover .glow { opacity: 1; }
+  @keyframes flow { from { background-position: 0% 0; } to { background-position: 200% 0; } }
+  .btn { position: relative; border: 0; border-radius: 999px; padding: 12px 32px; background: #fff; color: #262626; font: 600 15px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap"><span class="glow"></span><button class="btn" type="button">悬停看渐变边框</button></div>
+  <script>
+
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'icon-bounce-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '物理回弹/惯性',
+    titleZh: '图标弹跳按钮',
+    titleEn: 'Icon Bounce Button',
+    description: '悬停时箭头图标用弹簧上跳 7px，stiffness 400 / damping 8，带回弹过冲。',
+    demoComponent: IconBounceButton,
+    promptZh:
+      '悬停时按钮右侧的 ↑ 箭头用 spring(stiffness:400, damping:8) 向上弹跳 7px 并带过冲回落，鼠标离开后弹簧回落原位；点击时按钮整体 scale(0.95)。',
+    promptEn:
+      'On hover, the ↑ arrow on the right springs 7px upward with spring(stiffness:400, damping:8), overshooting before settling. On leave it springs back to place; on press the whole button scales to 0.95.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { display: flex; align-items: center; gap: 8px; border: 0; border-radius: 16px; padding: 14px 32px; background: #0d9488; color: #fff; font: 600 15px/1 system-ui; cursor: pointer; transition: transform .15s ease; }
+  .btn:active { transform: scale(.95); }
+  .btn .ic { display: inline-block; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+  .btn:hover .ic { transform: translateY(-7px); }
+</style>
+</head>
+<body>
+  <button class="btn" type="button"><span>返回顶部</span><span class="ic">↑</span></button>
+  <script>
+
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'spotlight-follow-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '悬停过渡',
+    titleZh: '聚光跟随按钮',
+    titleEn: 'Spotlight Follow Button',
+    description: '光标在深色按钮上移动时，120px 圆形聚光实时跟随，离开后 0.3s 渐隐。',
+    demoComponent: SpotlightFollowButton,
+    promptZh:
+      '光标在深色按钮上移动时，一层 120px 半径的 radial-gradient 聚光（白色 35% 透明度，70% 处透明）实时跟随光标坐标，每帧更新位置；光标离开按钮后聚光在 0.3s 内淡出到透明；点击时按钮 scale(0.97)。',
+    promptEn:
+      'While the cursor moves over the dark button, a 120px radial-gradient spotlight (white at 35% opacity, transparent at 70%) follows the cursor position frame by frame. On leave the spotlight fades to transparent within 0.3s; on press the button scales to 0.97.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { position: relative; width: 192px; height: 48px; overflow: hidden; border: 0; border-radius: 16px; background: #171717; color: #fff; font: 600 15px/1 system-ui; cursor: pointer; }
+  .spot { position: absolute; inset: 0; opacity: 0; transition: opacity .3s ease; pointer-events: none; background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.35), transparent 70%); }
+  .btn:hover .spot { opacity: 1; }
+  .btn .lbl { position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+  <button class="btn" type="button" id="btn"><span class="spot"></span><span class="lbl">移动光标看聚光</span></button>
+  <script>
+    var btn = document.getElementById('btn');
+    btn.addEventListener('mousemove', function (e) {
+      var r = btn.getBoundingClientRect();
+      btn.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      btn.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'confetti-burst-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '粒子/特效',
+    titleZh: '彩带喷发按钮',
+    titleEn: 'Confetti Burst Button',
+    description: '点击后 14 片六色彩带沿放射方向飞出 52–92px，0.9s 内旋转 360° 淡出。',
+    demoComponent: ConfettiBurstButton,
+    promptZh:
+      '点击按钮生成 14 片 6–11px 的六色彩带（玫瑰、琥珀、绿、蓝、紫、粉），沿等角放射方向飞出 52–92px，同时旋转至多 360°、下落 28px，0.9s 内用 easeOut 缩小并淡出到透明；0.95s 后从 DOM 移除，连续点击可叠加。',
+    promptEn:
+      'On click, spawn 14 confetti pieces (6–11px, six colors: rose, amber, green, blue, violet, pink) that burst outward at equal angles, flying 52–92px while rotating up to 360° and dropping 28px, shrinking and fading out over 0.9s with easeOut. They are removed from the DOM after 0.95s; rapid clicks stack bursts.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { position: relative; border: 0; border-radius: 16px; padding: 14px 32px; background: #f59e0b; color: #fff; font: 600 15px/1 system-ui; cursor: pointer; }
+  .cf { position: absolute; left: 50%; top: 50%; pointer-events: none; animation: fly .9s ease-out forwards; }
+  @keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(360deg) scale(.6); opacity: 0; } }
+</style>
+</head>
+<body>
+  <button class="btn" type="button" id="btn">点击喷彩带</button>
+  <script>
+    var btn = document.getElementById('btn');
+    var colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+    btn.addEventListener('click', function () {
+      for (var i = 0; i < 14; i++) {
+        var a = (i / 14) * Math.PI * 2 + Math.random() * 0.4;
+        var d = 52 + Math.random() * 40;
+        var s = document.createElement('span');
+        s.className = 'cf';
+        var w = 6 + Math.random() * 5;
+        s.style.width = w + 'px';
+        s.style.height = (w * 0.6) + 'px';
+        s.style.background = colors[i % colors.length];
+        s.style.setProperty('--dx', (Math.cos(a) * d) + 'px');
+        s.style.setProperty('--dy', (Math.sin(a) * d + 28) + 'px');
+        btn.appendChild(s);
+        (function (el) { setTimeout(function () { el.remove(); }, 950); })(s);
+      }
+    });
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'morph-pill-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '形变/变形',
+    titleZh: '胶囊形态按钮',
+    titleEn: 'Morph Pill Button',
+    description: '悬停时描边胶囊 0.3s 变成实心紫，文字由紫变白并轻微放大 1.03 倍。',
+    demoComponent: MorphPillButton,
+    promptZh:
+      '按钮常态为 2px 紫色描边、透明底、紫色文字的胶囊；悬停时在 0.3s 内用 ease-out 背景变为实心 #7c3aed、文字变白、整体放大到 1.03 倍并带紫色阴影；鼠标离开后 0.3s 恢复描边态；点击时 scale(0.96)。',
+    promptEn:
+      'By default the pill has a 2px violet outline, transparent background and violet label. On hover, over 0.3s with ease-out, the background becomes solid #7c3aed, the label turns white, the pill scales to 1.03 and gains a violet shadow. On leave it returns to the outline state in 0.3s; on press it scales to 0.96.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { border: 2px solid #7c3aed; border-radius: 999px; padding: 12px 32px; background: transparent; color: #7c3aed; font: 600 15px/1 system-ui; cursor: pointer; transition: background .3s ease-out, color .3s ease-out, transform .3s ease-out, box-shadow .3s ease-out; }
+  .btn:hover { background: #7c3aed; color: #fff; transform: scale(1.03); box-shadow: 0 8px 24px rgba(124,58,237,.3); }
+  .btn:active { transform: scale(.96); }
+</style>
+</head>
+<body>
+  <button class="btn" type="button">悬停变实心</button>
+  <script>
+
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'flip-3d-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '形变/变形',
+    titleZh: '3D翻面按钮',
+    titleEn: '3D Flip Button',
+    description: '点击后按钮 0.6s 沿 Y 轴翻转 180°，正面蓝“了解更多”翻成背面玫红“立即进入”。',
+    demoComponent: Flip3dButton,
+    promptZh:
+      '点击按钮沿 Y 轴翻转：容器 perspective 800px，内层 preserve-3d，在 0.6s 内用 cubic-bezier(.22,1,.36,1) 从 rotateY(0deg) 转到 rotateY(180deg)，正反两面 backface-visibility hidden，正面蓝底“了解更多”、背面玫红底“立即进入 →”；再次点击翻回。',
+    promptEn:
+      'On click the button flips around the Y axis: the container has perspective 800px, the inner layer uses preserve-3d and rotates from rotateY(0deg) to rotateY(180deg) in 0.6s with cubic-bezier(.22,1,.36,1). Both faces hide their backface: the front is blue "Learn more", the back is rose "Enter now →". Clicking again flips it back.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .scene { width: 176px; height: 48px; perspective: 800px; }
+  .flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.22, 1, .36, 1); cursor: pointer; }
+  .flip.on { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 16px; color: #fff; font: 600 15px/1 system-ui; backface-visibility: hidden; }
+  .front { background: #0284c7; }
+  .back { background: #f43f5e; transform: rotateY(180deg); }
+</style>
+</head>
+<body>
+  <div class="scene"><div class="flip" id="flip"><div class="face front">了解更多</div><div class="face back">立即进入 →</div></div></div>
+  <script>
+    var flip = document.getElementById('flip');
+    flip.addEventListener('click', function () { flip.classList.toggle('on'); });
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'expanding-ring-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '粒子/特效',
+    titleZh: '扩散圆环按钮',
+    titleEn: 'Expanding Ring Button',
+    description: '点击后圆环 0.8s 从按钮边缘扩到 2.3 倍淡出，连续点击可叠加多圈。',
+    demoComponent: ExpandingRingButton,
+    promptZh:
+      '点击按钮生成一个与按钮同形的 2px 天蓝色圆环，从 scale(1)、透明度 0.7 开始，在 0.8s 内用 easeOut 扩到 scale(2.3) 并淡出到透明，0.9s 后从 DOM 移除；连续点击时每圈间隔 0.15s 叠加扩散；点击时按钮 scale(0.93)。',
+    promptEn:
+      'On click, spawn a 2px sky-blue ring shaped like the button, starting at scale(1) and 0.7 opacity, expanding to scale(2.3) and fading to transparent over 0.8s with easeOut, then removed from the DOM after 0.9s. Rapid clicks stack rings 0.15s apart; on press the button scales to 0.93.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { position: relative; border: 0; border-radius: 999px; padding: 14px 32px; background: #0284c7; color: #fff; font: 600 15px/1 system-ui; cursor: pointer; }
+  .ring { position: absolute; inset: 0; border-radius: 999px; border: 2px solid #0284c7; pointer-events: none; animation: exp .8s ease-out forwards; }
+  @keyframes exp { from { transform: scale(1); opacity: .7; } to { transform: scale(2.3); opacity: 0; } }
+</style>
+</head>
+<body>
+  <button class="btn" type="button" id="btn">点击发圆环</button>
+  <script>
+    var btn = document.getElementById('btn');
+    btn.addEventListener('click', function () {
+      var r = document.createElement('span');
+      r.className = 'ring';
+      btn.appendChild(r);
+      setTimeout(function () { r.remove(); }, 900);
+    });
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'scramble-text-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '悬停过渡',
+    titleZh: '乱码解码按钮',
+    titleEn: 'Scramble Text Button',
+    description: '悬停时按钮文字逐字从乱码解码回原文，0.6s 完成，每 50ms 刷新一帧。',
+    demoComponent: ScrambleTextButton,
+    promptZh:
+      '悬停时按钮文字进入解码态：每 50ms 刷新一帧，未解码的字符从 A-Z0-9#$%&@ 随机池里取，解码进度按 0.6s 线性推进逐字锁定原文；0.6s 后全部锁定为“立即开始”；鼠标再次悬停可重新播放。',
+    promptEn:
+      'On hover, the button label enters a decoding state: every 50ms a new frame renders, with undecoded characters drawn randomly from an A-Z0-9#$%&@ pool while decoded characters lock in left to right on a linear 0.6s schedule. After 0.6s the full text reads "Start now"; hovering again replays it.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { width: 176px; height: 48px; border: 0; border-radius: 16px; background: #171717; color: #34d399; font: 600 15px/1 monospace; letter-spacing: .15em; cursor: pointer; }
+</style>
+</head>
+<body>
+  <button class="btn" type="button" id="btn">立即开始</button>
+  <script>
+    var btn = document.getElementById('btn');
+    var CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@';
+    var TARGET = '立即开始';
+    var timer = null;
+    btn.addEventListener('mouseenter', function () {
+      clearInterval(timer);
+      var start = performance.now();
+      timer = setInterval(function () {
+        var p = Math.min(1, (performance.now() - start) / 600);
+        var reveal = Math.floor(p * TARGET.length);
+        var out = '';
+        for (var i = 0; i < TARGET.length; i++) {
+          out += i < reveal ? TARGET[i] : CHARS[Math.floor(Math.random() * CHARS.length)];
+        }
+        btn.textContent = out;
+        if (p >= 1) { clearInterval(timer); btn.textContent = TARGET; }
+      }, 50);
+    });
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'fold-corner-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '形变/变形',
+    titleZh: '折角翻起按钮',
+    titleEn: 'Fold Corner Button',
+    description: '悬停时右上角 0.3s 折起 28px 深色三角，像翻起书页一角，文字轻移 4px。',
+    demoComponent: FoldCornerButton,
+    promptZh:
+      '悬停时按钮右上角出现一个 clip-path 三角形折角，从 0×0px 在 0.3s 内用 ease-out 长到 28×28px，颜色为深琥珀 #b45309，文字同步向左平移 4px；鼠标离开后折角 0.3s 缩回消失。',
+    promptEn:
+      'On hover, a clip-path triangular fold appears at the button top-right corner, growing from 0×0px to 28×28px in 0.3s with ease-out in deep amber #b45309, while the label shifts 4px left. On leave the fold shrinks away in 0.3s.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { position: relative; width: 176px; height: 48px; overflow: hidden; border: 0; border-radius: 16px; background: #fbbf24; color: #78350f; font: 600 15px/1 system-ui; cursor: pointer; }
+  .fold { position: absolute; right: 0; top: 0; width: 0; height: 0; background: #b45309; clip-path: polygon(100% 0, 100% 100%, 0 0); transition: width .3s ease-out, height .3s ease-out; }
+  .btn:hover .fold { width: 28px; height: 28px; }
+  .btn .lbl { position: relative; z-index: 1; display: inline-block; transition: transform .3s ease-out; }
+  .btn:hover .lbl { transform: translateX(-4px); }
+</style>
+</head>
+<body>
+  <button class="btn" type="button"><span class="fold"></span><span class="lbl">悬停折起边角</span></button>
+  <script>
+
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'rotating-halo-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '悬停过渡',
+    titleZh: '旋转光环按钮',
+    titleEn: 'Rotating Halo Button',
+    description: '青紫粉三色光环绕 2px 边框 2.5s 转一圈，linear 无限循环，无需交互。',
+    demoComponent: RotatingHaloButton,
+    promptZh:
+      '按钮 2px 边框下藏一层 conic-gradient 光环（青 #22d3ee → 紫 #a78bfa → 粉 #f472b6 → 青），光环层每 2.5s 以 linear 匀速旋转 360° 无限循环，中间被按钮本体遮住只露边框一圈；点击时按钮 scale(0.96)。',
+    promptEn:
+      'Under the button 2px border sits a conic-gradient halo (cyan #22d3ee to violet #a78bfa to pink #f472b6 to cyan) rotating 360° every 2.5s with linear easing, looping forever; the button body masks the center so only the border ring shows. On press the button scales to 0.96.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; overflow: hidden; border-radius: 999px; padding: 2px; }
+  .halo { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; background: conic-gradient(from 0deg, #22d3ee, #a78bfa, #f472b6, #22d3ee); animation: spin 2.5s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn { position: relative; border: 0; border-radius: 999px; padding: 12px 32px; background: #09090b; color: #fff; font: 600 15px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap"><span class="halo"></span><button class="btn" type="button">旋转光环按钮</button></div>
+  <script>
+
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'heartbeat-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '按压/点击反馈',
+    titleZh: '心跳双跳按钮',
+    titleEn: 'Heartbeat Button',
+    description: '点击爱心 0.6s 内双跳：1 → 1.35 → 1 → 1.28 → 1，计数同步 +1。',
+    demoComponent: HeartbeatButton,
+    promptZh:
+      '点击爱心触发心跳：0.6s 内 scale 按关键帧 [1, 1.35, 1, 1.28, 1] 变化，时间点 [0, 0.25, 0.45, 0.7, 1]，模拟真实心跳的“咚-咚”双跳；右侧计数同步 +1；每次点击都重新播放完整双跳。',
+    promptEn:
+      'On tap, the heart beats twice: over 0.6s its scale follows keyframes [1, 1.35, 1, 1.28, 1] at times [0, 0.25, 0.45, 0.7, 1], mimicking a real "lub-dub" double beat. The counter beside it increments by 1; every tap replays the full double beat.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .row { display: flex; align-items: center; gap: 12px; font: 600 15px/1 system-ui; color: #404040; }
+  .btn { width: 48px; height: 48px; border: 1px solid #fecdd3; border-radius: 50%; background: #fff1f2; color: #f43f5e; font-size: 24px; cursor: pointer; }
+  .btn.beat span { display: inline-block; animation: beat .6s ease-out; }
+  @keyframes beat { 0% { transform: scale(1); } 25% { transform: scale(1.35); } 45% { transform: scale(1); } 70% { transform: scale(1.28); } 100% { transform: scale(1); } }
+</style>
+</head>
+<body>
+  <div class="row"><button class="btn" type="button" id="btn"><span>♥</span></button><span id="count">0 次心跳</span></div>
+  <script>
+    var btn = document.getElementById('btn');
+    var count = document.getElementById('count');
+    var n = 0;
+    btn.addEventListener('click', function () {
+      n += 1;
+      count.textContent = n + ' 次心跳';
+      btn.classList.remove('beat');
+      void btn.offsetWidth;
+      btn.classList.add('beat');
+    });
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'snake-border-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '悬停过渡',
+    titleZh: '蛇形环绕按钮',
+    titleEn: 'Snake Border Button',
+    description: '悬停时 60px 天蓝光段沿 440px 周长 1.2s 追一圈，linear 无限循环。',
+    demoComponent: SnakeBorderButton,
+    promptZh:
+      '按钮边框为 SVG 矩形描边（176×48px，周长 440px），常态透明；悬停时 60px 天蓝光段以 stroke-dasharray 60 380 出现，stroke-dashoffset 在 1.2s 内用 linear 从 0 扫到 -440，沿周长追一圈无限循环；鼠标离开后光段 0.3s 淡出。',
+    promptEn:
+      'The button border is an SVG rectangle stroke (176×48px, 440px perimeter), transparent by default. On hover, a 60px sky-blue segment appears with stroke-dasharray 60 380, and stroke-dashoffset sweeps from 0 to -440 in 1.2s with linear easing, chasing around the perimeter in an endless loop. On leave the segment fades out in 0.3s.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { position: relative; width: 176px; height: 48px; border: 0; border-radius: 16px; background: #fff; color: #262626; font: 600 15px/1 system-ui; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .btn svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .btn rect { fill: none; stroke: #0ea5e9; stroke-width: 2; stroke-dasharray: 60 380; opacity: 0; transition: opacity .3s ease; animation: snake 1.2s linear infinite; }
+  .btn:hover rect { opacity: 1; }
+  @keyframes snake { to { stroke-dashoffset: -440; } }
+  .btn .lbl { position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+  <button class="btn" type="button"><svg aria-hidden="true"><rect x="1" y="1" width="174" height="46" rx="12"/></svg><span class="lbl">悬停看蛇形描边</span></button>
+  <script>
+
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'power-glow-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '状态切换',
+    titleZh: '电源辉光按钮',
+    titleEn: 'Power Glow Button',
+    description: '点击电源开关：关机态灰底内阴影，开机态变绿并亮起 28px 辉光，绿环每 1.2s 扩散。',
+    demoComponent: PowerGlowButton,
+    promptZh:
+      '点击切换开关态：关机时按钮为灰底 #e5e5e5、灰色电源图标、内阴影；开机时 0.3s 内背景变 #10b981、图标变白、亮起 28px 绿色辉光（rgba(16,185,129,0.7)），同时一圈 2px 绿环每 1.2s 用 easeOut 从 scale(1) 扩到 1.7 并淡出，无限循环；再点关机复位。',
+    promptEn:
+      'On tap, toggle the power state. Off: gray #e5e5e5 background, gray power icon, inner shadow. On: within 0.3s the background turns #10b981, the icon turns white, and a 28px green glow (rgba(16,185,129,0.7)) lights up, while a 2px green ring expands from scale(1) to 1.7 and fades out every 1.2s with easeOut, looping forever. Tapping again powers off.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { position: relative; width: 56px; height: 56px; border: 0; border-radius: 50%; background: #e5e5e5; color: #737373; font-size: 24px; cursor: pointer; box-shadow: inset 0 2px 6px rgba(0,0,0,.15); transition: background .3s ease, color .3s ease, box-shadow .3s ease; }
+  .btn.on { background: #10b981; color: #fff; box-shadow: 0 0 28px rgba(16,185,129,.7); }
+  .btn .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #10b981; opacity: 0; pointer-events: none; }
+  .btn.on .ring { animation: ping 1.2s ease-out infinite; }
+  @keyframes ping { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.7); opacity: 0; } }
+</style>
+</head>
+<body>
+  <button class="btn" type="button" id="btn"><span class="ring"></span><span>⏻</span></button>
+  <script>
+    var btn = document.getElementById('btn');
+    btn.addEventListener('click', function () { btn.classList.toggle('on'); });
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'shutter-flash-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '按压/点击反馈',
+    titleZh: '快门闪光按钮',
+    titleEn: 'Shutter Flash Button',
+    description: '点击圆形快门：白圈 0.35s 收拢到 0.15 再张开，白光闪 0.4s，拍照计数 +1。',
+    demoComponent: ShutterFlashButton,
+    promptZh:
+      '点击圆形快门按钮：内圈白环在 0.7s 内按 scale [1, 0.15, 1]（时间点 [0, 0.5, 1]）收拢再张开，模拟快门开合；同时一层白光从透明度 0.9 在 0.4s 内用 easeOut 闪过；下方计数 +1；点击时按钮 scale(0.92)。',
+    promptEn:
+      'On tap, the round shutter button fires: the inner white ring closes and reopens with scale keyframes [1, 0.15, 1] over 0.7s at times [0, 0.5, 1], mimicking a shutter; at the same time a white flash fades from 0.9 opacity over 0.4s with easeOut. The photo counter increments by 1; on press the button scales to 0.92.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 12px; font: 600 13px/1 system-ui; color: #737373; }
+  .btn { position: relative; width: 64px; height: 64px; border: 0; border-radius: 50%; background: #171717; color: #fff; font-size: 22px; cursor: pointer; overflow: hidden; }
+  .btn .ap { position: absolute; inset: 8px; border-radius: 50%; border: 4px solid rgba(255,255,255,.8); }
+  .btn.shot .ap { animation: ap .7s ease-out; }
+  @keyframes ap { 0% { transform: scale(1); } 50% { transform: scale(.15); } 100% { transform: scale(1); } }
+  .flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  .flash.go { animation: fl .4s ease-out; }
+  @keyframes fl { 0% { opacity: .9; } 100% { opacity: 0; } }
+</style>
+</head>
+<body>
+  <div class="col"><button class="btn" type="button" id="btn"><span class="ap"></span><span>◉</span></button><span id="n">已拍 0 张</span></div>
+  <div class="flash" id="flash"></div>
+  <script>
+    var btn = document.getElementById('btn');
+    var flash = document.getElementById('flash');
+    var n = document.getElementById('n');
+    var c = 0;
+    btn.addEventListener('click', function () {
+      c += 1;
+      n.textContent = '已拍 ' + c + ' 张';
+      btn.classList.remove('shot');
+      void btn.offsetWidth;
+      btn.classList.add('shot');
+      flash.classList.remove('go');
+      void flash.offsetWidth;
+      flash.classList.add('go');
+    });
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'bell-shake-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '物理回弹/惯性',
+    titleZh: '铃铛摇晃按钮',
+    titleEn: 'Bell Shake Button',
+    description: '点击铃铛 0.6s 左右摇摆 6 次（-14° 到 +12° 衰减），角标弹簧弹出并 +1。',
+    demoComponent: BellShakeButton,
+    promptZh:
+      '点击铃铛：铃铛图标在 0.6s 内按 rotate 关键帧 [0, -14, 12, -9, 6, -3, 0] 左右摇摆 6 次、幅度逐次衰减；右上角角标用 spring(stiffness:500, damping:12) 从 scale(0) 弹出并计数 +1；点击时按钮 scale(0.9)。',
+    promptEn:
+      'On tap, the bell swings with rotate keyframes [0, -14, 12, -9, 6, -3, 0] over 0.6s — six swings with decaying amplitude — while the badge at the top-right pops in from scale(0) with spring(stiffness:500, damping:12) and increments by 1. On press the button scales to 0.9.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { position: relative; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #fbbf24; color: #fff; font-size: 24px; cursor: pointer; }
+  .btn.ring span:first-child { display: inline-block; animation: shake .6s ease-out; }
+  @keyframes shake { 0% { transform: rotate(0); } 15% { transform: rotate(-14deg); } 30% { transform: rotate(12deg); } 45% { transform: rotate(-9deg); } 60% { transform: rotate(6deg); } 80% { transform: rotate(-3deg); } 100% { transform: rotate(0); } }
+  .badge { position: absolute; right: -4px; top: -4px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 999px; background: #f43f5e; color: #fff; font: 700 10px/20px system-ui; text-align: center; }
+</style>
+</head>
+<body>
+  <button class="btn" type="button" id="btn"><span>🔔</span><span class="badge" id="badge">3</span></button>
+  <script>
+    var btn = document.getElementById('btn');
+    var badge = document.getElementById('badge');
+    var n = 3;
+    btn.addEventListener('click', function () {
+      n += 1;
+      badge.textContent = n;
+      btn.classList.remove('ring');
+      void btn.offsetWidth;
+      btn.classList.add('ring');
+    });
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'upload-fly-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '粒子/特效',
+    titleZh: '上传飞入按钮',
+    titleEn: 'Upload Fly Button',
+    description: '点击后 ↑ 箭头 0.5s 向上飞出 32px 淡出，✓ 弹簧弹出，1.45s 后复位。',
+    demoComponent: UploadFlyButton,
+    promptZh:
+      '点击上传按钮：↑ 箭头在 0.5s 内用 easeIn 向上平移 32px 并淡出到透明；0.55s 后文案变为“上传完成”，✓ 从 scale(0) 用 spring(stiffness:400, damping:15) 弹出；1.45s 后自动复位为初始态。',
+    promptEn:
+      'On click, the ↑ arrow flies 32px upward and fades out over 0.5s with easeIn. After 0.55s the label becomes "Upload complete" and a ✓ pops in from scale(0) with spring(stiffness:400, damping:15). The button resets to idle automatically after 1.45s.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 176px; height: 48px; overflow: hidden; border: 0; border-radius: 16px; background: #4f46e5; color: #fff; font: 600 15px/1 system-ui; cursor: pointer; }
+  .btn .ar { display: inline-block; font-size: 18px; transition: transform .5s ease-in, opacity .5s ease-in; }
+  .btn.fly .ar { transform: translateY(-32px); opacity: 0; }
+</style>
+</head>
+<body>
+  <button class="btn" type="button" id="btn"><span class="ar">↑</span><span id="label">上传文件</span></button>
+  <script>
+    var btn = document.getElementById('btn');
+    var label = document.getElementById('label');
+    btn.addEventListener('click', function () {
+      if (btn.classList.contains('fly')) return;
+      btn.classList.add('fly');
+      setTimeout(function () { label.textContent = '✓ 上传完成'; }, 550);
+      setTimeout(function () { btn.classList.remove('fly'); label.textContent = '上传文件'; }, 2000);
+    });
+  </script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'chat-pop-button',
+    componentCategory: '按钮与触发器',
+    interactionType: '展开/折叠',
+    titleZh: '聊天弹出按钮',
+    titleEn: 'Chat Pop Button',
+    description: '点击圆形按钮，聊天气泡 0.45s 弹簧弹出（stiffness 260 / damping 20），图标变 × 再点收起。',
+    demoComponent: ChatPopButton,
+    promptZh:
+      '点击圆形聊天按钮：上方 224px 宽的聊天气泡从 scale(0.8)、透明度 0、y 12px 起，在 0.45s 内用 spring(stiffness:260, damping:20) 弹出到原位，按钮图标同步由 💬 变为 ✕；再次点击气泡反向收起；点击时按钮 scale(0.9)。',
+    promptEn:
+      'On tap, a 224px-wide chat bubble above the round button pops from scale(0.8), opacity 0 and y 12px into place in 0.45s with spring(stiffness:260, damping:20), while the button icon changes from 💬 to ✕. Tapping again collapses the bubble; on press the button scales to 0.9.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .panel { position: absolute; bottom: calc(100% + 12px); width: 224px; padding: 12px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgba(0,0,0,.15); opacity: 0; transform: scale(.8) translateY(12px); transform-origin: bottom center; transition: opacity .45s cubic-bezier(.34, 1.56, .64, 1), transform .45s cubic-bezier(.34, 1.56, .64, 1); pointer-events: none; }
+  .open .panel { opacity: 1; transform: none; pointer-events: auto; }
+  .panel b { font: 600 14px/1.4 system-ui; color: #262626; }
+  .panel p { margin: 4px 0 8px; font: 400 12px/1.6 system-ui; color: #737373; }
+  .panel .in { border-radius: 999px; background: #f5f5f4; padding: 6px 12px; font-size: 12px; color: #a3a3a3; }
+  .btn { width: 48px; height: 48px; border: 0; border-radius: 50%; background: #0284c7; color: #fff; font-size: 20px; cursor: pointer; }
+  .btn:active { transform: scale(.9); }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <div class="panel"><b>你好呀 👋</b><p>有什么可以帮你的吗？点击右下角按钮可以收起我。</p><div class="in">输入消息…</div></div>
+    <button class="btn" type="button" id="btn">💬</button>
+  </div>
+  <script>
+    var wrap = document.getElementById('wrap');
+    var btn = document.getElementById('btn');
+    btn.addEventListener('click', function () {
+      var open = wrap.classList.toggle('open');
+      btn.textContent = open ? '✕' : '💬';
+    });
   </script>
 </body>
 </html>`,

@@ -48,6 +48,26 @@ import FlickSpinWheel from '../demos/gestures/FlickSpinWheel';
 import DragMultiSelect from '../demos/gestures/DragMultiSelect';
 import SwipeToConfirm from '../demos/gestures/SwipeToConfirm';
 import DragRuler from '../demos/gestures/DragRuler';
+import ElasticDragSlider from '../demos/gestures/ElasticDragSlider';
+import SlingshotDrag from '../demos/gestures/SlingshotDrag';
+import DragDirectionLock from '../demos/gestures/DragDirectionLock';
+import FlickToCorner from '../demos/gestures/FlickToCorner';
+import RubberBandDrag from '../demos/gestures/RubberBandDrag';
+import ScratchCardDrag from '../demos/gestures/ScratchCardDrag';
+import DragCropImage from '../demos/gestures/DragCropImage';
+import SwipePageFlip from '../demos/gestures/SwipePageFlip';
+import DragRotaryDial from '../demos/gestures/DragRotaryDial';
+import DragScrollCarousel from '../demos/gestures/DragScrollCarousel';
+import SwipeFilterPreview from '../demos/gestures/SwipeFilterPreview';
+import DragSnapEdge from '../demos/gestures/DragSnapEdge';
+import DragStickyBlob from '../demos/gestures/DragStickyBlob';
+import DragThrowGravity from '../demos/gestures/DragThrowGravity';
+import DragVerticalVolume from '../demos/gestures/DragVerticalVolume';
+import DragZoomLens from '../demos/gestures/DragZoomLens';
+import DragEmojiPicker from '../demos/gestures/DragEmojiPicker';
+import DragConnectDots from '../demos/gestures/DragConnectDots';
+import DragSlideCaptcha from '../demos/gestures/DragSlideCaptcha';
+import DragRotateGlobe from '../demos/gestures/DragRotateGlobe';
 import type { Effect } from '../types';
 
 /** 手势与拖拽效果数据（14 条） */
@@ -3931,6 +3951,1465 @@ export const effectsGestures: Effect[] = [
     dragging = false;
     strip.style.transition = 'transform .25s cubic-bezier(.34,1.56,.64,1)';
     value = Math.min(MAX, Math.max(MIN, Math.round(value - (x - (-(value - MIN) * PX)) / PX)));
+    render();
+  });
+  render();
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'elastic-drag-slider',
+    componentCategory: '手势与拖拽',
+    interactionType: '物理回弹/惯性',
+    titleZh: '拖拽弹性滑杆',
+    titleEn: 'Elastic Drag Slider',
+    description: '拖动滑块实时跟随手指，松手后按真实拖拽速度带入弹簧模拟，甩得越快超调越大。',
+    demoComponent: ElasticDragSlider,
+    promptZh:
+      '拖动滑块时滑块 1:1 跟随手指，轨道填充同步变化；松手时把 pointermove 测得的末速度作为弹簧初速度，用 stiffness:220、damping:14 的弹簧模拟滑向目标值，速度越大超调幅度越大、回稳时间越长（约 400–700ms），轻推几乎不超调。',
+    promptEn:
+      'While dragging, the thumb follows the pointer 1:1 and the track fill updates in sync; on release, feed the last pointermove velocity into a spring (stiffness:220, damping:14) that settles toward the target value — a harder flick overshoots further and takes ~400–700ms to settle, a gentle nudge barely overshoots.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .track { position: relative; width: 280px; height: 48px; border-radius: 999px; background: #e5e5e5; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 45%; border-radius: 999px; background: #0ea5e9; }
+  .thumb { position: absolute; left: 45%; top: 4px; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; background: #0284c7; color: #fff; display: grid; place-items: center; cursor: grab; touch-action: none; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="track" id="track"><div class="fill" id="fill"></div><div class="thumb" id="thumb">≡</div></div>
+    <p id="note">拖动滑块 · 甩动松手带惯性超调 · 当前 45%</p>
+  </div>
+<script>
+  var track = document.getElementById('track');
+  var thumb = document.getElementById('thumb');
+  var fill = document.getElementById('fill');
+  var note = document.getElementById('note');
+  var value = 45, vel = 0, dragging = false, lastX = 0, lastT = 0, raf = 0;
+  function render() {
+    thumb.style.left = value + '%';
+    fill.style.width = value + '%';
+    note.textContent = '拖动滑块 · 甩动松手带惯性超调 · 当前 ' + Math.round(value) + '%';
+  }
+  function spring() {
+    var target = Math.max(0, Math.min(100, value));
+    var acc = -0.22 * (value - target) - 0.62 * vel;
+    vel += acc; value += vel;
+    render();
+    if (Math.abs(vel) > 0.05 || Math.abs(value - target) > 0.05) raf = requestAnimationFrame(spring);
+    else { value = target; vel = 0; render(); }
+  }
+  thumb.addEventListener('pointerdown', function (e) {
+    dragging = true; cancelAnimationFrame(raf); vel = 0;
+    lastX = e.clientX; lastT = performance.now();
+    thumb.setPointerCapture(e.pointerId);
+  });
+  thumb.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var r = track.getBoundingClientRect();
+    var now = performance.now();
+    var nv = (e.clientX - lastX) / Math.max(1, now - lastT) * 16;
+    vel = nv * 0.4;
+    lastX = e.clientX; lastT = now;
+    value = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
+    render();
+  });
+  thumb.addEventListener('pointerup', function () {
+    dragging = false;
+    raf = requestAnimationFrame(spring);
+  });
+  render();
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://webdevpuneet.com/ui-snippets/elastic-drag-slider/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'slingshot-drag',
+    componentCategory: '手势与拖拽',
+    interactionType: '物理回弹/惯性',
+    titleZh: '拖拽弹弓发射',
+    titleEn: 'Slingshot Drag',
+    description: '向后拉动小球，橡皮筋虚线拉伸，松手按拉力弹簧发射，650ms 后回到原位。',
+    demoComponent: SlingshotDrag,
+    promptZh:
+      '按住小球向后拖，橡皮筋虚线从中心锚点拉到小球，拉力随距离线性增大；松手时小球沿拉力反方向以 spring(stiffness:180, damping:12) 飞出，落点距离约为拉开距离的 1.6 倍，飞行 650ms 后小球淡回中心锚点；拉开不足 24px 松手直接回弹。',
+    promptEn:
+      'Pull the ball back from its anchor; a dashed elastic line stretches from the center to the ball and tension grows with distance. On release it launches opposite the pull with spring(stiffness:180, damping:12), landing ~1.6x the pulled distance, then returns to the anchor after 650ms; a pull under 24px just springs back.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .box { position: relative; width: 320px; height: 176px; border-radius: 16px; background: #e5e5e5; overflow: hidden; }
+  .anchor { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #a3a3a3; }
+  .ball { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: #f43f5e; color: #fff; display: grid; place-items: center; cursor: grab; touch-action: none; box-shadow: 0 6px 16px rgba(0,0,0,.25); transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="box" id="box">
+      <svg><line id="line" x1="160" y1="88" x2="160" y2="88" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="4 3" /></svg>
+      <div class="anchor"></div>
+      <div class="ball" id="ball">●</div>
+    </div>
+    <p id="note">向后拉小球再松手发射 · 已发射 0 次</p>
+  </div>
+<script>
+  var ball = document.getElementById('ball');
+  var line = document.getElementById('line');
+  var note = document.getElementById('note');
+  var shots = 0, dx = 0, dy = 0, dragging = false, sx = 0, sy = 0;
+  ball.addEventListener('pointerdown', function (e) {
+    dragging = true; sx = e.clientX; sy = e.clientY;
+    ball.setPointerCapture(e.pointerId);
+    ball.style.transition = 'none';
+  });
+  ball.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    dx = e.clientX - sx; dy = e.clientY - sy;
+    ball.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    line.setAttribute('x2', 160 + dx);
+    line.setAttribute('y2', 88 + dy);
+  });
+  ball.addEventListener('pointerup', function () {
+    dragging = false;
+    ball.style.transition = 'transform .35s cubic-bezier(.34,1.56,.64,1)';
+    if (Math.hypot(dx, dy) < 24) {
+      ball.style.transform = 'translate(0,0)';
+      line.setAttribute('x2', 160); line.setAttribute('y2', 88);
+      return;
+    }
+    shots++;
+    ball.style.transform = 'translate(' + (-dx * 1.6) + 'px,' + (-dy * 1.6 - 40) + 'px)';
+    note.textContent = '向后拉小球再松手发射 · 已发射 ' + shots + ' 次';
+    setTimeout(function () {
+      ball.style.transform = 'translate(0,0)';
+      line.setAttribute('x2', 160); line.setAttribute('y2', 88);
+      dx = 0; dy = 0;
+    }, 650);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://docs.unysonplus.com/animation-engine/physics',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-direction-lock',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽方向锁定',
+    titleEn: 'Drag Direction Lock',
+    description: '拖动 10px 后锁定主导方向，横向拖只走横向，纵向拖只走纵向，斜拖保持自由。',
+    demoComponent: DragDirectionLock,
+    promptZh:
+      '手指按下后开始拖动，位移超过 10px 时判定主导方向：|dx| 大于 2 倍 |dy| 锁定横向，|dy| 大于 2 倍 |dx| 锁定纵向，其余保持自由；锁定后另一轴位移被忽略，方块只沿锁定轴移动（横向 ±90px、纵向 ±56px），松手显示锁定方向，100ms 平滑跟随。',
+    promptEn:
+      'Start dragging and, once displacement passes 10px, lock the dominant axis: |dx| > 2×|dy| locks horizontal, |dy| > 2×|dx| locks vertical, otherwise stays free. While locked the other axis is ignored and the tile moves only along the locked axis (±90px horizontal, ±56px vertical); the locked direction is shown on release, with 100ms smooth following.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .box { position: relative; width: 320px; height: 176px; border-radius: 16px; background: #e5e5e5; overflow: hidden; }
+  .tile { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px; border-radius: 16px; background: #8b5cf6; color: #fff; display: grid; place-items: center; font-weight: 700; cursor: grab; touch-action: none; transition: transform .1s linear; }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="box"><div class="tile" id="tile">拖我</div></div>
+    <p id="note">拖动超过 10px 锁定方向 · 当前锁定：自由</p>
+  </div>
+<script>
+  var tile = document.getElementById('tile');
+  var note = document.getElementById('note');
+  var sx = 0, sy = 0, px = 0, py = 0, dragging = false, lock = null;
+  tile.addEventListener('pointerdown', function (e) {
+    dragging = true; lock = null;
+    sx = e.clientX; sy = e.clientY;
+    tile.setPointerCapture(e.pointerId);
+    note.textContent = '拖动超过 10px 锁定方向 · 当前锁定：自由';
+  });
+  tile.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!lock && Math.hypot(dx, dy) > 10) {
+      if (Math.abs(dx) > 2 * Math.abs(dy)) lock = 'x';
+      else if (Math.abs(dy) > 2 * Math.abs(dx)) lock = 'y';
+      if (lock) note.textContent = '拖动超过 10px 锁定方向 · 当前锁定：' + (lock === 'x' ? '横向' : '纵向');
+    }
+    var nx = lock === 'y' ? px : px + dx;
+    var ny = lock === 'x' ? py : py + dy;
+    nx = Math.max(-90, Math.min(90, nx));
+    ny = Math.max(-56, Math.min(56, ny));
+    tile.style.transform = 'translate(' + nx + 'px,' + ny + 'px)';
+    tile.dataset.x = nx; tile.dataset.y = ny;
+  });
+  tile.addEventListener('pointerup', function () {
+    dragging = false;
+    px = Number(tile.dataset.x || 0);
+    py = Number(tile.dataset.y || 0);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://labs.rndrealm.com/fluid-interactions/demos',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'flick-to-corner',
+    componentCategory: '手势与拖拽',
+    interactionType: '物理回弹/惯性',
+    titleZh: '甩动吸附角落',
+    titleEn: 'Flick to Corner',
+    description: '甩动小播放器，松手按速度投影到最近的角落，弹簧吸附过去。',
+    demoComponent: FlickToCorner,
+    promptZh:
+      '拖动播放器卡片，松手时取松手点速度乘以 0.12 秒做位置投影，投影点最近的角落即为目标角落；卡片用 spring(stiffness:260, damping:22) 在 300ms 内吸附到角落，短促一甩即可跨越半个屏幕，吸附后显示当前角落名称。',
+    promptEn:
+      'Drag the mini player; on release, project its position forward by velocity × 0.12s and pick the nearest corner as the target. The card springs to that corner with spring(stiffness:260, damping:22) within 300ms — a short flick crosses half the screen — and the current corner name is shown after snapping.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .box { position: relative; width: 320px; height: 176px; border-radius: 16px; background: #171717; overflow: hidden; color: #a3a3a3; }
+  .hint { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; }
+  .player { position: absolute; left: 0; top: 0; width: 56px; height: 40px; border-radius: 12px; background: #10b981; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; cursor: grab; touch-action: none; transition: transform .3s cubic-bezier(.34,1.56,.64,1), left .3s cubic-bezier(.34,1.56,.64,1), top .3s cubic-bezier(.34,1.56,.64,1); }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="box" id="box"><div class="hint">甩动播放器到任意角落</div><div class="player" id="player">▶ 播放</div></div>
+    <p id="note">甩动播放器 · 松手吸附到最近角落 · 当前：右下</p>
+  </div>
+<script>
+  var box = document.getElementById('box');
+  var player = document.getElementById('player');
+  var note = document.getElementById('note');
+  var corners = [
+    { name: '左上', x: 0, y: 0 },
+    { name: '右上', x: 264, y: 0 },
+    { name: '左下', x: 0, y: 136 },
+    { name: '右下', x: 264, y: 136 }
+  ];
+  var px = 264, py = 136, sx = 0, sy = 0, dragging = false, lastX = 0, lastY = 0, lastT = 0, vx = 0, vy = 0;
+  player.style.left = px + 'px'; player.style.top = py + 'px';
+  player.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    player.style.transition = 'none';
+    sx = e.clientX - px; sy = e.clientY - py;
+    lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
+    player.setPointerCapture(e.pointerId);
+  });
+  player.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var now = performance.now();
+    vx = (e.clientX - lastX) / Math.max(1, now - lastT);
+    vy = (e.clientY - lastY) / Math.max(1, now - lastT);
+    lastX = e.clientX; lastY = e.clientY; lastT = now;
+    px = Math.max(0, Math.min(264, e.clientX - sx));
+    py = Math.max(0, Math.min(136, e.clientY - sy));
+    player.style.left = px + 'px'; player.style.top = py + 'px';
+  });
+  player.addEventListener('pointerup', function () {
+    dragging = false;
+    player.style.transition = 'left .3s cubic-bezier(.34,1.56,.64,1), top .3s cubic-bezier(.34,1.56,.64,1)';
+    var projX = px + vx * 120, projY = py + vy * 120;
+    var best = corners[0], bestD = Infinity;
+    corners.forEach(function (c) {
+      var d = Math.hypot(c.x - projX, c.y - projY);
+      if (d < bestD) { bestD = d; best = c; }
+    });
+    px = best.x; py = best.y;
+    player.style.left = px + 'px'; player.style.top = py + 'px';
+    note.textContent = '甩动播放器 · 松手吸附到最近角落 · 当前：' + best.name;
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://labs.rndrealm.com/fluid-interactions/demos',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'rubber-band-drag',
+    componentCategory: '手势与拖拽',
+    interactionType: '物理回弹/惯性',
+    titleZh: '拖拽橡皮筋回弹',
+    titleEn: 'Rubber Band Drag',
+    description: '拉出边界时按对数阻尼越拉越慢，松手 300ms 弹簧回弹。',
+    demoComponent: RubberBandDrag,
+    promptZh:
+      '向下拉卡片，位移在边界内 1:1 跟随，超出边界后用橡皮筋公式 offset = 96 × (1 − 1 / (0.55 × x / 96 + 1)) 衰减，越拉越慢；松手后卡片用 cubic-bezier(.34,1.56,.64,1) 在 300ms 内弹簧回弹到原位，拉动距离实时显示。',
+    promptEn:
+      'Pull the card down: displacement follows 1:1 inside the bounds, and past the edge it decays with the rubber-band formula offset = 96 × (1 − 1 / (0.55 × x / 96 + 1)), slowing the further you pull. On release the card springs back with cubic-bezier(.34,1.56,.64,1) over 300ms, and the pulled distance is shown live.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .box { position: relative; width: 320px; height: 176px; border-radius: 16px; background: #e5e5e5; overflow: hidden; }
+  .card { position: absolute; inset-inline: 0; top: 0; height: 96px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: grab; touch-action: none; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+  .card b { font-size: 14px; color: #262626; }
+  .card span { font-size: 11px; color: #a3a3a3; }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="box"><div class="card" id="card"><b>下拉刷新卡片</b><span id="dist">越过边界后阻力递增 · 拉了 0px</span></div></div>
+    <p>向下拉卡片 · 超出边界橡皮筋阻尼 · 松手 300ms 回弹</p>
+  </div>
+<script>
+  var card = document.getElementById('card');
+  var dist = document.getElementById('dist');
+  var dragging = false, sy = 0, off = 0;
+  function rubber(x, d) {
+    if (x <= 0) return x;
+    return d * (1 - 1 / (0.55 * (x / d) + 1));
+  }
+  card.addEventListener('pointerdown', function (e) {
+    dragging = true; sy = e.clientY;
+    card.setPointerCapture(e.pointerId);
+    card.style.transition = 'none';
+  });
+  card.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var raw = e.clientY - sy;
+    off = rubber(raw, 96);
+    card.style.transform = 'translateY(' + off + 'px)';
+    dist.textContent = '越过边界后阻力递增 · 拉了 ' + Math.round(off) + 'px';
+  });
+  card.addEventListener('pointerup', function () {
+    dragging = false; off = 0;
+    card.style.transition = 'transform 300ms cubic-bezier(.34,1.56,.64,1)';
+    card.style.transform = 'translateY(0px)';
+    dist.textContent = '越过边界后阻力递增 · 拉了 0px';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://labs.rndrealm.com/fluid-interactions/demos',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'scratch-card-drag',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽刮刮卡',
+    titleEn: 'Scratch Card Drag',
+    description: '手指在画布上刮开银色涂层，刮开 45% 揭晓奖品，涂层 400ms 淡出。',
+    demoComponent: ScratchCardDrag,
+    promptZh:
+      '手指在画布涂层上拖动，用 destination-out 以 34px 圆头笔刷擦除涂层，擦除进度按采样像素实时计算；刮开面积达到 45% 时涂层在 400ms 内淡出并揭晓奖品文案，未达 45% 涂层保留，可继续刮。',
+    promptEn:
+      'Drag across the canvas coating to erase it with a 34px round brush using destination-out; cleared area is computed live from sampled pixels. Once 45% is scratched off, the coating fades out over 400ms and reveals the prize text; below 45% the coating stays so you can keep scratching.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .box { position: relative; width: 320px; height: 160px; border-radius: 16px; overflow: hidden; background: #fef3c7; }
+  .prize { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 28px; }
+  .prize b { font-size: 14px; color: #92400e; margin-top: 4px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; transition: opacity .4s ease; }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="box">
+      <div class="prize">🎁<b id="prize">刮开查看奖品</b></div>
+      <canvas id="cv" width="320" height="160"></canvas>
+    </div>
+    <p id="note">拖动手指刮开涂层 · 已刮开 0% · 满 45% 揭晓</p>
+  </div>
+<script>
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var note = document.getElementById('note');
+  var prize = document.getElementById('prize');
+  var drawing = false, last = { x: 0, y: 0 }, revealed = false;
+  ctx.fillStyle = '#a8a29e'; ctx.fillRect(0, 0, 320, 160);
+  ctx.fillStyle = '#d6d3d1'; ctx.font = 'bold 15px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('刮一刮', 160, 85);
+  function point(e) {
+    var r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * 320, y: (e.clientY - r.top) / r.height * 160 };
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    drawing = true; last = point(e);
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!drawing || revealed) return;
+    var p = point(e);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y);
+    ctx.lineWidth = 34; ctx.lineCap = 'round'; ctx.stroke();
+    last = p;
+    var data = ctx.getImageData(0, 0, 320, 160).data;
+    var clear = 0, total = 0;
+    for (var i = 3; i < data.length; i += 400) { total++; if (data[i] === 0) clear++; }
+    var pct = Math.round(clear / total * 100);
+    note.textContent = '拖动手指刮开涂层 · 已刮开 ' + pct + '% · 满 45% 揭晓';
+    if (pct >= 45) {
+      revealed = true;
+      cv.style.opacity = '0';
+      cv.style.pointerEvents = 'none';
+      prize.textContent = '恭喜中奖：88 元红包';
+    }
+  });
+  cv.addEventListener('pointerup', function () { drawing = false; });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-crop-image',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽裁剪图片',
+    titleEn: 'Drag Crop Image',
+    description: '拖动裁剪框移动位置，拖右下角手柄改大小，框外遮罩变暗，实时显示裁剪尺寸。',
+    demoComponent: DragCropImage,
+    promptZh:
+      '拖动裁剪框内部可移动位置（限制在图片 320×160 内），拖右下角手柄调整宽高（最小 60×60），框外 40% 黑色遮罩实时跟随，框内图片用负偏移保持对齐，尺寸数值实时更新；拖动时框的位置每帧（约 16ms）跟随手指，无过渡延迟。',
+    promptEn:
+      'Drag inside the crop frame to move it (clamped to the 320×160 image), drag the bottom-right handle to resize (minimum 60×60); a 40% black mask outside the frame follows live, the image inside stays aligned via negative offset, and the crop size updates in real time; the frame follows the pointer every frame (~16ms at 60fps) with no transition delay.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .img { position: relative; width: 320px; height: 160px; border-radius: 16px; overflow: hidden; background: linear-gradient(135deg, #38bdf8, #a78bfa, #fda4af); }
+  .mask { position: absolute; inset: 0; background: rgba(0,0,0,.4); }
+  .frame { position: absolute; left: 40px; top: 24px; width: 150px; height: 110px; border: 2px solid #fff; border-radius: 2px; overflow: hidden; }
+  .frame .inner { position: absolute; width: 320px; height: 160px; background: linear-gradient(135deg, #38bdf8, #a78bfa, #fda4af); }
+  .move { position: absolute; inset: 0; cursor: move; touch-action: none; }
+  .handle { position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; background: #fff; border-radius: 4px 0 0 0; cursor: nwse-resize; touch-action: none; }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="img" id="img"><div class="mask"></div>
+      <div class="frame" id="frame"><div class="inner" id="inner"></div><div class="move" id="move"></div><div class="handle" id="handle"></div></div>
+    </div>
+    <p id="note">拖框内移动 · 拖右下角改大小 · 裁剪 150 × 110</p>
+  </div>
+<script>
+  var frame = document.getElementById('frame');
+  var inner = document.getElementById('inner');
+  var note = document.getElementById('note');
+  var box = { x: 40, y: 24, w: 150, h: 110 };
+  function render() {
+    frame.style.left = box.x + 'px'; frame.style.top = box.y + 'px';
+    frame.style.width = box.w + 'px'; frame.style.height = box.h + 'px';
+    inner.style.left = -box.x + 'px'; inner.style.top = -box.y + 'px';
+    note.textContent = '拖框内移动 · 拖右下角改大小 · 裁剪 ' + Math.round(box.w) + ' × ' + Math.round(box.h);
+  }
+  function bind(el, mode) {
+    el.addEventListener('pointerdown', function (e) {
+      e.stopPropagation();
+      var sx = e.clientX, sy = e.clientY, start = { x: box.x, y: box.y, w: box.w, h: box.h };
+      el.setPointerCapture(e.pointerId);
+      var move = function (ev) {
+        var dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (mode === 'move') {
+          box.x = Math.max(0, Math.min(320 - box.w, start.x + dx));
+          box.y = Math.max(0, Math.min(160 - box.h, start.y + dy));
+        } else {
+          box.w = Math.max(60, Math.min(320 - box.x, start.w + dx));
+          box.h = Math.max(60, Math.min(160 - box.y, start.h + dy));
+        }
+        render();
+      };
+      var up = function () {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
+  }
+  bind(document.getElementById('move'), 'move');
+  bind(document.getElementById('handle'), 'resize');
+  render();
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'swipe-page-flip',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '滑动翻页书',
+    titleEn: 'Swipe Page Flip',
+    description: '横向拖动页面跟随手指弯曲，超过 80px 松手翻页，300ms 回弹曲线。',
+    demoComponent: SwipePageFlip,
+    promptZh:
+      '横向拖动书页，页面以 perspective(700px) 按拖动距离实时 rotateY 弯曲（每 1px 约 0.12°，限 ±160px）；松手时位移超过 80px 翻到上一页或下一页，不足则用 cubic-bezier(.34,1.56,.64,1) 在 300ms 内回弹，页码实时更新。',
+    promptEn:
+      'Drag the page horizontally and it bends live with perspective(700px) rotateY (~0.12° per px, capped at ±160px). On release, a displacement over 80px flips to the previous or next page; otherwise it springs back with cubic-bezier(.34,1.56,.64,1) over 300ms, and the page number updates live.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .book { width: 224px; height: 176px; border-radius: 4px 16px 16px 4px; background: #fffbeb; box-shadow: 0 8px 20px rgba(0,0,0,.18); border: 1px solid #fde68a; display: flex; align-items: center; justify-content: center; text-align: center; white-space: pre-line; line-height: 2; color: #78350f; font-size: 14px; font-weight: 500; cursor: grab; touch-action: none; user-select: none; transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="book" id="book">第一页
+从前有一座山</div>
+    <p id="note">左右滑动翻页 · 拖动超过 80px 松手翻页 · 1 / 4</p>
+  </div>
+<script>
+  var pages = ['第一页\n从前有一座山', '第二页\n山里有座庙', '第三页\n庙里有个老和尚', '第四页\n在讲故事'];
+  var book = document.getElementById('book');
+  var note = document.getElementById('note');
+  var page = 0, dx = 0, sx = 0, dragging = false;
+  book.addEventListener('pointerdown', function (e) {
+    dragging = true; sx = e.clientX;
+    book.setPointerCapture(e.pointerId);
+    book.style.transition = 'none';
+  });
+  book.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    dx = Math.max(-160, Math.min(160, e.clientX - sx));
+    book.style.transform = 'perspective(700px) rotateY(' + dx * 0.12 + 'deg)';
+  });
+  book.addEventListener('pointerup', function () {
+    dragging = false;
+    book.style.transition = 'transform .3s cubic-bezier(.34,1.56,.64,1)';
+    book.style.transform = 'perspective(700px) rotateY(0deg)';
+    if (dx < -80 && page < pages.length - 1) page++;
+    else if (dx > 80 && page > 0) page--;
+    book.textContent = pages[page];
+    note.textContent = '左右滑动翻页 · 拖动超过 80px 松手翻页 · ' + (page + 1) + ' / ' + pages.length;
+    dx = 0;
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-rotary-dial',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽旋转拨号盘',
+    titleEn: 'Drag Rotary Dial',
+    description: '绕圆心拖动旋转拨号盘，松手吸附到最近的数字刻度，250ms 回弹。',
+    demoComponent: DragRotaryDial,
+    promptZh:
+      '绕圆心拖动拨号盘，指针角度实时映射到 0–9 的数字（每 36° 一个数字），中心大数字同步更新；松手时指针用 cubic-bezier(.34,1.56,.64,1) 在 250ms 内吸附到最近的 36° 刻度，数字随之定格。',
+    promptEn:
+      'Drag around the dial center; the pointer angle maps live to digits 0–9 (one digit per 36°) and the big center digit updates in sync. On release the pointer snaps to the nearest 36° detent with cubic-bezier(.34,1.56,.64,1) over 250ms and the digit settles.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .dial { position: relative; width: 160px; height: 160px; border-radius: 50%; background: #171717; box-shadow: 0 10px 24px rgba(0,0,0,.3); cursor: grab; touch-action: none; }
+  .dial span { position: absolute; color: #d4d4d4; font-size: 14px; font-weight: 700; transform: translate(-50%,-50%); }
+  .ptr { position: absolute; inset: 0; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+  .ptr i { position: absolute; left: 50%; top: 8px; width: 6px; height: 24px; margin-left: -3px; border-radius: 3px; background: #fbbf24; }
+  .num { position: absolute; inset: 0; display: grid; place-items: center; }
+  .num b { width: 48px; height: 48px; border-radius: 50%; background: #404040; color: #fff; display: grid; place-items: center; font-size: 20px; }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="dial" id="dial"><div class="ptr" id="ptr"><i></i></div><div class="num"><b id="num">0</b></div></div>
+    <p>绕圆心拖动拨号盘 · 松手吸附到最近数字 · 当前 0</p>
+  </div>
+<script>
+  var dial = document.getElementById('dial');
+  var ptr = document.getElementById('ptr');
+  var num = document.getElementById('num');
+  var note = document.querySelector('p');
+  for (var n = 0; n < 10; n++) {
+    var s = document.createElement('span');
+    var a = (n * 36 - 90) * Math.PI / 180;
+    s.textContent = String(n);
+    s.style.left = (50 + Math.cos(a) * 39) + '%';
+    s.style.top = (50 + Math.sin(a) * 39) + '%';
+    dial.appendChild(s);
+  }
+  function angleOf(e) {
+    var r = dial.getBoundingClientRect();
+    return Math.atan2(e.clientY - (r.top + 80), e.clientX - (r.left + 80)) * 180 / Math.PI;
+  }
+  function digitOf(a) { return Math.round((((a + 90 + 360) % 360) / 36)) % 10; }
+  dial.addEventListener('pointerdown', function (e) {
+    dial.setPointerCapture(e.pointerId);
+    ptr.style.transition = 'none';
+    var move = function (ev) {
+      var a = angleOf(ev);
+      ptr.style.transform = 'rotate(' + a + 'deg)';
+      var d = digitOf(a);
+      num.textContent = String(d);
+      note.textContent = '绕圆心拖动拨号盘 · 松手吸附到最近数字 · 当前 ' + d;
+    };
+    var up = function (ev) {
+      var a = angleOf(ev);
+      var snapped = Math.round(a / 36) * 36;
+      ptr.style.transition = 'transform .25s cubic-bezier(.34,1.56,.64,1)';
+      ptr.style.transform = 'rotate(' + snapped + 'deg)';
+      num.textContent = String(digitOf(snapped));
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-scroll-carousel',
+    componentCategory: '手势与拖拽',
+    interactionType: '物理回弹/惯性',
+    titleZh: '拖拽横向滚动',
+    titleEn: 'Drag Scroll Carousel',
+    description: '拖动横向卡片带，松手按速度惯性滑行并吸附到最近卡片，摩擦系数 0.94。',
+    demoComponent: DragScrollCarousel,
+    promptZh:
+      '横向拖动卡片带实时跟随手指，pointermove 测速记录末速度；松手后进入 requestAnimationFrame 惯性滑行，每帧速度乘以摩擦系数 0.94 衰减，撞到两端停止；速度低于 0.5px/帧时用 cubic-bezier(.34,1.56,.64,1) 在 250ms 内吸附到最近的 80px 宽卡片。',
+    promptEn:
+      'Drag the card strip horizontally and it follows the pointer, with release velocity tracked from pointermove. On release it coasts in requestAnimationFrame, multiplying velocity by a 0.94 friction factor each frame and stopping at the ends; once speed drops below 0.5px/frame it snaps to the nearest 80px-wide card with cubic-bezier(.34,1.56,.64,1) over 250ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .view { width: 320px; height: 128px; border-radius: 16px; background: #e5e5e5; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+  .strip { display: flex; gap: 8px; height: 100%; padding: 12px 8px; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+  .card { flex: 0 0 80px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="view" id="view"><div class="strip" id="strip"></div></div>
+    <p>拖动卡片带 · 松手惯性滑行（摩擦 0.94）· 吸附到最近卡片</p>
+  </div>
+<script>
+  var names = ['🌄 山川', '🌊 海洋', '🌲 森林', '🏜️ 沙漠', '❄️ 雪原', '🌋 火山'];
+  var colors = ['#0ea5e9', '#14b8a6', '#10b981', '#f59e0b', '#64748b', '#f43f5e'];
+  var strip = document.getElementById('strip');
+  var view = document.getElementById('view');
+  names.forEach(function (n, i) {
+    var c = document.createElement('div');
+    c.className = 'card'; c.textContent = n; c.style.background = colors[i];
+    strip.appendChild(c);
+  });
+  var x = 0, sx = 0, bx = 0, v = 0, last = 0, t = 0, dragging = false, raf = 0;
+  view.addEventListener('pointerdown', function (e) {
+    dragging = true; cancelAnimationFrame(raf);
+    sx = e.clientX; bx = x; last = e.clientX; t = performance.now(); v = 0;
+    strip.style.transition = 'none';
+    view.setPointerCapture(e.pointerId);
+  });
+  view.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var now = performance.now();
+    v = (e.clientX - last) / Math.max(1, now - t);
+    last = e.clientX; t = now;
+    x = Math.max(-320, Math.min(0, bx + (e.clientX - sx)));
+    strip.style.transform = 'translateX(' + x + 'px)';
+  });
+  view.addEventListener('pointerup', function () {
+    dragging = false;
+    var vel = v * 16;
+    var pos = x;
+    function step() {
+      vel *= 0.94; pos += vel;
+      if (pos > 0) { pos = 0; vel = 0; }
+      if (pos < -320) { pos = -320; vel = 0; }
+      strip.style.transform = 'translateX(' + pos + 'px)';
+      if (Math.abs(vel) > 0.5) raf = requestAnimationFrame(step);
+      else {
+        strip.style.transition = 'transform .25s cubic-bezier(.34,1.56,.64,1)';
+        strip.style.transform = 'translateX(' + (Math.round(pos / 80) * 80) + 'px)';
+        x = Math.round(pos / 80) * 80;
+      }
+    }
+    raf = requestAnimationFrame(step);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'swipe-filter-preview',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '滑动切换滤镜',
+    titleEn: 'Swipe Filter Preview',
+    description: '左右滑动切换照片滤镜，滤镜 250ms 平滑过渡，底部滤镜点可点选。',
+    demoComponent: SwipeFilterPreview,
+    promptZh:
+      '在照片上左右滑动，位移超过 50px 切换到下一个或上一个滤镜（原图、黑白、暖阳、冷调、高对比），滤镜用 CSS filter 在 250ms 内平滑过渡；底部滤镜圆点可直接点选，当前滤镜名和序号实时显示。',
+    promptEn:
+      'Swipe left or right on the photo; a displacement over 50px moves to the next or previous filter (Original, B&W, Warm, Cool, High Contrast), cross-fading via CSS filter over 250ms. Bottom dots select a filter directly, and the current filter name and index update live.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .photo { position: relative; width: 320px; height: 160px; border-radius: 16px; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+  .scene { position: absolute; inset: 0; background: linear-gradient(135deg, #fdba74, #fb7185, #8b5cf6); transition: filter .25s ease; }
+  .sun { position: absolute; left: 50%; bottom: 24px; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; background: #fde68a; }
+  .tag { position: absolute; left: 12px; top: 12px; background: rgba(0,0,0,.5); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .dots { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
+  .dots button { border: 0; border-radius: 999px; padding: 4px 10px; font-size: 11px; background: #e5e5e5; color: #737373; cursor: pointer; }
+  .dots button.on { background: #171717; color: #fff; }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="photo" id="photo"><div class="scene" id="scene"><div class="sun"></div></div><span class="tag" id="tag">原图</span></div>
+    <div class="dots" id="dots"></div>
+    <p>左右滑动切换滤镜 · 滑动超过 50px 切换 · 250ms 过渡</p>
+  </div>
+<script>
+  var filters = [
+    { name: '原图', css: 'none' },
+    { name: '黑白', css: 'grayscale(1)' },
+    { name: '暖阳', css: 'sepia(0.7) saturate(1.4)' },
+    { name: '冷调', css: 'hue-rotate(160deg) saturate(1.2)' },
+    { name: '高对比', css: 'contrast(1.5) saturate(1.3)' }
+  ];
+  var idx = 0, sx = 0;
+  var scene = document.getElementById('scene');
+  var tag = document.getElementById('tag');
+  var dots = document.getElementById('dots');
+  var photo = document.getElementById('photo');
+  function render() {
+    scene.style.filter = filters[idx].css;
+    tag.textContent = filters[idx].name;
+    var btns = dots.querySelectorAll('button');
+    btns.forEach(function (b, i) { b.className = i === idx ? 'on' : ''; });
+  }
+  filters.forEach(function (f, i) {
+    var b = document.createElement('button');
+    b.textContent = f.name;
+    b.addEventListener('click', function () { idx = i; render(); });
+    dots.appendChild(b);
+  });
+  photo.addEventListener('pointerdown', function (e) {
+    sx = e.clientX;
+    photo.setPointerCapture(e.pointerId);
+  });
+  photo.addEventListener('pointerup', function (e) {
+    var dx = e.clientX - sx;
+    if (dx < -50) idx = Math.min(filters.length - 1, idx + 1);
+    else if (dx > 50) idx = Math.max(0, idx - 1);
+    render();
+  });
+  render();
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-snap-edge',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽吸附边缘',
+    titleEn: 'Drag Snap to Edge',
+    description: '拖动悬浮球，松手弹簧吸附到最近的左右边缘，spring(320, 24)。',
+    demoComponent: DragSnapEdge,
+    promptZh:
+      '拖动悬浮球在容器内自由移动，松手时比较球心到左右边缘的距离，取最近的一侧为目标；球用 spring(stiffness:320, damping:24) 在约 300ms 内吸附到边缘（距边缘 8px），纵向位置保持松手时的位置，当前吸附侧实时显示。',
+    promptEn:
+      'Drag the floating ball freely inside the container; on release, compare the ball center distance to the left and right edges and pick the nearer side. The ball springs to that edge (8px inset) with spring(stiffness:320, damping:24) in ~300ms, keeping its release height, and the current side is shown live.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .box { position: relative; width: 320px; height: 176px; border-radius: 16px; background: #e5e5e5; overflow: hidden; }
+  .hint { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: #a3a3a3; }
+  .ball { position: absolute; left: 268px; top: 60px; width: 44px; height: 44px; border-radius: 50%; background: #6366f1; color: #fff; display: grid; place-items: center; cursor: grab; touch-action: none; box-shadow: 0 6px 16px rgba(0,0,0,.25); transition: left .3s cubic-bezier(.34,1.56,.64,1), top .3s cubic-bezier(.34,1.56,.64,1); }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="box" id="box"><div class="hint">拖动悬浮球 · 松手吸附到最近边缘</div><div class="ball" id="ball">✦</div></div>
+    <p id="note">拖动悬浮球 · 松手吸附到右边缘 · spring(320, 24)</p>
+  </div>
+<script>
+  var box = document.getElementById('box');
+  var ball = document.getElementById('ball');
+  var note = document.getElementById('note');
+  var dragging = false, ox = 0, oy = 0, x = 268, y = 60;
+  ball.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    ox = e.clientX - x; oy = e.clientY - y;
+    ball.style.transition = 'none';
+    ball.setPointerCapture(e.pointerId);
+  });
+  ball.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    x = Math.max(0, Math.min(276, e.clientX - ox));
+    y = Math.max(0, Math.min(132, e.clientY - oy));
+    ball.style.left = x + 'px'; ball.style.top = y + 'px';
+  });
+  ball.addEventListener('pointerup', function () {
+    dragging = false;
+    ball.style.transition = 'left .3s cubic-bezier(.34,1.56,.64,1), top .3s cubic-bezier(.34,1.56,.64,1)';
+    var side = x + 22 < 160 ? 'left' : 'right';
+    x = side === 'left' ? 8 : 268;
+    ball.style.left = x + 'px'; ball.style.top = y + 'px';
+    note.textContent = '拖动悬浮球 · 松手吸附到' + (side === 'left' ? '左' : '右') + '边缘 · spring(320, 24)';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-sticky-blob',
+    componentCategory: '手势与拖拽',
+    interactionType: '物理回弹/惯性',
+    titleZh: '拖拽粘性气泡',
+    titleEn: 'Drag Sticky Blob',
+    description: '拖动气泡拉出粘性连接，连接随距离变细，超过 90px 断开回弹。',
+    demoComponent: DragStickyBlob,
+    promptZh:
+      '拖动气泡远离中心锚点，中间拉出一条粘性连接带，连接带长度等于拖动距离、粗细按 1 − 距离/220 收缩；拖动超过 90px 连接断开，松手后气泡用 cubic-bezier(.34,1.56,.64,1) 在 300ms 内回弹到中心，距离实时显示。',
+    promptEn:
+      'Drag the blob away from its center anchor and a sticky connector stretches between them — its length equals the drag distance and its thickness shrinks by 1 − distance/220. Past 90px the connector breaks; on release the blob springs back to center with cubic-bezier(.34,1.56,.64,1) over 300ms, and the distance is shown live.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .box { position: relative; width: 320px; height: 176px; border-radius: 16px; background: #e5e5e5; overflow: hidden; }
+  .dot { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: #2dd4bf; }
+  .band { position: absolute; left: 50%; top: 50%; height: 40px; border-radius: 20px; background: #2dd4bf; transform-origin: left center; }
+  .blob { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: #14b8a6; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; cursor: grab; touch-action: none; transition: transform .3s cubic-bezier(.34,1.56,.64,1); z-index: 2; }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="box"><div class="dot"></div><div class="band" id="band" style="display:none"></div><div class="blob" id="blob">拖</div></div>
+    <p id="note">拖动气泡 · 拉伸 0px · 超过 90px 断开回弹</p>
+  </div>
+<script>
+  var blob = document.getElementById('blob');
+  var band = document.getElementById('band');
+  var note = document.getElementById('note');
+  var dragging = false, sx = 0, sy = 0, dx = 0, dy = 0;
+  blob.addEventListener('pointerdown', function (e) {
+    dragging = true; sx = e.clientX - dx; sy = e.clientY - dy;
+    blob.setPointerCapture(e.pointerId);
+    blob.style.transition = 'none';
+  });
+  blob.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    dx = e.clientX - sx; dy = e.clientY - sy;
+    var dist = Math.hypot(dx, dy);
+    blob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    if (dist > 4 && dist <= 90) {
+      band.style.display = 'block';
+      band.style.width = (dist + 20) + 'px';
+      band.style.transform = 'translate(-50%,-50%) rotate(' + Math.atan2(dy, dx) + 'rad) scaleY(' + Math.max(0.4, 1 - dist / 220) + ')';
+    } else {
+      band.style.display = 'none';
+    }
+    note.textContent = '拖动气泡 · 拉伸 ' + Math.round(dist) + 'px · 超过 90px 断开回弹';
+  });
+  blob.addEventListener('pointerup', function () {
+    dragging = false; dx = 0; dy = 0;
+    blob.style.transition = 'transform .3s cubic-bezier(.34,1.56,.64,1)';
+    blob.style.transform = 'translate(0,0)';
+    band.style.display = 'none';
+    note.textContent = '拖动气泡 · 拉伸 0px · 超过 90px 断开回弹';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-throw-gravity',
+    componentCategory: '手势与拖拽',
+    interactionType: '物理回弹/惯性',
+    titleZh: '拖拽抛掷落体',
+    titleEn: 'Drag Throw Gravity',
+    description: '拖动小球甩出，松手带入初速度，受重力下落、触地反弹衰减 0.55。',
+    demoComponent: DragThrowGravity,
+    promptZh:
+      '拖动小球，pointermove 测速得到松手初速度（限 ±22px/帧）；松手后进入 requestAnimationFrame 物理循环，每帧（约 16ms）vy 增加重力 0.9，触地时 vy 反向并乘以 0.55 衰减、vx 乘以 0.8，速度低于 0.1px/帧停在地面，左右墙壁同样反弹 0.6。',
+    promptEn:
+      'Drag the ball; pointermove measures the release velocity (clamped to ±22px/frame). On release a requestAnimationFrame loop applies gravity (+0.9 to vy per frame); on floor contact vy reverses with 0.55 damping and vx × 0.8, stopping on the ground below 0.1px/frame, with side walls bouncing at 0.6.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .box { position: relative; width: 320px; height: 176px; border-radius: 16px; background: linear-gradient(#e0f2fe, #bae6fd); overflow: hidden; }
+  .floor { position: absolute; inset-inline: 0; bottom: 0; height: 8px; background: rgba(16,185,129,.7); }
+  .ball { position: absolute; width: 32px; height: 32px; border-radius: 50%; background: #f97316; color: #fff; display: grid; place-items: center; cursor: grab; touch-action: none; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="box" id="box"><div class="floor"></div><div class="ball" id="ball">●</div></div>
+    <p>拖动小球甩出 · 松手带初速度 · 重力下落、触地反弹衰减 0.55</p>
+  </div>
+<script>
+  var box = document.getElementById('box');
+  var ball = document.getElementById('ball');
+  var s = { x: 120, y: 20, vx: 0, vy: 0, dragging: false, lastX: 0, lastY: 0, t: 0 };
+  var raf = 0;
+  function draw() { ball.style.left = (s.x - 16) + 'px'; ball.style.top = (s.y - 16) + 'px'; }
+  function physics() {
+    s.vy += 0.9; s.x += s.vx; s.y += s.vy;
+    if (s.x < 16) { s.x = 16; s.vx = -s.vx * 0.6; }
+    if (s.x > 304) { s.x = 304; s.vx = -s.vx * 0.6; }
+    if (s.y > 152) {
+      s.y = 152; s.vy = -s.vy * 0.55; s.vx *= 0.8;
+      if (Math.abs(s.vy) < 1.5) { s.vy = 0; s.vx *= 0.9; }
+    }
+    draw();
+    if (Math.abs(s.vx) > 0.1 || Math.abs(s.vy) > 0.1 || s.y < 152) raf = requestAnimationFrame(physics);
+  }
+  ball.addEventListener('pointerdown', function (e) {
+    cancelAnimationFrame(raf);
+    s.dragging = true; s.lastX = e.clientX; s.lastY = e.clientY; s.t = performance.now();
+    s.vx = 0; s.vy = 0;
+    ball.setPointerCapture(e.pointerId);
+  });
+  ball.addEventListener('pointermove', function (e) {
+    if (!s.dragging) return;
+    var now = performance.now();
+    var dt = Math.max(1, now - s.t);
+    s.vx = (e.clientX - s.lastX) / dt * 16;
+    s.vy = (e.clientY - s.lastY) / dt * 16;
+    s.lastX = e.clientX; s.lastY = e.clientY; s.t = now;
+    var r = box.getBoundingClientRect();
+    s.x = Math.max(16, Math.min(304, e.clientX - r.left));
+    s.y = Math.max(16, Math.min(152, e.clientY - r.top));
+    draw();
+  });
+  ball.addEventListener('pointerup', function () {
+    s.dragging = false;
+    s.vx = Math.max(-22, Math.min(22, s.vx));
+    s.vy = Math.max(-22, Math.min(22, s.vy));
+    raf = requestAnimationFrame(physics);
+  });
+  draw();
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-vertical-volume',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽竖向音量条',
+    titleEn: 'Drag Vertical Volume',
+    description: '上下拖动竖条调节音量，松手吸附到最近的 5 刻度，100ms 跟随。',
+    demoComponent: DragVerticalVolume,
+    promptZh:
+      '上下拖动竖向音量条，手指纵向位置实时映射到 0–100 的音量值，填充高度 100ms 跟随；松手时音量吸附到最近的 5 刻度，数值和百分比同步显示在条内和条旁。',
+    promptEn:
+      'Drag the vertical volume bar up or down; the pointer height maps live to a 0–100 volume value with the fill following in 100ms. On release the volume snaps to the nearest multiple of 5, and the number shows both inside the bar and beside it.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; align-items: flex-end; gap: 16px; }
+  .track { position: relative; width: 40px; height: 160px; border-radius: 999px; background: #e5e5e5; overflow: hidden; cursor: grab; touch-action: none; }
+  .fill { position: absolute; inset-inline: 0; bottom: 0; height: 60%; background: linear-gradient(#38bdf8, #0ea5e9); transition: height .1s linear; }
+  .fill b { position: absolute; inset-inline: 0; bottom: 4px; text-align: center; color: #fff; font-size: 10px; }
+  .side { text-align: center; color: #737373; font-size: 12px; }
+  .side b { display: block; color: #262626; font-size: 16px; }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="wrap">
+      <div class="track" id="track"><div class="fill" id="fill"><b id="in">60</b></div></div>
+      <div class="side">🔊<b id="num">60%</b>音量</div>
+    </div>
+    <p>上下拖动竖条调音量 · 松手吸附到最近 5 刻度 · 100ms 跟随</p>
+  </div>
+<script>
+  var track = document.getElementById('track');
+  var fill = document.getElementById('fill');
+  var num = document.getElementById('num');
+  var inn = document.getElementById('in');
+  var value = 60, dragging = false;
+  function render() {
+    fill.style.height = value + '%';
+    num.textContent = value + '%';
+    inn.textContent = String(value);
+  }
+  function fromEvent(y) {
+    var r = track.getBoundingClientRect();
+    return Math.round(Math.max(0, Math.min(100, (r.bottom - y) / r.height * 100)));
+  }
+  track.addEventListener('pointerdown', function (e) {
+    dragging = true; value = fromEvent(e.clientY); render();
+    track.setPointerCapture(e.pointerId);
+  });
+  track.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    value = fromEvent(e.clientY); render();
+  });
+  track.addEventListener('pointerup', function () {
+    dragging = false;
+    value = Math.round(value / 5) * 5; render();
+  });
+  render();
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-zoom-lens',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽放大镜',
+    titleEn: 'Drag Zoom Lens',
+    description: '拖动放大镜在图片上移动，镜内显示 2 倍放大的局部，实时跟随手指。',
+    demoComponent: DragZoomLens,
+    promptZh:
+      '拖动圆形放大镜在图片上移动，镜内用同一张背景以 2 倍尺寸、负偏移对齐显示放大细节，镜面带 4px 白色边框和阴影；放大镜位置每帧（约 16ms）实时跟随手指，限制在图片边界内不超出。',
+    promptEn:
+      'Drag the circular loupe across the image; inside it the same background renders at 2× size with a negative offset so the detail stays aligned, framed by a 4px white border and shadow. The lens follows the pointer live, updating every frame (~16ms at 60fps), and stays clamped inside the image bounds.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .img { position: relative; width: 320px; height: 160px; border-radius: 16px; overflow: hidden; background: linear-gradient(135deg, #6ee7b7, #99f6e4, #7dd3fc); cursor: crosshair; touch-action: none; user-select: none; }
+  .img::before { content: ""; position: absolute; inset: 0; opacity: .6; background: repeating-linear-gradient(45deg, transparent 0 14px, rgba(255,255,255,.5) 14px 16px), radial-gradient(circle at 70% 30%, #f59e0b 0 20px, transparent 21px); }
+  .hint { position: absolute; left: 12px; top: 8px; font-size: 11px; font-weight: 700; color: rgba(19,78,74,.7); z-index: 1; }
+  .lens { position: absolute; width: 60px; height: 60px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 8px 20px rgba(0,0,0,.3); overflow: hidden; pointer-events: none; z-index: 2; }
+  .lens .big { position: absolute; width: 640px; height: 320px; background: linear-gradient(135deg, #6ee7b7, #99f6e4, #7dd3fc); }
+  .lens .big::before { content: ""; position: absolute; inset: 0; opacity: .6; background: repeating-linear-gradient(45deg, transparent 0 28px, rgba(255,255,255,.5) 28px 32px), radial-gradient(circle at 70% 30%, #f59e0b 0 40px, transparent 41px); }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="img" id="img"><span class="hint">拖动放大镜查看细节</span><div class="lens" id="lens"><div class="big" id="big"></div></div></div>
+    <p>拖动放大镜 · 镜内 2 倍放大 · 跟随手指实时移动</p>
+  </div>
+<script>
+  var img = document.getElementById('img');
+  var lens = document.getElementById('lens');
+  var big = document.getElementById('big');
+  var pos = { x: 140, y: 80 }, dragging = false;
+  function render() {
+    lens.style.left = (pos.x - 30) + 'px';
+    lens.style.top = (pos.y - 30) + 'px';
+    big.style.left = (-pos.x * 2 + 30) + 'px';
+    big.style.top = (-pos.y * 2 + 30) + 'px';
+  }
+  function move(e) {
+    var r = img.getBoundingClientRect();
+    pos.x = Math.max(30, Math.min(r.width - 30, e.clientX - r.left));
+    pos.y = Math.max(30, Math.min(r.height - 30, e.clientY - r.top));
+    render();
+  }
+  img.addEventListener('pointerdown', function (e) {
+    dragging = true; move(e);
+    img.setPointerCapture(e.pointerId);
+  });
+  img.addEventListener('pointermove', function (e) { if (dragging) move(e); });
+  img.addEventListener('pointerup', function () { dragging = false; });
+  render();
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-emoji-picker',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽滑动选表情',
+    titleEn: 'Drag Emoji Picker',
+    description: '手指划过表情行，划到的表情放大 1.6 倍弹起，松手选中，150ms 过渡。',
+    demoComponent: DragEmojiPicker,
+    promptZh:
+      '按住表情行横向滑动，手指经过的表情用 150ms 过渡放大到 1.6 倍并上浮 6px，相邻表情保持原样；松手时当前划到的表情成为已选表情并显示在上方大图标区，手指离开后放大态复位。',
+    promptEn:
+      'Press and slide across the emoji row; the emoji under your finger scales to 1.6× and lifts 6px over a 150ms transition while neighbors stay put. On release the hovered emoji becomes the selected one and appears in the big preview above, and the zoom resets.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .sel { display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 16px; border-radius: 999px; background: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.12); font-size: 32px; margin-bottom: 16px; }
+  .sel span { font-size: 12px; color: #a3a3a3; }
+  .row { display: flex; gap: 4px; padding: 8px 12px; border-radius: 999px; background: #e5e5e5; cursor: grab; touch-action: none; user-select: none; }
+  .row i { font-style: normal; font-size: 24px; transition: transform .15s ease; }
+  .row i.hot { transform: scale(1.6) translateY(-6px); }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div style="display:flex;flex-direction:column;align-items:center">
+    <div class="sel"><b id="big">😀</b><span>已选</span></div>
+    <div class="row" id="row"></div>
+    <p>按住划过表情行 · 划到的放大 1.6 倍弹起 · 松手选中 · 150ms 过渡</p>
+  </div>
+<script>
+  var emojis = ['😀', '😍', '😂', '😮', '😢', '😡', '👍', '❤️'];
+  var row = document.getElementById('row');
+  var big = document.getElementById('big');
+  var hover = -1, dragging = false;
+  emojis.forEach(function (e) {
+    var i = document.createElement('i');
+    i.textContent = e;
+    row.appendChild(i);
+  });
+  function pick(e) {
+    var r = row.getBoundingClientRect();
+    var i = Math.floor((e.clientX - r.left) / r.width * emojis.length);
+    hover = Math.max(0, Math.min(emojis.length - 1, i));
+    var items = row.querySelectorAll('i');
+    items.forEach(function (el, j) { el.className = j === hover ? 'hot' : ''; });
+  }
+  row.addEventListener('pointerdown', function (e) {
+    dragging = true; pick(e);
+    row.setPointerCapture(e.pointerId);
+  });
+  row.addEventListener('pointermove', function (e) { if (dragging) pick(e); });
+  row.addEventListener('pointerup', function () {
+    dragging = false;
+    if (hover >= 0) big.textContent = emojis[hover];
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-connect-dots',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽连线配对',
+    titleEn: 'Drag Connect Dots',
+    description: '从左侧圆点拖出虚线连线，松手连到正确的右侧圆点得分，连错提示再试。',
+    demoComponent: DragConnectDots,
+    promptZh:
+      '按住左侧圆点拖出蓝色虚线（6px 线段、4px 间隔），线头实时跟随手指；松手时若落在正确的右侧词上，虚线变 3px 绿色实线固定并计分，已配对的圆点变淡；连错则显示提示 1200ms 后消失，可重新拖。',
+    promptEn:
+      'Press a left dot and drag out a blue dashed line (6px dash, 4px gap) that follows your finger live. On release over the matching right word, the line becomes a fixed 3px green solid line, scores a point and dims the used dot; a wrong match shows a hint for 1200ms and lets you retry.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .box { position: relative; width: 320px; height: 176px; border-radius: 16px; background: #e5e5e5; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .col { position: absolute; top: 0; height: 100%; display: flex; flex-direction: column; justify-content: space-around; padding: 16px 0; }
+  .left { left: 16px; }
+  .right { right: 16px; }
+  .dot { width: 48px; height: 48px; border-radius: 50%; color: #fff; font-size: 20px; display: grid; place-items: center; cursor: grab; touch-action: none; border: 0; }
+  .word { width: 80px; height: 48px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; border: 0; }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="box" id="box">
+      <svg id="svg"></svg>
+      <div class="col left">
+        <button class="dot" data-id="sun" style="background:#fbbf24">☀️</button>
+        <button class="dot" data-id="moon" style="background:#818cf8">🌙</button>
+        <button class="dot" data-id="star" style="background:#fb7185">⭐</button>
+      </div>
+      <div class="col right">
+        <button class="word" data-id="star" style="background:#fb7185">星星</button>
+        <button class="word" data-id="sun" style="background:#fbbf24">太阳</button>
+        <button class="word" data-id="moon" style="background:#818cf8">月亮</button>
+      </div>
+    </div>
+    <p id="note">拖左侧圆点连到右侧对应词 · 已配对 0/3</p>
+  </div>
+<script>
+  var box = document.getElementById('box');
+  var svg = document.getElementById('svg');
+  var note = document.getElementById('note');
+  var done = [], score = 0, from = null, line = null;
+  function pos(e) {
+    var r = box.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  document.querySelectorAll('.dot').forEach(function (d) {
+    d.addEventListener('pointerdown', function (e) {
+      if (done.indexOf(d.dataset.id) >= 0) return;
+      var p = pos(e);
+      from = { id: d.dataset.id, x: p.x, y: p.y };
+      line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', p.x); line.setAttribute('y1', p.y);
+      line.setAttribute('x2', p.x); line.setAttribute('y2', p.y);
+      line.setAttribute('stroke', '#0ea5e9'); line.setAttribute('stroke-width', '3');
+      line.setAttribute('stroke-dasharray', '6 4'); line.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(line);
+      d.setPointerCapture(e.pointerId);
+      var move = function (ev) {
+        var q = pos(ev);
+        line.setAttribute('x2', q.x); line.setAttribute('y2', q.y);
+      };
+      var up = function (ev) {
+        var t = ev.target.closest('[data-id].word');
+        if (t && t.dataset.id === from.id) {
+          line.setAttribute('stroke', '#10b981');
+          line.setAttribute('stroke-dasharray', 'none');
+          line.setAttribute('x2', 268); line.setAttribute('y2', 36 + [ 'star', 'sun', 'moon' ].indexOf(from.id) * 56);
+          done.push(from.id); score++;
+          note.textContent = '配对成功 +1 · 已配对 ' + score + '/3';
+          d.style.opacity = '0.4';
+        } else {
+          svg.removeChild(line);
+          note.textContent = '没连对 · 再试一次';
+          setTimeout(function () { note.textContent = '拖左侧圆点连到右侧对应词 · 已配对 ' + score + '/3'; }, 1200);
+        }
+        line = null; from = null;
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-slide-captcha',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽滑块验证码',
+    titleEn: 'Drag Slide Captcha',
+    description: '把滑块拖到最右端验证，未拖满 300ms 弹簧回弹，通过后变绿可重置。',
+    demoComponent: DragSlideCaptcha,
+    promptZh:
+      '按住滑块向右拖，轨道填充随滑块实时增长；松手时滑块到达最右端（≥ 276px）即验证通过，轨道和滑块变绿并显示勾选，通过后点下方文字可重置；未拖满则滑块和填充用 cubic-bezier(.34,1.56,.64,1) 在 300ms 内弹簧回弹到起点。',
+    promptEn:
+      'Hold and drag the thumb right; the track fill grows with it live. On release, reaching the far end (≥ 276px) passes verification — track and thumb turn green with a checkmark, resettable by tapping. Falling short springs thumb and fill back to the start with cubic-bezier(.34,1.56,.64,1) over 300ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .track { position: relative; width: 320px; height: 48px; border-radius: 999px; background: #e5e5e5; overflow: hidden; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 48px; background: #7dd3fc; transition: width .3s cubic-bezier(.34,1.56,.64,1); }
+  .txt { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 500; color: #737373; }
+  .thumb { position: absolute; left: 0; top: 4px; width: 40px; height: 40px; border-radius: 50%; background: #0ea5e9; color: #fff; display: grid; place-items: center; cursor: grab; touch-action: none; box-shadow: 0 4px 12px rgba(0,0,0,.25); transition: left .3s cubic-bezier(.34,1.56,.64,1); z-index: 2; }
+  .ok .fill { background: #6ee7b7; }
+  .ok .thumb { background: #10b981; }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="track" id="track"><div class="fill" id="fill"></div><div class="txt" id="txt">向右拖动滑块完成验证</div><div class="thumb" id="thumb">→</div></div>
+    <p id="note">拖到最右端验证 · 未拖满 300ms 弹簧回弹</p>
+  </div>
+<script>
+  var track = document.getElementById('track');
+  var thumb = document.getElementById('thumb');
+  var fill = document.getElementById('fill');
+  var txt = document.getElementById('txt');
+  var note = document.getElementById('note');
+  var MAX = 276, x = 0, dragging = false, start = 0, ok = false;
+  thumb.addEventListener('pointerdown', function (e) {
+    if (ok) return;
+    dragging = true; start = e.clientX - x;
+    thumb.style.transition = 'none'; fill.style.transition = 'none';
+    thumb.setPointerCapture(e.pointerId);
+  });
+  thumb.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    x = Math.max(0, Math.min(MAX, e.clientX - start));
+    thumb.style.left = x + 'px';
+    fill.style.width = (x + 48) + 'px';
+  });
+  thumb.addEventListener('pointerup', function () {
+    dragging = false;
+    thumb.style.transition = 'left .3s cubic-bezier(.34,1.56,.64,1)';
+    fill.style.transition = 'width .3s cubic-bezier(.34,1.56,.64,1)';
+    if (x >= MAX - 4) {
+      x = MAX; ok = true;
+      thumb.style.left = x + 'px';
+      fill.style.width = (x + 48) + 'px';
+      track.classList.add('ok');
+      thumb.textContent = '✓';
+      txt.textContent = '✓ 验证通过';
+      note.innerHTML = '<button id="reset" style="color:#0284c7;text-decoration:underline;background:none;border:0;cursor:pointer">重新验证</button>';
+      document.getElementById('reset').addEventListener('click', function () {
+        ok = false; x = 0;
+        track.classList.remove('ok');
+        thumb.textContent = '→';
+        txt.textContent = '向右拖动滑块完成验证';
+        thumb.style.left = '0px'; fill.style.width = '48px';
+        note.textContent = '拖到最右端验证 · 未拖满 300ms 弹簧回弹';
+      });
+    } else {
+      x = 0;
+      thumb.style.left = '0px';
+      fill.style.width = '48px';
+    }
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'drag-rotate-globe',
+    componentCategory: '手势与拖拽',
+    interactionType: '拖拽/滑动',
+    titleZh: '拖拽旋转地球仪',
+    titleEn: 'Drag Rotate Globe',
+    description: '横向拖动旋转地球，松手按速度惯性继续转并缓慢停下，经度实时显示。',
+    demoComponent: DragRotateGlobe,
+    promptZh:
+      '左右拖动地球仪，地表按 0.6 倍拖动距离横向平移（经线每 80px 一条），经度数值实时更新；松手时按拖动速度的 0.5 倍继续惯性旋转（限 ±160px），再用 spring(stiffness:120, damping:18) 在约 500ms 内缓慢停下，球面带内阴影立体感。',
+    promptEn:
+      'Drag the globe sideways; the surface pans at 0.6× the drag distance (a meridian every 80px) and the longitude updates live. On release it keeps spinning with 0.5× the drag velocity (capped at ±160px), then eases to a stop with spring(stiffness:120, damping:18) over ~500ms, with an inner shadow for depth.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .globe { position: relative; width: 160px; height: 160px; border-radius: 50%; background: #0ea5e9; overflow: hidden; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 10px 24px rgba(0,0,0,.2), inset -18px -12px 30px rgba(0,0,0,.35), inset 10px 8px 24px rgba(255,255,255,.25); }
+  .surface { position: absolute; top: 0; left: 0; width: 640px; height: 160px; background: radial-gradient(circle at 25% 35%, #34d399 0 26px, transparent 27px), radial-gradient(circle at 60% 65%, #34d399 0 34px, transparent 35px), radial-gradient(circle at 85% 30%, #fbbf24 0 14px, transparent 15px), repeating-linear-gradient(90deg, transparent 0 78px, rgba(255,255,255,.35) 78px 80px); transition: transform .5s cubic-bezier(.22,1,.36,1); }
+  p { text-align: center; color: #737373; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="globe" id="globe"><div class="surface" id="surface"></div></div>
+    <p id="note">左右拖动旋转地球 · 松手惯性续转 · 经度 0°</p>
+  </div>
+<script>
+  var globe = document.getElementById('globe');
+  var surface = document.getElementById('surface');
+  var note = document.getElementById('note');
+  var rot = 0, sx = 0, startRot = 0, dragging = false;
+  function render() {
+    var off = -(((rot % 360) + 360) % 360) / 360 * 320;
+    surface.style.transform = 'translateX(' + off + 'px)';
+    var lon = Math.round((((rot % 360) + 360) % 360) * 100) / 100;
+    note.textContent = '左右拖动旋转地球 · 松手惯性续转 · 经度 ' + lon + '°';
+  }
+  globe.addEventListener('pointerdown', function (e) {
+    dragging = true; sx = e.clientX; startRot = rot;
+    surface.style.transition = 'none';
+    globe.setPointerCapture(e.pointerId);
+  });
+  globe.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    rot = startRot + (e.clientX - sx) * 0.6;
+    render();
+  });
+  globe.addEventListener('pointerup', function (e) {
+    dragging = false;
+    var v = (e.clientX - sx) * 0.6;
+    rot += Math.max(-160, Math.min(160, v * 0.5));
+    surface.style.transition = 'transform .5s cubic-bezier(.22,1,.36,1)';
     render();
   });
   render();

@@ -47,6 +47,26 @@ import ModeSwitcher from '../demos/switches/ModeSwitcher';
 import LockToggle from '../demos/switches/LockToggle';
 import ContrastSlider from '../demos/switches/ContrastSlider';
 import PaymentSelector from '../demos/switches/PaymentSelector';
+import RotaryDetentSwitch from '../demos/switches/RotaryDetentSwitch';
+import DialRadioSelector from '../demos/switches/DialRadioSelector';
+import TriStateSwitch from '../demos/switches/TriStateSwitch';
+import RockerSwitch from '../demos/switches/RockerSwitch';
+import PullCordSwitch from '../demos/switches/PullCordSwitch';
+import ToggleLatchSwitch from '../demos/switches/ToggleLatchSwitch';
+import WheelPicker from '../demos/switches/WheelPicker';
+import JellyRadio from '../demos/switches/JellyRadio';
+import RubberSegmented from '../demos/switches/RubberSegmented';
+import SquishSwitch from '../demos/switches/SquishSwitch';
+import BellToggle from '../demos/switches/BellToggle';
+import CheckIconPillToggle from '../demos/switches/CheckIconPillToggle';
+import SlideThrowLever from '../demos/switches/SlideThrowLever';
+import MasterSwitchCascade from '../demos/switches/MasterSwitchCascade';
+import AbacusBeadSegments from '../demos/switches/AbacusBeadSegments';
+import FlapBoardSelect from '../demos/switches/FlapBoardSelect';
+import AddMorphStepper from '../demos/switches/AddMorphStepper';
+import GlassKeyBank from '../demos/switches/GlassKeyBank';
+import RotaryVolumeKnob from '../demos/switches/RotaryVolumeKnob';
+import BristleSlider from '../demos/switches/BristleSlider';
 import type { Effect } from '../types';
 
 /**
@@ -3031,6 +3051,1036 @@ export const effectsSwitches: Effect[] = [
 </body>
 </html>`,
     sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'rotary-detent-switch',
+    componentCategory: '开关与选择器',
+    interactionType: '状态切换',
+    titleZh: '旋转档位开关',
+    titleEn: 'Rotary Detent Switch',
+    description: '点击后滚花旋钮在 OFF/ON 间旋转 90° 卡入档位，周围弧线随之填充四分之一圈。',
+    demoComponent: RotaryDetentSwitch,
+    promptZh:
+      '点击开关时，旋钮用 spring(stiffness:300, damping:18) 在约 400ms 内旋转 90°，终点带约 6° 超调回弹；周围弧线用 stroke-dashoffset 在 400ms 内以 cubic-bezier(.34,1.56,.64,1) 从空填充到四分之一圈，轨道色由灰变 #0ea5e9。',
+    promptEn:
+      'On click, the knurled knob rotates 90° between OFF and ON via spring(stiffness:300, damping:18) in about 400ms, with roughly 6° of overshoot as it snaps into its detent; the surrounding arc fills a quarter turn via stroke-dashoffset in 400ms with cubic-bezier(.34,1.56,.64,1), and the track color shifts from gray to #0ea5e9.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .dial { position: relative; width: 120px; height: 120px; }
+  .dial svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .arc { fill: none; stroke: #0ea5e9; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 314; stroke-dashoffset: 314; transition: stroke-dashoffset 400ms cubic-bezier(.34,1.56,.64,1); }
+  .dial.on .arc { stroke-dashoffset: 235.5; }
+  .knob { position: absolute; inset: 16px; border: 0; border-radius: 50%; background: #262626; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; transition: transform 400ms cubic-bezier(.34,1.56,.64,1); }
+  .knob::before { content: ''; position: absolute; left: 50%; top: 8px; width: 4px; height: 14px; margin-left: -2px; border-radius: 4px; background: #fff; }
+  .dial.on .knob { transform: rotate(90deg); }
+</style>
+</head>
+<body>
+  <div class="dial" id="dial">
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#e5e5e5" stroke-width="6"></circle><circle class="arc" cx="60" cy="60" r="50"></circle></svg>
+    <button class="knob" id="knob" type="button">OFF</button>
+  </div>
+<script>
+  var dial = document.getElementById('dial');
+  var knob = document.getElementById('knob');
+  knob.addEventListener('click', function () {
+    var on = dial.classList.toggle('on');
+    knob.textContent = on ? 'ON' : 'OFF';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://movin.design/components/toggles/rotary/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'dial-radio-selector',
+    componentCategory: '开关与选择器',
+    interactionType: '状态切换',
+    titleZh: '拨盘单选器',
+    titleEn: 'Dial Radio Selector',
+    description: '五个档位排在顶部弧线上，点击后指针带机械超调摆向目标档位，像电风扇旋钮。',
+    demoComponent: DialRadioSelector,
+    promptZh:
+      '点击任一档位（关/低/中/高/最大）时，旋钮指针用 spring(stiffness:260, damping:14) 在约 450ms 内摆向对应角度（-90°/-45°/0°/45°/90°），终点带约 8° 超调回摆；选中档位标签在 150ms 内变为深色底白字。',
+    promptEn:
+      'Clicking a setting (Off/Low/Mid/High/Max) swings the knob pointer to its angle (-90°/-45°/0°/45°/90°) via spring(stiffness:260, damping:14) in about 450ms, with roughly 8° of mechanical overshoot at the end; the selected label turns dark with white text within 150ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .dial { position: relative; width: 180px; height: 180px; }
+  .opt { position: absolute; transform: translate(-50%, -50%); border: 0; background: none; font-size: 12px; color: #737373; cursor: pointer; padding: 4px 6px; border-radius: 999px; }
+  .opt.on { background: #171717; color: #fff; }
+  .knob { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: #f5f5f5; box-shadow: inset 0 0 0 1px #e5e5e5; }
+  .ptr { position: absolute; inset: 0; transition: transform 450ms cubic-bezier(.34,1.56,.64,1); }
+  .ptr::before { content: ''; position: absolute; left: 50%; top: 6px; width: 4px; height: 18px; margin-left: -2px; border-radius: 4px; background: #0ea5e9; }
+  .val { position: absolute; left: 0; right: 0; top: 58%; text-align: center; font-size: 13px; font-weight: 700; color: #404040; }
+</style>
+</head>
+<body>
+  <div class="dial" id="dial">
+    <div class="knob"><div class="ptr" id="ptr"></div><div class="val" id="val">中</div></div>
+  </div>
+<script>
+  var opts = [['关', -90, 10, 50], ['低', -45, 20, 20], ['中', 0, 50, 6], ['高', 45, 80, 20], ['最大', 90, 90, 50]];
+  var dial = document.getElementById('dial');
+  var ptr = document.getElementById('ptr');
+  var val = document.getElementById('val');
+  opts.forEach(function (o) {
+    var b = document.createElement('button');
+    b.className = 'opt' + (o[0] === '中' ? ' on' : '');
+    b.type = 'button';
+    b.textContent = o[0];
+    b.style.left = o[2] + '%';
+    b.style.top = o[3] + '%';
+    b.addEventListener('click', function () {
+      dial.querySelectorAll('.opt').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      ptr.style.transform = 'rotate(' + o[1] + 'deg)';
+      val.textContent = o[0];
+    });
+    dial.appendChild(b);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://movin.design/components/radios/dial/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'tri-state-switch',
+    componentCategory: '开关与选择器',
+    interactionType: '状态切换',
+    titleZh: '三态开关',
+    titleEn: 'Tri-State Switch',
+    description: '关 / 自动 / 开三档切换，滑块移动时先拉伸 1.3 倍再回缩，到“开”档变墨绿。',
+    demoComponent: TriStateSwitch,
+    promptZh:
+      '点击三档之一时，滑块在 350ms 内以 ease-out 滑向目标档位，途中 scaleX 拉伸到 1.3 再回缩到 1；档位色分别为灰 #a3a3a3、琥珀 #f59e0b、墨绿 #059669，文字在 150ms 内反白。',
+    promptEn:
+      'Clicking one of the three positions (Off/Auto/On) slides the thumb to it within 350ms with ease-out, stretching to scaleX(1.3) mid-travel and shrinking back to 1; the thumb colors are gray #a3a3a3, amber #f59e0b and verdigris #059669, and the label turns white within 150ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .tri { position: relative; display: flex; background: #e5e5e5; border-radius: 999px; padding: 4px; }
+  .thumb { position: absolute; top: 4px; bottom: 4px; width: 61px; left: 4px; border-radius: 999px; background: #f59e0b; transition: left 350ms ease-out, background 200ms, transform 350ms ease-out; }
+  .tri button { position: relative; z-index: 1; width: 61px; height: 36px; border: 0; background: none; font-size: 13px; color: #737373; cursor: pointer; }
+  .tri button.on { color: #fff; }
+</style>
+</head>
+<body>
+  <div class="tri" id="tri">
+    <div class="thumb" id="thumb"></div>
+    <button type="button" data-i="0" data-c="#a3a3a3">关</button>
+    <button type="button" data-i="1" data-c="#f59e0b" class="on">自动</button>
+    <button type="button" data-i="2" data-c="#059669">开</button>
+  </div>
+<script>
+  var tri = document.getElementById('tri');
+  var thumb = document.getElementById('thumb');
+  tri.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      tri.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      thumb.style.left = (4 + Number(b.dataset.i) * 61) + 'px';
+      thumb.style.background = b.dataset.c;
+      thumb.style.transform = 'scaleX(1.3)';
+      setTimeout(function () { thumb.style.transform = 'scaleX(1)'; }, 180);
+    });
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://forevercomponents.com/components/inputs-switches/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'rocker-switch',
+    componentCategory: '开关与选择器',
+    interactionType: '按压/点击反馈',
+    titleZh: '翘板开关',
+    titleEn: 'Rocker Switch',
+    description: '像墙面 I/O 翘板一样，整块面板绕横轴倾斜 14°，按下带弹簧咔哒感。',
+    demoComponent: RockerSwitch,
+    promptZh:
+      '点击翘板时，面板绕横轴用 spring(stiffness:400, damping:20) 在约 300ms 内从 -14° 倾斜到 +14°，带轻微回弹；开启时面板由浅灰 #f5f5f5 变为绿色 #22c55e，I/O 标记随之反白，阴影加深 200ms。',
+    promptEn:
+      'On click, the rocker panel tilts around its horizontal axis from -14° to +14° via spring(stiffness:400, damping:20) in about 300ms with a slight bounce; when on, the panel shifts from light gray #f5f5f5 to green #22c55e, the I/O marks invert to white, and the shadow deepens over 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .base { width: 64px; height: 112px; background: #d4d4d4; border-radius: 16px; padding: 6px; box-shadow: inset 0 2px 6px rgba(0,0,0,.15); perspective: 400px; }
+  .rocker { width: 100%; height: 100%; border: 0; border-radius: 12px; background: #f5f5f5; box-shadow: 0 4px 10px rgba(0,0,0,.2); cursor: pointer; transform: rotateX(-14deg); transition: transform 300ms cubic-bezier(.34,1.56,.64,1), background 200ms; position: relative; font-size: 11px; font-weight: 700; color: #a3a3a3; }
+  .rocker.on { transform: rotateX(14deg); background: #22c55e; color: #fff; }
+  .rocker .i { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); }
+  .rocker .o { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+  <div class="base"><button class="rocker" id="rocker" type="button"><span class="i">I</span><span class="o">O</span></button></div>
+<script>
+  var r = document.getElementById('rocker');
+  r.addEventListener('click', function () { r.classList.toggle('on'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://forevercomponents.com/components/inputs-switches/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'pull-cord-switch',
+    componentCategory: '开关与选择器',
+    interactionType: '拖拽/滑动',
+    titleZh: '拉绳开关',
+    titleEn: 'Pull Cord Switch',
+    description: '下拉绳索 26px 灯随之亮 / 灭，绳索 450ms 内弹簧回弹归位，像老式拉绳灯。',
+    demoComponent: PullCordSwitch,
+    promptZh:
+      '点击拉绳手柄时，绳索先被拉下 26px 再用 ease-out 在 450ms 内回弹归位；灯泡在拉动瞬间切换亮灭，亮起时 300ms 内出现 #fcd34d 光晕（0 0 32px 10px），熄灭时光晕 300ms 淡出。',
+    promptEn:
+      'Clicking the cord handle pulls the cord down 26px, then it springs back within 450ms with ease-out; the bulb toggles at the moment of the pull, gaining a #fcd34d glow (0 0 32px 10px) over 300ms when lit and fading it out over 300ms when off.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .lamp { position: relative; width: 130px; height: 180px; }
+  .bar { position: absolute; left: 50%; top: 0; width: 64px; height: 8px; margin-left: -32px; border-radius: 999px; background: #404040; }
+  .bulb { position: absolute; left: 50%; top: 8px; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: #d4d4d4; transition: all 300ms; }
+  .lamp.on .bulb { background: #fcd34d; box-shadow: 0 0 32px 10px rgba(252,211,77,.65); }
+  .cord { position: absolute; right: 6px; top: 8px; display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+  .cord .line { width: 2px; height: 64px; background: #737373; }
+  .cord .grip { width: 12px; height: 16px; border-radius: 999px; background: #404040; }
+  .cord.pulled { animation: pull 450ms ease-out; }
+  @keyframes pull { 0% { transform: translateY(0); } 35% { transform: translateY(26px); } 100% { transform: translateY(0); } }
+</style>
+</head>
+<body>
+  <div class="lamp" id="lamp">
+    <div class="bar"></div><div class="bulb"></div>
+    <button class="cord" id="cord" type="button"><span class="line"></span><span class="grip"></span></button>
+  </div>
+<script>
+  var lamp = document.getElementById('lamp');
+  var cord = document.getElementById('cord');
+  cord.addEventListener('click', function () {
+    lamp.classList.toggle('on');
+    cord.classList.remove('pulled');
+    void cord.offsetWidth;
+    cord.classList.add('pulled');
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://forevercomponents.com/components/inputs-switches/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'toggle-latch-switch',
+    componentCategory: '开关与选择器',
+    interactionType: '状态切换',
+    titleZh: '安全盖锁扣开关',
+    titleEn: 'Safety Cover Latch Switch',
+    description: '红色安全盖先绕顶部翻开 105°，拨动杠杆后 280ms 内合盖，像防误触布防开关。',
+    demoComponent: ToggleLatchSwitch,
+    promptZh:
+      '点击安全盖时，盖子绕顶部转轴用 ease-in-out 在 300ms 内翻开 105°；再点杠杆，杠杆用 spring(stiffness:500, damping:18) 在约 250ms 内从 -28° 摆到 +28°，随后盖子在 280ms 内合上；杠杆被盖住时不可点击。',
+    promptEn:
+      'Clicking the safety cover flips it open 105° around its top hinge with ease-in-out over 300ms; clicking the lever then swings it from -28° to +28° via spring(stiffness:500, damping:18) in about 250ms, after which the cover slams shut within 280ms; the lever cannot be clicked while covered.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .box { width: 96px; height: 128px; background: #262626; border-radius: 12px; padding: 8px; position: relative; perspective: 500px; }
+  .cover { position: absolute; left: 8px; right: 8px; top: 8px; height: 64px; border: 0; border-radius: 8px; background: rgba(239,68,68,.9); color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; transform-origin: top; transition: transform 300ms ease-in-out; z-index: 2; }
+  .box.open .cover { transform: rotateX(-105deg); }
+  .lever { position: absolute; left: 8px; right: 8px; bottom: 8px; top: 76px; border: 0; border-radius: 8px; background: #e5e5e5; cursor: pointer; font-size: 11px; color: #525252; }
+  .lever:disabled { opacity: .6; cursor: not-allowed; }
+  .stick { display: block; width: 12px; height: 40px; margin: 2px auto; border-radius: 999px; background: #404040; transform: rotate(-28deg); transition: transform 250ms cubic-bezier(.34,1.56,.64,1); }
+  .lever.armed .stick { transform: rotate(28deg); }
+</style>
+</head>
+<body>
+  <div class="box" id="box">
+    <button class="cover" id="cover" type="button">安全盖</button>
+    <button class="lever" id="lever" type="button" disabled><span class="stick"></span><span id="lbl">未布防</span></button>
+  </div>
+<script>
+  var box = document.getElementById('box');
+  var cover = document.getElementById('cover');
+  var lever = document.getElementById('lever');
+  var lbl = document.getElementById('lbl');
+  cover.addEventListener('click', function () {
+    var open = box.classList.toggle('open');
+    lever.disabled = !open;
+  });
+  lever.addEventListener('click', function () {
+    var armed = lever.classList.toggle('armed');
+    lbl.textContent = armed ? '已布防' : '未布防';
+    setTimeout(function () { box.classList.remove('open'); lever.disabled = true; }, 280);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://forevercomponents.com/components/inputs-switches/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'wheel-picker',
+    componentCategory: '开关与选择器',
+    interactionType: '拖拽/滑动',
+    titleZh: '滚轮选择器',
+    titleEn: 'Wheel Picker',
+    description: 'iOS 风格滚轮，滚动靠浏览器惯性，松手后 scroll-snap 吸附到整行，居中行放大加粗。',
+    demoComponent: WheelPicker,
+    promptZh:
+      '上下滚动滚轮时，行随手指惯性滑动，松手后 scroll-snap 在 200ms 内吸附到最近整行；居中行在 200ms 内放大到 1 倍加粗、颜色变 #171717，上下行缩小到 0.9 倍变灰 #a3a3a3；中心有一条 1px 的 #38bdf8 选中框。',
+    promptEn:
+      'Scrolling the wheel moves rows with native momentum; on release, scroll-snap settles on the nearest row within 200ms; the centered row scales to 1, turns bold and #171717 within 200ms while rows above and below shrink to 0.9 and fade to #a3a3a3; a 1px #38bdf8 frame marks the center.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wheel { position: relative; width: 96px; height: 128px; overflow: hidden; background: #f5f5f5; border: 1px solid #e5e5e5; border-radius: 12px; }
+  .frame { position: absolute; left: 0; right: 0; top: 50%; height: 32px; margin-top: -16px; border-top: 1px solid #38bdf8; border-bottom: 1px solid #38bdf8; background: rgba(56,189,248,.08); pointer-events: none; }
+  .list { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; }
+  .list::-webkit-scrollbar { display: none; }
+  .row { height: 32px; display: grid; place-items: center; scroll-snap-align: center; font-size: 14px; color: #a3a3a3; transform: scale(.9); transition: all 200ms; }
+  .row.on { color: #171717; font-weight: 700; transform: scale(1); }
+  .pad { height: 48px; }
+</style>
+</head>
+<body>
+  <div class="wheel"><div class="frame"></div><div class="list" id="list"><div class="pad"></div></div></div>
+  <p style="text-align:center;font-size:13px;color:#737373" id="out">选中 6</p>
+<script>
+  var list = document.getElementById('list');
+  var out = document.getElementById('out');
+  var rows = [];
+  for (var i = 1; i <= 12; i++) {
+    var d = document.createElement('div');
+    d.className = 'row';
+    d.textContent = i;
+    list.appendChild(d);
+    rows.push(d);
+  }
+  var pad = document.createElement('div');
+  pad.className = 'pad';
+  list.appendChild(pad);
+  list.scrollTop = 5 * 32;
+  function mark() {
+    var idx = Math.round(list.scrollTop / 32);
+    rows.forEach(function (r, j) { r.classList.toggle('on', j === idx); });
+    out.textContent = '选中 ' + rows[idx].textContent;
+  }
+  list.addEventListener('scroll', mark);
+  mark();
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://charcoalui.com/docs/components',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'jelly-radio',
+    componentCategory: '开关与选择器',
+    interactionType: '物理回弹/惯性',
+    titleZh: '果冻单选组',
+    titleEn: 'Jelly Radio Group',
+    description: '选中项像果冻一样先膨胀到 1.18 倍再回缩 0.94，450ms 内抖回原形。',
+    demoComponent: JellyRadio,
+    promptZh:
+      '点击任一选项时，选中项用 ease-out 在 450ms 内按 scale 1 → 1.18 → 0.94 → 1 的关键帧抖动，像果冻一样膨胀回缩；同时背景在 200ms 内变为紫色 #8b5cf6、文字反白，未选中项保持灰色。',
+    promptEn:
+      'Clicking an option makes the selected chip wobble through scale keyframes 1 → 1.18 → 0.94 → 1 with ease-out over 450ms like jelly; its background turns violet #8b5cf6 and its text white within 200ms, while unselected chips stay gray.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .group { display: flex; gap: 8px; }
+  .chip { border: 0; border-radius: 999px; padding: 8px 16px; font-size: 14px; background: #f5f5f5; color: #525252; cursor: pointer; transition: background 200ms, color 200ms; }
+  .chip.on { background: #8b5cf6; color: #fff; box-shadow: 0 4px 12px rgba(139,92,246,.35); animation: jelly 450ms ease-out; }
+  @keyframes jelly { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 65% { transform: scale(.94); } 100% { transform: scale(1); } }
+</style>
+</head>
+<body>
+  <div class="group" id="group">
+    <button class="chip" type="button">小</button>
+    <button class="chip on" type="button">中</button>
+    <button class="chip" type="button">大</button>
+    <button class="chip" type="button">超大</button>
+  </div>
+<script>
+  var g = document.getElementById('group');
+  g.querySelectorAll('.chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      g.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); });
+      c.classList.add('on');
+    });
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://charcoalui.com/docs/components',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'rubber-segmented',
+    componentCategory: '开关与选择器',
+    interactionType: '形变/变形',
+    titleZh: '橡皮筋分段选择器',
+    titleEn: 'Rubber Segmented Control',
+    description: '深色滑块像橡皮筋一样，前缘先拉伸到新分段，后缘 350ms 内弹簧跟上缩回。',
+    demoComponent: RubberSegmented,
+    promptZh:
+      '点击新分段时，深色滑块在 350ms 内以 ease-out 滑过去，途中 scaleX 先拉伸到 1.35 再回缩到 1，像橡皮筋前缘先到、后缘跟上；选中文字在 150ms 内由 #525252 变白，未选中保持灰色。',
+    promptEn:
+      'Clicking a new segment slides the dark thumb across within 350ms with ease-out, stretching to scaleX(1.35) mid-travel and shrinking back to 1 like a rubber band whose leading edge arrives first; the selected label turns white within 150ms while others stay #525252.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .seg { position: relative; display: flex; width: 192px; background: #e5e5e5; border-radius: 999px; padding: 4px; }
+  .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: 61px; border-radius: 999px; background: #171717; transition: left 350ms ease-out, transform 350ms ease-out; }
+  .seg button { position: relative; z-index: 1; flex: 1; height: 36px; border: 0; background: none; font-size: 14px; color: #525252; cursor: pointer; transition: color 150ms; }
+  .seg button.on { color: #fff; }
+</style>
+</head>
+<body>
+  <div class="seg" id="seg">
+    <div class="thumb" id="thumb"></div>
+    <button type="button" class="on">日</button>
+    <button type="button">周</button>
+    <button type="button">月</button>
+  </div>
+<script>
+  var seg = document.getElementById('seg');
+  var thumb = document.getElementById('thumb');
+  seg.querySelectorAll('button').forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      seg.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      thumb.style.left = (4 + i * 61) + 'px';
+      thumb.style.transform = 'scaleX(1.35)';
+      setTimeout(function () { thumb.style.transform = 'scaleX(1)'; }, 180);
+    });
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://charcoalui.com/docs/components',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'squish-switch',
+    componentCategory: '开关与选择器',
+    interactionType: '形变/变形',
+    titleZh: '挤压开关',
+    titleEn: 'Squish Switch',
+    description: '滑块随行进速度拉伸，行进中 scaleX 到 1.35、scaleY 压到 0.8，到终点挤压回弹。',
+    demoComponent: SquishSwitch,
+    promptZh:
+      '点击开关时，白色滑块在 320ms 内以 ease-out 滑动 28px，途中 scaleX 拉伸到 1.35、scaleY 压扁到 0.8，到达终点再挤压回弹成圆形；轨道色在 200ms 内由 #d4d4d4 变为 #0ea5e9。',
+    promptEn:
+      'On click, the white thumb slides 28px within 320ms with ease-out, stretching to scaleX(1.35) and squashing to scaleY(0.8) mid-travel, then squishing back into a circle at the end; the track shifts from #d4d4d4 to #0ea5e9 within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .sw { width: 64px; height: 36px; border: 0; border-radius: 999px; background: #d4d4d4; padding: 4px; cursor: pointer; transition: background 200ms; }
+  .sw.on { background: #0ea5e9; }
+  .knob { display: block; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); transition: transform 320ms ease-out; }
+  .sw.on .knob { transform: translateX(28px); animation: squish 320ms ease-out; }
+  @keyframes squish { 0% { transform: translateX(0) scaleX(1) scaleY(1); } 50% { transform: translateX(14px) scaleX(1.35) scaleY(.8); } 100% { transform: translateX(28px) scaleX(1) scaleY(1); } }
+</style>
+</head>
+<body>
+  <button class="sw" id="sw" type="button"><span class="knob"></span></button>
+<script>
+  var sw = document.getElementById('sw');
+  sw.addEventListener('click', function () { sw.classList.toggle('on'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://charcoalui.com/docs/components',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'bell-toggle',
+    componentCategory: '开关与选择器',
+    interactionType: '状态切换',
+    titleZh: '铃铛提醒开关',
+    titleEn: 'Bell Reminder Toggle',
+    description: '按下时铃铛左右摇摆 600ms，标签淡入淡出，胶囊随文字宽度伸缩。',
+    demoComponent: BellToggle,
+    promptZh:
+      '点击开关时，铃铛图标按 rotate 0° → -18° → 14° → -8° → 4° → 0° 的关键帧摇摆 600ms（ease-in-out）；标签在 200ms 内淡入淡出切换“提醒已开/提醒已关”，胶囊宽度随文字在 300ms 内伸缩，开启时铃铛变琥珀色 #f59e0b。',
+    promptEn:
+      'On click, the bell icon swings through rotate keyframes 0° → -18° → 14° → -8° → 4° → 0° over 600ms (ease-in-out); the label crossfades between "Reminders on/off" within 200ms, the pill stretches with the text over 300ms, and the bell turns amber #f59e0b when on.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .bell { display: flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 8px 12px 8px 14px; background: #f5f5f5; font-size: 13px; color: #404040; cursor: pointer; transition: background 300ms, padding 300ms; }
+  .bell.on { background: #fef3c7; padding-right: 16px; }
+  .bell .ic { display: inline-block; font-size: 18px; color: #737373; }
+  .bell.on .ic { color: #f59e0b; animation: ring 600ms ease-in-out; }
+  @keyframes ring { 0% { transform: rotate(0); } 20% { transform: rotate(-18deg); } 40% { transform: rotate(14deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(4deg); } 100% { transform: rotate(0); } }
+</style>
+</head>
+<body>
+  <button class="bell" id="bell" type="button"><span class="ic">🔔</span><span id="lbl">提醒已关</span></button>
+<script>
+  var bell = document.getElementById('bell');
+  var lbl = document.getElementById('lbl');
+  bell.addEventListener('click', function () {
+    var on = bell.classList.toggle('on');
+    lbl.textContent = on ? '提醒已开' : '提醒已关';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://charcoalui.com/docs/components',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'check-icon-pill-toggle',
+    componentCategory: '开关与选择器',
+    interactionType: '状态切换',
+    titleZh: '勾选图标胶囊开关',
+    titleEn: 'Check Icon Pill Toggle',
+    description: '开启后滑块内的对勾用 stroke-dashoffset 在 300ms 内一笔描绘出来。',
+    demoComponent: CheckIconPillToggle,
+    promptZh:
+      '点击开关时，白色滑块在 300ms 内滑动 44px，轨道色由灰 #d4d4d4 变为蓝 #1175c7；滑块到位后延迟 100ms，对勾用 stroke-dashoffset 从 24 到 0 在 300ms 内一笔描绘出来；关闭时对勾 200ms 内擦除。',
+    promptEn:
+      'On click, the white thumb slides 44px within 300ms and the track shifts from gray #d4d4d4 to blue #1175c7; 100ms after the thumb lands, a check mark draws itself via stroke-dashoffset from 24 to 0 over 300ms; turning off erases the check within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .sw { position: relative; width: 80px; height: 36px; border: 0; border-radius: 999px; background: #d4d4d4; cursor: pointer; transition: background 300ms; }
+  .sw.on { background: #1175c7; }
+  .knob { position: absolute; left: 4px; top: 4px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); display: grid; place-items: center; transition: transform 300ms; }
+  .sw.on .knob { transform: translateX(44px); }
+  .knob path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset 300ms ease 100ms; }
+  .sw.on .knob path { stroke-dashoffset: 0; }
+</style>
+</head>
+<body>
+  <button class="sw" id="sw" type="button"><span class="knob"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#1175c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"></path></svg></span></button>
+<script>
+  var sw = document.getElementById('sw');
+  sw.addEventListener('click', function () { sw.classList.toggle('on'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://palatekit.com/en/motion/check-icon-pill-toggle',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'slide-throw-lever',
+    componentCategory: '开关与选择器',
+    interactionType: '拖拽/滑动',
+    titleZh: '滑动拉杆开关',
+    titleEn: 'Slide Throw Lever',
+    description: '橙色拉杆可沿轨道左右拖动 72px，松手后 spring 弹回原位，像投掷拉杆。',
+    demoComponent: SlideThrowLever,
+    promptZh:
+      '按住拉杆左右拖动，拉杆实时跟随指针，行程限制在 ±72px；松手后用 spring(stiffness:400, damping:16) 在约 400ms 内弹回中心，带轻微超调；轨道为灰色凹槽，拉杆为橙色 #f97316 圆形，带抓取手形光标。',
+    promptEn:
+      'Dragging the lever moves it with the pointer in real time, clamped to ±72px of travel; on release it springs back to center via spring(stiffness:400, damping:16) in about 400ms with slight overshoot; the track is a gray recessed slot and the lever is an orange #f97316 disc with a grab cursor.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .track { position: relative; width: 224px; height: 48px; border-radius: 999px; background: #e5e5e5; box-shadow: inset 0 2px 5px rgba(0,0,0,.12); touch-action: none; }
+  .slot { position: absolute; left: 16px; right: 16px; top: 50%; height: 4px; margin-top: -2px; border-radius: 4px; background: #d4d4d4; }
+  .lever { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #f97316; box-shadow: 0 4px 10px rgba(249,115,22,.45); cursor: grab; transition: transform 400ms cubic-bezier(.34,1.56,.64,1); }
+  .lever:active { cursor: grabbing; }
+</style>
+</head>
+<body>
+  <div class="track" id="track"><div class="slot"></div><div class="lever" id="lever"></div></div>
+<script>
+  var track = document.getElementById('track');
+  var lever = document.getElementById('lever');
+  var startX = 0, startVal = 0, dragging = false;
+  track.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    startX = e.clientX;
+    startVal = parseFloat(lever.dataset.x || '0');
+    lever.style.transition = 'none';
+    track.setPointerCapture(e.pointerId);
+  });
+  track.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var x = Math.max(-72, Math.min(72, startVal + e.clientX - startX));
+    lever.dataset.x = x;
+    lever.style.transform = 'translateX(' + x + 'px)';
+  });
+  function release() {
+    dragging = false;
+    lever.dataset.x = '0';
+    lever.style.transition = '';
+    lever.style.transform = 'translateX(0)';
+  }
+  track.addEventListener('pointerup', release);
+  track.addEventListener('pointercancel', release);
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://forevercomponents.com/components/inputs-switches/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'master-switch-cascade',
+    componentCategory: '开关与选择器',
+    interactionType: '状态切换',
+    titleZh: '主开关级联',
+    titleEn: 'Master Switch Cascade',
+    description: '主开关翻动后三个子开关以 80ms 间隔依次跟随，子开关不一致时主开关半选。',
+    demoComponent: MasterSwitchCascade,
+    promptZh:
+      '点击主开关时，三个子开关以 80ms 间隔依次翻到同一状态，每个子开关滑块在 200ms 内滑动 20px；当子开关状态不一致时，主开关显示琥珀色 #f59e0b 半选态，滑块停在中间 10px 处。',
+    promptEn:
+      'Flipping the master switch cascades to the three child switches at 80ms intervals, each child thumb sliding 20px within 200ms; when children disagree, the master shows an amber #f59e0b mixed state with its thumb parked halfway at 10px.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .panel { width: 192px; background: #f5f5f5; border: 1px solid #e5e5e5; border-radius: 16px; padding: 12px; }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; font-size: 13px; color: #404040; }
+  .row + .row { border-top: 1px solid #e5e5e5; }
+  .sw { width: 44px; height: 24px; border: 0; border-radius: 999px; background: #d4d4d4; padding: 2px; cursor: pointer; transition: background 200ms; }
+  .sw .k { display: block; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform 200ms; }
+  .sw.on { background: #22c55e; }
+  .sw.on .k { transform: translateX(20px); }
+  .sw.mixed { background: #f59e0b; }
+  .sw.mixed .k { transform: translateX(10px); }
+</style>
+</head>
+<body>
+  <div class="panel" id="panel">
+    <div class="row"><span>全部灯光</span><button class="sw" id="master" type="button"><span class="k"></span></button></div>
+    <div class="row"><span>客厅灯</span><button class="sw kid" type="button"><span class="k"></span></button></div>
+    <div class="row"><span>卧室灯</span><button class="sw kid" type="button"><span class="k"></span></button></div>
+    <div class="row"><span>走廊灯</span><button class="sw kid" type="button"><span class="k"></span></button></div>
+  </div>
+<script>
+  var master = document.getElementById('master');
+  var kids = Array.prototype.slice.call(document.querySelectorAll('.kid'));
+  function syncMaster() {
+    var on = kids.filter(function (k) { return k.classList.contains('on'); }).length;
+    master.classList.toggle('on', on === 3);
+    master.classList.toggle('mixed', on > 0 && on < 3);
+  }
+  master.addEventListener('click', function () {
+    var target = !master.classList.contains('on');
+    kids.forEach(function (k, i) {
+      setTimeout(function () { k.classList.toggle('on', target); syncMaster(); }, i * 80);
+    });
+  });
+  kids.forEach(function (k) { k.addEventListener('click', function () { k.classList.toggle('on'); syncMaster(); }); });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://forevercomponents.com/components/inputs-switches/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'abacus-bead-segments',
+    componentCategory: '开关与选择器',
+    interactionType: '物理回弹/惯性',
+    titleZh: '算盘珠分段选择器',
+    titleEn: 'Abacus Bead Segmented Selector',
+    description: '陶土珠沿横杆滑动到选中档位，spring 带来约 8px 超调回摆，像算盘珠。',
+    demoComponent: AbacusBeadSegments,
+    promptZh:
+      '点击档位（低/中/高）时，陶土珠沿横杆用 spring(stiffness:380, damping:13) 在约 400ms 内滑到目标位置，终点带约 8px 超调回摆；选中档位标签在 150ms 内变为深琥珀色 #b45309 加粗，珠子带 #fde68a 光环。',
+    promptEn:
+      'Clicking a setting (Low/Mid/High) slides the clay bead along its rod via spring(stiffness:380, damping:13) in about 400ms, overshooting the target by roughly 8px before settling; the selected label turns bold dark amber #b45309 within 150ms and the bead carries a #fde68a halo.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .aba { position: relative; width: 224px; height: 64px; }
+  .rod { position: absolute; left: 8px; right: 8px; top: 50%; height: 6px; margin-top: -3px; border-radius: 999px; background: rgba(180,83,9,.7); }
+  .bead { position: absolute; left: 8px; top: 12px; width: 40px; height: 40px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 4px #fde68a, 0 4px 10px rgba(0,0,0,.2); cursor: pointer; transition: transform 400ms cubic-bezier(.34,1.56,.64,1); }
+  .lbl { position: absolute; bottom: 0; width: 40px; border: 0; background: none; font-size: 12px; color: #a3a3a3; cursor: pointer; transition: color 150ms; }
+  .lbl.on { color: #b45309; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="aba" id="aba">
+    <div class="rod"></div><div class="bead" id="bead"></div>
+  </div>
+<script>
+  var aba = document.getElementById('aba');
+  var bead = document.getElementById('bead');
+  ['低', '中', '高'].forEach(function (t, i) {
+    var b = document.createElement('button');
+    b.className = 'lbl' + (i === 1 ? ' on' : '');
+    b.type = 'button';
+    b.textContent = t;
+    b.style.left = (8 + i * 84) + 'px';
+    b.addEventListener('click', function () {
+      aba.querySelectorAll('.lbl').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      bead.style.transform = 'translateX(' + (i * 84) + 'px)';
+    });
+    aba.appendChild(b);
+  });
+  bead.style.transform = 'translateX(84px)';
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://forevercomponents.com/components/inputs-switches/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'flap-board-select',
+    componentCategory: '开关与选择器',
+    interactionType: '形变/变形',
+    titleZh: '翻牌选择器',
+    titleEn: 'Flap Board Selector',
+    description: '展开时选项像机场出发牌的翻牌一样逐张向下翻出，每张间隔 60ms。',
+    demoComponent: FlapBoardSelect,
+    promptZh:
+      '点击当前选项展开时，三张选项牌绕顶部转轴用 rotateX(-90°) → 0° 在 250ms 内逐张翻下，每张延迟 60ms（ease-out）；点击选项后选中并收起，收起时反向翻上，延迟为 0。',
+    promptEn:
+      'Clicking the current option flips three option flaps down one by one around their top hinge, rotating from rotateX(-90°) to 0° over 250ms with a 60ms stagger (ease-out); picking an option selects it and folds the flaps back up with no delay.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .board { width: 176px; perspective: 500px; }
+  .cur { width: 100%; border: 0; border-radius: 8px; background: #171717; color: #fff; font-size: 14px; padding: 10px 16px; cursor: pointer; text-align: left; }
+  .flaps { margin-top: 4px; overflow: hidden; border-radius: 8px; }
+  .flap { display: block; width: 100%; border: 0; background: #404040; color: #fff; font-size: 14px; text-align: left; padding: 0 16px; height: 0; opacity: 0; transform: rotateX(-90deg); transform-origin: top; transition: transform 250ms ease-out, height 250ms ease-out, opacity 200ms; cursor: pointer; overflow: hidden; }
+  .flap:hover { background: #525252; }
+  .board.open .flap { height: 36px; opacity: 1; transform: rotateX(0); }
+  .board.open .flap:nth-child(2) { transition-delay: 60ms; }
+  .board.open .flap:nth-child(3) { transition-delay: 120ms; }
+</style>
+</head>
+<body>
+  <div class="board" id="board">
+    <button class="cur" id="cur" type="button">经济舱 ▼</button>
+    <div class="flaps">
+      <button class="flap" type="button">经济舱</button>
+      <button class="flap" type="button">商务舱</button>
+      <button class="flap" type="button">头等舱</button>
+    </div>
+  </div>
+<script>
+  var board = document.getElementById('board');
+  var cur = document.getElementById('cur');
+  cur.addEventListener('click', function () {
+    var open = board.classList.toggle('open');
+    cur.textContent = cur.textContent.replace(/[▼▲]/, open ? '▲' : '▼');
+  });
+  board.querySelectorAll('.flap').forEach(function (f) {
+    f.addEventListener('click', function () {
+      cur.textContent = f.textContent + ' ▼';
+      board.classList.remove('open');
+    });
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://forevercomponents.com/components/inputs-switches/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'add-morph-stepper',
+    componentCategory: '开关与选择器',
+    interactionType: '形变/变形',
+    titleZh: '添加变形步进器',
+    titleEn: 'Add Morph Stepper',
+    description: '圆形“添加”按钮点击后 200ms 内变形为 − 数量 + 步进器，数字滚动切换。',
+    demoComponent: AddMorphStepper,
+    promptZh:
+      '点击“添加”按钮时，它在 200ms 内以 scale 0.8 → 1 淡入变形为 − 数量 + 步进器；每次增减，数字从下方 12px 处以 180ms 滑入，减到 0 时步进器在 200ms 内缩回“添加”按钮。',
+    promptEn:
+      'Clicking the "Add" button morphs it into a − quantity + stepper over 200ms, fading in from scale 0.8 to 1; each increment or decrement slides the digit in from 12px below within 180ms, and dropping back to 0 shrinks the stepper into the "Add" button within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .add { border: 0; border-radius: 999px; background: #0ea5e9; color: #fff; font-size: 14px; padding: 8px 20px; cursor: pointer; }
+  .step { display: none; align-items: center; gap: 4px; background: #f5f5f5; border: 1px solid #e5e5e5; border-radius: 999px; padding: 4px; animation: pop 200ms ease-out; }
+  .step.show { display: flex; }
+  @keyframes pop { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .step button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #fff; font-size: 16px; font-weight: 700; color: #404040; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .step button.plus { background: #0ea5e9; color: #fff; }
+  .num { width: 32px; text-align: center; font-size: 14px; font-weight: 700; overflow: hidden; }
+  .num span { display: block; animation: roll 180ms ease-out; }
+  @keyframes roll { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</style>
+</head>
+<body>
+  <button class="add" id="add" type="button">＋ 添加</button>
+  <div class="step" id="step">
+    <button type="button" id="minus">−</button>
+    <span class="num"><span id="num">1</span></span>
+    <button type="button" id="plus" class="plus">＋</button>
+  </div>
+<script>
+  var add = document.getElementById('add');
+  var step = document.getElementById('step');
+  var num = document.getElementById('num');
+  var count = 0;
+  function render() {
+    num.textContent = count;
+    var s = num.cloneNode(true);
+    num.parentNode.replaceChild(s, num);
+    num = s;
+    add.style.display = count === 0 ? '' : 'none';
+    step.classList.toggle('show', count > 0);
+  }
+  add.addEventListener('click', function () { count = 1; render(); });
+  document.getElementById('plus').addEventListener('click', function () { count++; render(); });
+  document.getElementById('minus').addEventListener('click', function () { count = Math.max(0, count - 1); render(); });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://forevercomponents.com/components/inputs-switches/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'glass-key-bank',
+    componentCategory: '开关与选择器',
+    interactionType: '状态切换',
+    titleZh: '玻璃按键选择组',
+    titleEn: 'Glass Key Bank',
+    description: '四个磨砂玻璃按键纵向排列，点击后选中键 300ms 内亮起，指示灯同步变绿。',
+    demoComponent: GlassKeyBank,
+    promptZh:
+      '点击任一玻璃按键时，选中键在 300ms 内由半透明 bg-white/30 变为 bg-white/80 并出现阴影，键帽由灰变天蓝 #0ea5e9，右侧指示灯在 300ms 内由 #d4d4d4 变为绿色 #22c55e；未选中键保持半透明。',
+    promptEn:
+      'Clicking a glass key brightens it from translucent bg-white/30 to bg-white/80 with a shadow over 300ms, its cap turns sky blue #0ea5e9, and the indicator dot on the right shifts from #d4d4d4 to green #22c55e within 300ms; unselected keys stay translucent.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: linear-gradient(180deg, #bae6fd, #c7d2fe); font-family: system-ui; }
+  .bank { display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,.25); border-radius: 16px; padding: 8px; backdrop-filter: blur(8px); }
+  .key { display: flex; align-items: center; gap: 12px; width: 144px; border: 0; border-radius: 12px; padding: 8px 12px; background: rgba(255,255,255,.3); cursor: pointer; text-align: left; transition: all 300ms; font-size: 12px; color: #404040; }
+  .key:hover { background: rgba(255,255,255,.5); }
+  .key.on { background: rgba(255,255,255,.8); box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+  .cap { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.7); display: grid; place-items: center; font-weight: 700; color: #525252; transition: all 300ms; }
+  .key.on .cap { background: #0ea5e9; color: #fff; }
+  .dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: #d4d4d4; transition: background 300ms; }
+  .key.on .dot { background: #22c55e; }
+</style>
+</head>
+<body>
+  <div class="bank" id="bank"></div>
+<script>
+  var keys = [['A', '自动模式'], ['B', '节能模式'], ['C', '性能模式'], ['D', '静音模式']];
+  var bank = document.getElementById('bank');
+  keys.forEach(function (k, i) {
+    var b = document.createElement('button');
+    b.className = 'key' + (i === 1 ? ' on' : '');
+    b.type = 'button';
+    b.innerHTML = '<span class="cap">' + k[0] + '</span><span>' + k[1] + '</span><span class="dot"></span>';
+    b.addEventListener('click', function () {
+      bank.querySelectorAll('.key').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+    });
+    bank.appendChild(b);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://www.cssscript.com/demo/ambient-css-physics-lighting-system/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'rotary-volume-knob',
+    componentCategory: '开关与选择器',
+    interactionType: '拖拽/滑动',
+    titleZh: '音量旋钮',
+    titleEn: 'Rotary Volume Knob',
+    description: '上下拖动旋钮旋转 −135° 到 +135°，270° 弧线环随之填充，数值 0–100。',
+    demoComponent: RotaryVolumeKnob,
+    promptZh:
+      '上下拖动旋钮时，每 2px 拖动对应 1 格音量，旋钮在 −135° 到 +135° 间旋转，270° 弧线环用 stroke-dashoffset 在 120ms 内线性跟随填充，数值 0–100 实时显示在旋钮中心；松手无回弹，停在当前值。',
+    promptEn:
+      'Dragging the knob vertically changes volume by 1 step per 2px, rotating it from -135° to +135° while a 270° arc ring fills via stroke-dashoffset following linearly within 120ms; the value 0–100 shows live in the knob center, and it stays where released with no spring-back.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .knob { position: relative; width: 112px; height: 112px; cursor: ns-resize; touch-action: none; user-select: none; }
+  .knob svg { position: absolute; inset: 0; }
+  .ring { fill: none; stroke: #0ea5e9; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 276; transition: stroke-dashoffset 120ms linear; }
+  .body { position: absolute; inset: 18px; border-radius: 50%; background: #262626; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+  .body::before { content: ''; position: absolute; left: 50%; top: 8px; width: 4px; height: 16px; margin-left: -2px; border-radius: 4px; background: #fff; }
+  .val { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 16px; color: #fff; font-size: 14px; font-weight: 700; pointer-events: none; }
+</style>
+</head>
+<body>
+  <div class="knob" id="knob">
+    <svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="44" fill="none" stroke="#e5e5e5" stroke-width="6" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="69" transform="rotate(135 56 56)"></circle><circle class="ring" id="ring" cx="56" cy="56" r="44" transform="rotate(135 56 56)"></circle></svg>
+    <div class="body" id="body"></div><div class="val" id="val">62</div>
+  </div>
+<script>
+  var knob = document.getElementById('knob');
+  var ring = document.getElementById('ring');
+  var body = document.getElementById('body');
+  var val = document.getElementById('val');
+  var value = 62, startY = 0, startV = 0, dragging = false;
+  function render() {
+    ring.style.strokeDashoffset = 276 * (1 - value / 100 * 0.75);
+    body.style.transform = 'rotate(' + (-135 + value / 100 * 270) + 'deg)';
+    val.textContent = value;
+  }
+  knob.addEventListener('pointerdown', function (e) {
+    dragging = true; startY = e.clientY; startV = value;
+    knob.setPointerCapture(e.pointerId);
+  });
+  knob.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    value = Math.max(0, Math.min(100, Math.round(startV + (startY - e.clientY) / 2)));
+    render();
+  });
+  knob.addEventListener('pointerup', function () { dragging = false; });
+  render();
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://www.cssscript.com/touch-enabled-knob-input-javascript-knob-input/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'bristle-slider',
+    componentCategory: '开关与选择器',
+    interactionType: '拖拽/滑动',
+    titleZh: '刷毛滑块',
+    titleEn: 'Bristle Slider',
+    description: '拖动金色旋钮时，附近的青色刷毛被推开弯曲最多 22° 并染成金色，离开后弹回。',
+    demoComponent: BristleSlider,
+    promptZh:
+      '拖动旋钮时，25 根刷毛按与旋钮的距离弯曲：28px 内弯曲最多 22°，超过则直立，弯曲超过 40% 的刷毛在 150ms 内由青色 #0d9488 染成金色 #d97706；旋钮离开后刷毛 150ms 内弹回直立，填充条与旋钮实时跟随指针。',
+    promptEn:
+      'Dragging the knob bends 25 bristles by proximity: up to 22° within 28px, upright beyond that, and bristles bent past 40% shift from teal #0d9488 to gold #d97706 within 150ms; they spring upright within 150ms after the knob passes, while the fill bar and knob follow the pointer in real time.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { width: 240px; }
+  .field { display: flex; align-items: flex-end; justify-content: space-between; height: 40px; }
+  .br { width: 2px; height: 28px; border-radius: 2px; background: #0d9488; transform-origin: bottom; transition: transform 150ms, background 150ms; }
+  .track { position: relative; height: 6px; margin-top: 4px; border-radius: 999px; background: #e5e5e5; cursor: pointer; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; border-radius: 999px; background: #0d9488; }
+  .knob { position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #d97706; box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="field" id="field"></div>
+    <div class="track" id="track"><div class="fill" id="fill"></div><div class="knob" id="knob"></div></div>
+  </div>
+<script>
+  var field = document.getElementById('field');
+  var track = document.getElementById('track');
+  var fill = document.getElementById('fill');
+  var knob = document.getElementById('knob');
+  var brs = [];
+  for (var i = 0; i < 25; i++) {
+    var b = document.createElement('span');
+    b.className = 'br';
+    field.appendChild(b);
+    brs.push(b);
+  }
+  var value = 50, dragging = false;
+  function setVal(clientX) {
+    var r = track.getBoundingClientRect();
+    value = Math.max(0, Math.min(100, Math.round((clientX - r.left) / r.width * 100)));
+    fill.style.width = value + '%';
+    knob.style.left = value + '%';
+    brs.forEach(function (b, i) {
+      var pos = i / 24 * 100;
+      var bend = Math.max(0, 1 - Math.abs(pos - value) / 28);
+      var dir = pos < value ? 1 : -1;
+      b.style.transform = 'rotate(' + (dir * bend * 22) + 'deg)';
+      b.style.background = bend > 0.4 ? '#d97706' : '#0d9488';
+    });
+  }
+  track.addEventListener('pointerdown', function (e) { dragging = true; track.setPointerCapture(e.pointerId); setVal(e.clientX); });
+  track.addEventListener('pointermove', function (e) { if (dragging) setVal(e.clientX); });
+  track.addEventListener('pointerup', function () { dragging = false; });
+  setVal(track.getBoundingClientRect().left + track.getBoundingClientRect().width / 2);
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://forevercomponents.com/components/inputs-switches/',
     addedAt: '2026-12-08',
     source: 'official',
   },

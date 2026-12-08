@@ -47,6 +47,26 @@ import CountdownModal from '../demos/overlays/CountdownModal';
 import FullscreenMenu from '../demos/overlays/FullscreenMenu';
 import InfoPopover from '../demos/overlays/InfoPopover';
 import QuickViewModal from '../demos/overlays/QuickViewModal';
+import RatingModal from '../demos/overlays/RatingModal';
+import CouponModal from '../demos/overlays/CouponModal';
+import ExitIntentModal from '../demos/overlays/ExitIntentModal';
+import MinimizableModal from '../demos/overlays/MinimizableModal';
+import ElasticModal from '../demos/overlays/ElasticModal';
+import RotateModal from '../demos/overlays/RotateModal';
+import CartDrawer from '../demos/overlays/CartDrawer';
+import FilterDrawer from '../demos/overlays/FilterDrawer';
+import NestedDrawer from '../demos/overlays/NestedDrawer';
+import ChatDrawer from '../demos/overlays/ChatDrawer';
+import HelpBubble from '../demos/overlays/HelpBubble';
+import OnboardingBubble from '../demos/overlays/OnboardingBubble';
+import EmojiPickerPopover from '../demos/overlays/EmojiPickerPopover';
+import FeedbackModal from '../demos/overlays/FeedbackModal';
+import ShortcutsModal from '../demos/overlays/ShortcutsModal';
+import UpdateModal from '../demos/overlays/UpdateModal';
+import PaymentModal from '../demos/overlays/PaymentModal';
+import DraggableBubble from '../demos/overlays/DraggableBubble';
+import CollapsibleModal from '../demos/overlays/CollapsibleModal';
+import AddressDrawer from '../demos/overlays/AddressDrawer';
 import type { Effect } from '../types';
 
 /** 覆盖层效果数据（12 条） */
@@ -3364,6 +3384,1562 @@ export const effectsOverlays: Effect[] = [
   addBtn.addEventListener('click', function () {
     addBtn.textContent = '✓ 已加入购物车';
     setTimeout(function () { addBtn.textContent = '加入购物车（' + size + ' 码）'; }, 1200);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'rating-modal',
+    componentCategory: '覆盖层',
+    interactionType: '按压/点击反馈',
+    titleZh: '评分弹窗',
+    titleEn: 'Rating Modal',
+    description: '点击打开后弹窗缩放淡入，悬停星星实时点亮，点击选中后星星逐颗弹起，提交后切换为感谢状态。',
+    demoComponent: RatingModal,
+    promptZh:
+      '点击按钮时，遮罩在 200ms 内淡入到 40% 黑；弹窗从 scale(0.9) 出发，用 cubic-bezier(0.34, 1.56, 0.64, 1) 在 200ms 内放大到 scale(1.0)；悬停星星时从左到右实时点亮，点选后每颗星各错开 30ms、150ms 内弹起到 1.1 倍；点提交后 250ms 内切换为感谢状态。',
+    promptEn:
+      'On tap, the backdrop fades to 40% black within 200ms; the modal scales from scale(0.9) to scale(1.0) within 200ms with cubic-bezier(0.34, 1.56, 0.64, 1); hovering stars lights them left to right in real time, and selecting pops each star to 1.1x within 150ms, staggered 30ms apart; submitting switches to a thank-you state within 250ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .modal { position: absolute; left: 50%; top: 50%; width: 240px; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.3); text-align: center; opacity: 0; transform: translate(-50%,-50%) scale(.9); pointer-events: none; transition: opacity 200ms ease, transform 200ms cubic-bezier(.34,1.56,.64,1); }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .modal { opacity: 1; transform: translate(-50%,-50%) scale(1); pointer-events: auto; }
+  .modal h3 { margin: 0; font-size: 14px; }
+  .modal p { margin: 6px 0 0; font-size: 12px; color: #737373; }
+  .stars { display: flex; justify-content: center; gap: 4px; margin-top: 14px; }
+  .stars button { border: 0; background: none; font-size: 26px; color: #e5e5e5; cursor: pointer; padding: 0; transition: transform 150ms ease, color 150ms ease; }
+  .stars button.on { color: #f59e0b; transform: scale(1.1); }
+  .stars button.lit { color: #f59e0b; }
+  .hint { height: 16px; margin-top: 6px; font-size: 11px; color: #a3a3a3; }
+  .submit { width: 100%; margin-top: 10px; border: 0; border-radius: 8px; background: #171717; color: #fff; padding: 10px; font: 600 12px/1 system-ui; cursor: pointer; }
+  .submit:disabled { opacity: .4; cursor: default; }
+  .big { font-size: 32px; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">给这次体验打分</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="modal" id="modal">
+      <div id="bodyBox">
+        <h3>这次体验怎么样？</h3>
+        <p>点亮星星告诉我们你的感受</p>
+        <div class="stars" id="stars"></div>
+        <div class="hint" id="hint">请选择星级</div>
+        <button class="submit" id="submitBtn" type="button" disabled>提交评价</button>
+      </div>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  var starsBox = document.getElementById('stars');
+  var hint = document.getElementById('hint');
+  var submitBtn = document.getElementById('submitBtn');
+  var bodyBox = document.getElementById('bodyBox');
+  var rated = 0;
+  var labels = ['', '有待改进', '一般般', '还不错', '很不错', '非常棒！'];
+  for (var i = 1; i <= 5; i++) {
+    (function (n) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = '★';
+      b.style.transitionDelay = ((n - 1) * 30) + 'ms';
+      b.addEventListener('mouseenter', function () { paint(n, true); });
+      b.addEventListener('mouseleave', function () { paint(rated, false); });
+      b.addEventListener('click', function () {
+        rated = n;
+        paint(n, false);
+        submitBtn.disabled = false;
+      });
+      starsBox.appendChild(b);
+    })(i);
+  }
+  function paint(n, hover) {
+    var btns = starsBox.querySelectorAll('button');
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].classList.toggle(hover ? 'lit' : 'on', j < n);
+      if (!hover) btns[j].classList.remove('lit');
+    }
+    hint.textContent = n > 0 ? labels[n] : '请选择星级';
+  }
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+  submitBtn.addEventListener('click', function () {
+    bodyBox.innerHTML = '<div class="big">🎉</div><h3>感谢你的 ' + rated + ' 星评价！</h3><p>你的反馈会帮助我们做得更好。</p><button class="submit" id="doneBtn" type="button">完成</button>';
+    document.getElementById('doneBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'coupon-modal',
+    componentCategory: '覆盖层',
+    interactionType: '展开/折叠',
+    titleZh: '优惠券弹窗',
+    titleEn: 'Coupon Modal',
+    description: '弹窗弹簧放大入场，券面带虚线齿孔边，领取后 200ms 内翻转为已领取状态并上浮。',
+    demoComponent: CouponModal,
+    promptZh:
+      '点击按钮时，遮罩在 200ms 内淡入到 40% 黑；弹窗从 scale(0.9) 出发，用 cubic-bezier(0.34, 1.56, 0.64, 1) 在 250ms 内放大到 scale(1.0) 并轻微过冲；券面带虚线边框，点领取后 200ms 内背景变绿、按钮文案变为「已领取」且券面整体上浮 4px。',
+    promptEn:
+      'On tap, the backdrop fades to 40% black within 200ms; the modal springs from scale(0.9) to scale(1.0) within 250ms with cubic-bezier(0.34, 1.56, 0.64, 1) and a slight overshoot; the coupon has a dashed border, and on claim its background turns green within 200ms, the button reads "Claimed", and the coupon lifts 4px.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .modal { position: absolute; left: 50%; top: 50%; width: 264px; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.3); opacity: 0; transform: translate(-50%,-50%) scale(.9); pointer-events: none; transition: opacity 200ms ease, transform 250ms cubic-bezier(.34,1.56,.64,1); }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .modal { opacity: 1; transform: translate(-50%,-50%) scale(1); pointer-events: auto; }
+  .modal h3 { margin: 0; font-size: 14px; }
+  .coupon { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 12px; border: 1px dashed #f59e0b; border-radius: 12px; background: #fffbeb; transition: all 200ms ease; }
+  .coupon b { font-size: 18px; color: #d97706; }
+  .coupon small { display: block; margin-top: 2px; font-size: 11px; color: #737373; font-weight: 400; }
+  .coupon.claimed { border-color: #86efac; background: #f0fdf4; transform: translateY(-4px); }
+  .coupon.claimed b { color: #16a34a; }
+  .claim { width: 100%; margin-top: 14px; border: 0; border-radius: 8px; background: #f59e0b; color: #fff; padding: 10px; font: 600 12px/1 system-ui; cursor: pointer; transition: background 200ms ease; }
+  .claim.claimed { background: #16a34a; }
+  .note { margin: 8px 0 0; text-align: center; font-size: 11px; color: #16a34a; }
+  .x { position: absolute; top: 10px; right: 12px; border: 0; background: none; color: #a3a3a3; font-size: 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">查看我的优惠券</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="modal">
+      <button class="x" id="xBtn" type="button">✕</button>
+      <h3>恭喜获得优惠券</h3>
+      <div class="coupon" id="coupon">
+        <div><b>¥20</b><small>满 ¥100 可用 · 全场通用 · 7 天内有效</small></div>
+        <span style="font-size:24px">🎫</span>
+      </div>
+      <button class="claim" id="claimBtn" type="button">立即领取</button>
+      <p class="note" id="note"></p>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('xBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('claimBtn').addEventListener('click', function () {
+    var btn = document.getElementById('claimBtn');
+    document.getElementById('coupon').classList.add('claimed');
+    btn.classList.add('claimed');
+    btn.textContent = '✓ 已领取，去使用';
+    document.getElementById('note').textContent = '已放入你的卡包，下单时自动抵扣';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'exit-intent-modal',
+    componentCategory: '覆盖层',
+    interactionType: '状态切换',
+    titleZh: '退出挽留弹窗',
+    titleEn: 'Exit Intent Modal',
+    description: '鼠标从顶部移出容器时检测到退出意图，挽留弹窗 220ms 内下滑淡入，带 10 元优惠券。',
+    demoComponent: ExitIntentModal,
+    promptZh:
+      '当鼠标从容器顶部 8px 范围内移出时判定为退出意图，挽留弹窗在 220ms 内从上方 12px + scale(0.95) 下滑淡入到原位，缓动 cubic-bezier(0.22, 1, 0.36, 1)，遮罩同步淡入到 40% 黑；点「领券再走」后按钮 900ms 内变为已领取态并关闭，点「再逛逛」直接关闭并可重新布防。',
+    promptEn:
+      'When the mouse leaves through the top 8px of the container, treat it as exit intent: the retention modal slides down into place within 220ms from 12px above with scale(0.95), using cubic-bezier(0.22, 1, 0.36, 1), while the backdrop fades to 40% black; "Claim and leave" turns the button into a claimed state within 900ms and closes, while "Keep browsing" just closes and can be re-armed.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .zone { border: 1px dashed #d4d4d4; border-radius: 16px; background: #fafafa; padding: 20px; text-align: center; font-size: 13px; color: #404040; }
+  .zone small { display: block; margin-top: 6px; font-size: 11px; color: #a3a3a3; }
+  .sim { margin-top: 12px; border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 13px/1 system-ui; cursor: pointer; }
+  .rearm { display: none; margin-top: 8px; border: 0; background: none; color: #0284c7; font-size: 12px; cursor: pointer; text-decoration: underline; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .modal { position: absolute; left: 50%; top: 50%; width: 264px; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.3); text-align: center; opacity: 0; transform: translate(-50%,-50%) translateY(-12px) scale(.95); pointer-events: none; transition: opacity 220ms cubic-bezier(.22,1,.36,1), transform 220ms cubic-bezier(.22,1,.36,1); }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .modal { opacity: 1; transform: translate(-50%,-50%) translateY(0) scale(1); pointer-events: auto; }
+  .modal .gift { font-size: 30px; }
+  .modal h3 { margin: 8px 0 0; font-size: 14px; }
+  .modal p { margin: 6px 0 0; font-size: 12px; line-height: 1.7; color: #737373; }
+  .claim { width: 100%; margin-top: 14px; border: 0; border-radius: 8px; background: #f43f5e; color: #fff; padding: 10px; font: 600 12px/1 system-ui; cursor: pointer; }
+  .stay { width: 100%; margin-top: 6px; border: 0; background: none; color: #a3a3a3; font-size: 12px; cursor: pointer; padding: 6px; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <div>
+      <div class="zone">把鼠标从顶部移出这个区域试试<small>检测到退出意图时会弹出挽留优惠</small></div>
+      <div style="text-align:center"><button class="sim" id="simBtn" type="button">模拟鼠标移出</button><br><button class="rearm" id="rearmBtn" type="button">重新布防</button></div>
+    </div>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="modal">
+      <div class="gift">🎁</div>
+      <h3>先别走！送你一张 ¥10 券</h3>
+      <p>新客专享，无门槛立减，离开页面后就领不到啦。</p>
+      <button class="claim" id="claimBtn" type="button">领券再走</button>
+      <button class="stay" id="stayBtn" type="button">不用了，再逛逛</button>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  var armed = true;
+  function show() { wrap.classList.add('open'); armed = false; document.getElementById('rearmBtn').style.display = 'inline'; }
+  function close() { wrap.classList.remove('open'); }
+  wrap.addEventListener('mouseleave', function (e) {
+    var r = wrap.getBoundingClientRect();
+    if (armed && e.clientY <= r.top + 8) show();
+  });
+  document.getElementById('simBtn').addEventListener('click', show);
+  document.getElementById('backdrop').addEventListener('click', close);
+  document.getElementById('stayBtn').addEventListener('click', close);
+  document.getElementById('rearmBtn').addEventListener('click', function () {
+    armed = true;
+    document.getElementById('rearmBtn').style.display = 'none';
+  });
+  document.getElementById('claimBtn').addEventListener('click', function () {
+    var btn = document.getElementById('claimBtn');
+    btn.textContent = '✓ 已领取 ¥10';
+    setTimeout(close, 900);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'minimizable-modal',
+    componentCategory: '覆盖层',
+    interactionType: '状态切换',
+    titleZh: '可最小化弹窗',
+    titleEn: 'Minimizable Modal',
+    description: '弹窗缩放淡入，点最小化后 260ms 内缩小飞向右下角收成播放浮钮，点浮钮恢复原位。',
+    demoComponent: MinimizableModal,
+    promptZh:
+      '点击按钮时，遮罩在 200ms 内淡入到 40% 黑，弹窗从 scale(0.9) 出发 220ms 内放大到 scale(1.0)；点「最小化」后弹窗在 260ms 内缩小并位移到右下角，收成一个圆角浮钮，遮罩同步在 200ms 内淡出；点浮钮后 260ms 内用 cubic-bezier(0.34, 1.56, 0.64, 1) 恢复到居中原位。',
+    promptEn:
+      'On tap, the backdrop fades to 40% black within 200ms and the modal scales from scale(0.9) to scale(1.0) within 220ms; tapping "Minimize" shrinks it toward the bottom-right corner within 260ms into a rounded pill button while the backdrop fades out within 200ms; tapping the pill restores it to center within 260ms with cubic-bezier(0.34, 1.56, 0.64, 1).',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .modal { position: absolute; left: 50%; top: 50%; width: 240px; padding: 18px; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.3); opacity: 0; transform: translate(-50%,-50%) scale(.9); pointer-events: none; transition: opacity 220ms ease, transform 260ms cubic-bezier(.22,1,.36,1); }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .modal { opacity: 1; transform: translate(-50%,-50%) scale(1); pointer-events: auto; }
+  .wrap.open.min .backdrop { opacity: 0; pointer-events: none; }
+  .wrap.open.min .modal { opacity: 0; transform: translate(-50%,-50%) scale(.5) translate(90px, 90px); pointer-events: none; }
+  .modal .head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 14px; }
+  .modal .head button { border: 0; background: none; color: #a3a3a3; font-size: 14px; cursor: pointer; }
+  .bar { height: 8px; margin-top: 14px; border-radius: 4px; background: #f5f5f5; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 66%; border-radius: 4px; background: #0ea5e9; }
+  .modal p { margin: 8px 0 0; font-size: 11px; color: #737373; }
+  .row { display: flex; gap: 8px; margin-top: 14px; }
+  .row button { flex: 1; border-radius: 8px; padding: 9px 0; font: 600 12px/1 system-ui; cursor: pointer; }
+  .minBtn { border: 0; background: #f5f5f5; color: #404040; }
+  .playBtn { border: 0; background: #171717; color: #fff; }
+  .pill { position: absolute; right: 12px; bottom: 12px; display: none; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 9px 14px; font: 600 12px/1 system-ui; cursor: pointer; box-shadow: 0 12px 30px rgba(0,0,0,.3); animation: pop 260ms cubic-bezier(.34,1.56,.64,1); }
+  .wrap.open.min .pill { display: flex; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">打开可最小化弹窗</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="modal">
+      <div class="head">正在播放：深夜电台 <button type="button" id="xBtn">✕</button></div>
+      <div class="bar"><i></i></div>
+      <p>第 12 期 · 已播放 24:10 / 36:00</p>
+      <div class="row">
+        <button class="minBtn" id="minBtn" type="button">─ 最小化</button>
+        <button class="playBtn" type="button">▶ 继续播放</button>
+      </div>
+    </div>
+    <button class="pill" id="pillBtn" type="button"><span class="dot"></span>深夜电台 · 播放中</button>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); wrap.classList.remove('min'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('xBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('minBtn').addEventListener('click', function () { wrap.classList.add('min'); });
+  document.getElementById('pillBtn').addEventListener('click', function () { wrap.classList.remove('min'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'elastic-modal',
+    componentCategory: '覆盖层',
+    interactionType: '形变/变形',
+    titleZh: '弹性回弹弹窗',
+    titleEn: 'Elastic Modal',
+    description: '弹窗入场先放大到 1.06 倍再回落到 1.0，380ms 内完成果冻般的弹性过冲。',
+    demoComponent: ElasticModal,
+    promptZh:
+      '点击按钮时，遮罩在 200ms 内淡入到 40% 黑；弹窗从 scale(0.9) 出发，用 cubic-bezier(0.34, 1.56, 0.64, 1) 在 380ms 内放大，先过冲到 scale(1.06) 再回落到 scale(1.0)；关闭时在 180ms 内缩回 scale(0.9) 并淡出。',
+    promptEn:
+      'On tap, the backdrop fades to 40% black within 200ms; the modal scales from scale(0.9) with cubic-bezier(0.34, 1.56, 0.64, 1) over 380ms, overshooting to scale(1.06) before settling at scale(1.0) like jelly; on close it shrinks back to scale(0.9) and fades out within 180ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .modal { position: absolute; left: 50%; top: 50%; width: 240px; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.3); text-align: center; opacity: 0; transform: translate(-50%,-50%) scale(.9); pointer-events: none; transition: opacity 180ms ease, transform 380ms cubic-bezier(.34,1.56,.64,1); }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .modal { opacity: 1; transform: translate(-50%,-50%) scale(1); pointer-events: auto; }
+  .badge { width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background: #ede9fe; display: grid; place-items: center; font-size: 20px; }
+  .modal h3 { margin: 12px 0 0; font-size: 14px; }
+  .modal p { margin: 6px 0 0; font-size: 12px; line-height: 1.7; color: #737373; }
+  .ok { width: 100%; margin-top: 16px; border: 0; border-radius: 8px; background: #8b5cf6; color: #fff; padding: 10px; font: 600 12px/1 system-ui; cursor: pointer; transition: transform 150ms ease; }
+  .ok:active { transform: scale(.95); }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">打开弹性弹窗</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="modal">
+      <div class="badge">✦</div>
+      <h3>弹性回弹弹窗</h3>
+      <p>入场先冲到 1.06 倍再回落到 1.0，像果冻一样 Q 弹一下。</p>
+      <button class="ok" id="okBtn" type="button">知道了</button>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('okBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'rotate-modal',
+    componentCategory: '覆盖层',
+    interactionType: '形变/变形',
+    titleZh: '旋转进入弹窗',
+    titleEn: 'Rotate Modal',
+    description: '弹窗入场时从 -12° 倾斜 + scale(0.85) 旋转回正并放大，350ms 内完成。',
+    demoComponent: RotateModal,
+    promptZh:
+      '点击按钮时，遮罩在 200ms 内淡入到 40% 黑；弹窗从 rotate(-12deg) + scale(0.85) + opacity(0) 出发，在 350ms 内用 cubic-bezier(0.22, 1, 0.36, 1) 旋转回正并放大到 scale(1.0)；关闭时 200ms 内反向转回 -12° 并淡出。',
+    promptEn:
+      'On tap, the backdrop fades to 40% black within 200ms; the modal starts at rotate(-12deg), scale(0.85) and opacity(0), then rotates upright and scales to scale(1.0) within 350ms with cubic-bezier(0.22, 1, 0.36, 1); on close it rotates back to -12deg and fades out within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .modal { position: absolute; left: 50%; top: 50%; width: 240px; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.3); text-align: center; opacity: 0; transform: translate(-50%,-50%) rotate(-12deg) scale(.85); pointer-events: none; transition: opacity 200ms ease, transform 350ms cubic-bezier(.22,1,.36,1); }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .modal { opacity: 1; transform: translate(-50%,-50%) rotate(0deg) scale(1); pointer-events: auto; }
+  .badge { width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background: #fef3c7; display: grid; place-items: center; font-size: 20px; }
+  .modal h3 { margin: 12px 0 0; font-size: 14px; }
+  .modal p { margin: 6px 0 0; font-size: 12px; line-height: 1.7; color: #737373; }
+  .ok { width: 100%; margin-top: 16px; border: 0; border-radius: 8px; background: #171717; color: #fff; padding: 10px; font: 600 12px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">打开旋转弹窗</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="modal">
+      <div class="badge">↻</div>
+      <h3>旋转进入弹窗</h3>
+      <p>入场时带 -12° 倾斜旋转回正，像一张卡片被轻轻甩到桌面上。</p>
+      <button class="ok" id="okBtn" type="button">收起</button>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('okBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'cart-drawer',
+    componentCategory: '覆盖层',
+    interactionType: '拖拽/滑动',
+    titleZh: '购物车抽屉',
+    titleEn: 'Cart Drawer',
+    description: '抽屉 300ms 内从右侧滑入，商品数量增减时小计与总价实时联动，减到 0 时该行淡出移除。',
+    demoComponent: CartDrawer,
+    promptZh:
+      '点击购物车按钮时，抽屉在 300ms 内从右侧 x(100%) 滑入到 x(0)，缓动 cubic-bezier(0.22, 1, 0.36, 1)，遮罩同步淡入到 40% 黑；点 + / − 调整数量时小计与总价实时联动，数量减到 0 时该行在 180ms 内淡出并移除；点遮罩或 ✕ 后 260ms 内滑出关闭。',
+    promptEn:
+      'On tap, the drawer slides in from the right within 300ms, from x(100%) to x(0) with cubic-bezier(0.22, 1, 0.36, 1), while the backdrop fades to 40% black; tapping + / − updates the line total and grand total in real time, and a line fades out and is removed within 180ms when its quantity hits 0; tapping the backdrop or ✕ slides it out within 260ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 300ms ease; }
+  .drawer { position: absolute; top: 0; bottom: 0; right: 0; width: 232px; background: #fff; box-shadow: -8px 0 40px rgba(0,0,0,.25); transform: translateX(100%); transition: transform 300ms cubic-bezier(.22,1,.36,1); display: flex; flex-direction: column; }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .drawer { transform: translateX(0); }
+  .drawer header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #f5f5f5; font-weight: 600; font-size: 14px; }
+  .drawer header button { border: 0; background: none; color: #a3a3a3; font-size: 14px; cursor: pointer; }
+  .list { flex: 1; padding: 12px 16px; overflow-y: auto; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 8px 0; transition: opacity 180ms ease; }
+  .item .thumb { width: 40px; height: 40px; border-radius: 8px; background: #f5f5f5; display: grid; place-items: center; font-size: 14px; }
+  .item .meta { flex: 1; }
+  .item .meta b { display: block; font-size: 12px; }
+  .item .meta span { font-size: 11px; color: #a3a3a3; }
+  .qty { display: flex; align-items: center; gap: 6px; }
+  .qty button { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #f5f5f5; font-size: 12px; cursor: pointer; }
+  .qty span { width: 12px; text-align: center; font-size: 12px; font-weight: 600; }
+  .foot { border-top: 1px solid #f5f5f5; padding: 14px 16px; }
+  .foot .total { display: flex; justify-content: space-between; font-size: 14px; }
+  .foot .total b { font-size: 15px; }
+  .pay { width: 100%; margin-top: 12px; border: 0; border-radius: 8px; background: #171717; color: #fff; padding: 10px; font: 600 12px/1 system-ui; cursor: pointer; }
+  .empty { padding: 32px 0; text-align: center; font-size: 12px; color: #a3a3a3; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">🛒 购物车</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="drawer">
+      <header>购物车 <button type="button" id="xBtn">✕</button></header>
+      <div class="list" id="list"></div>
+      <div class="foot">
+        <div class="total"><span style="color:#737373">合计</span><b id="total">¥0</b></div>
+        <button class="pay" type="button">去结算</button>
+      </div>
+    </div>
+  </div>
+<script>
+  var goods = [
+    { name: '简约针织衫', price: 299, qty: 1 },
+    { name: '帆布托特包', price: 129, qty: 2 },
+    { name: '陶瓷马克杯', price: 59, qty: 1 }
+  ];
+  var list = document.getElementById('list');
+  var totalEl = document.getElementById('total');
+  function render() {
+    list.innerHTML = '';
+    var total = 0;
+    goods.forEach(function (g, i) {
+      total += g.price * g.qty;
+      var row = document.createElement('div');
+      row.className = 'item';
+      row.innerHTML = '<span class="thumb">◈</span><div class="meta"><b>' + g.name + '</b><span>¥' + g.price + '</span></div><div class="qty"><button type="button" data-d="-1">−</button><span>' + g.qty + '</span><button type="button" data-d="1">+</button></div>';
+      row.querySelectorAll('button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          g.qty += parseInt(b.getAttribute('data-d'), 10);
+          if (g.qty <= 0) {
+            row.style.opacity = '0';
+            setTimeout(function () { goods.splice(i, 1); render(); }, 180);
+          } else render();
+        });
+      });
+      list.appendChild(row);
+    });
+    if (goods.length === 0) list.innerHTML = '<div class="empty">购物车是空的</div>';
+    totalEl.textContent = '¥' + total;
+  }
+  render();
+  var wrap = document.getElementById('wrap');
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('xBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'filter-drawer',
+    componentCategory: '覆盖层',
+    interactionType: '拖拽/滑动',
+    titleZh: '筛选抽屉',
+    titleEn: 'Filter Drawer',
+    description: '抽屉 300ms 内从左侧滑入，筛选项以胶囊芯片呈现，选中 150ms 内变黑，应用后触发按钮出现数量角标。',
+    demoComponent: FilterDrawer,
+    promptZh:
+      '点击筛选按钮时，抽屉在 300ms 内从左侧 x(-100%) 滑入到 x(0)，缓动 cubic-bezier(0.22, 1, 0.36, 1)；筛选项为胶囊芯片，点选后 150ms 内背景变黑、文字变白；点「应用筛选」后 260ms 内滑出关闭，触发按钮右上角出现已选数量的红色角标。',
+    promptEn:
+      'On tap, the drawer slides in from the left within 300ms, from x(-100%) to x(0) with cubic-bezier(0.22, 1, 0.36, 1); filters are capsule chips that turn black with white text within 150ms when picked; tapping "Apply" slides it out within 260ms and a red count badge appears on the trigger button.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { position: relative; border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .badge { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; border-radius: 50%; background: #f43f5e; color: #fff; font-size: 10px; font-weight: 700; display: none; place-items: center; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 300ms ease; }
+  .drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 216px; background: #fff; box-shadow: 8px 0 40px rgba(0,0,0,.25); transform: translateX(-100%); transition: transform 300ms cubic-bezier(.22,1,.36,1); display: flex; flex-direction: column; }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .drawer { transform: translateX(0); }
+  .drawer header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #f5f5f5; font-weight: 600; font-size: 14px; }
+  .drawer header button { border: 0; background: none; color: #0284c7; font-size: 12px; cursor: pointer; }
+  .body { flex: 1; padding: 14px 16px; overflow-y: auto; }
+  .group { margin-bottom: 16px; }
+  .group b { font-size: 12px; color: #737373; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { border: 1px solid #e5e5e5; border-radius: 999px; background: #fff; padding: 5px 12px; font-size: 12px; color: #525252; cursor: pointer; transition: all 150ms ease; }
+  .chip.sel { border-color: #171717; background: #171717; color: #fff; }
+  .foot { padding: 14px 16px; border-top: 1px solid #f5f5f5; }
+  .apply { width: 100%; border: 0; border-radius: 8px; background: #171717; color: #fff; padding: 10px; font: 600 12px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">筛选 <span class="badge" id="badge">0</span></button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="drawer">
+      <header>筛选 <button type="button" id="clearBtn">清空</button></header>
+      <div class="body">
+        <div class="group"><b>价格</b><div class="chips"><button class="chip" type="button">¥0–100</button><button class="chip" type="button">¥100–300</button><button class="chip" type="button">¥300+</button></div></div>
+        <div class="group"><b>品牌</b><div class="chips"><button class="chip" type="button">北面</button><button class="chip" type="button">优衣库</button><button class="chip" type="button">无印良品</button></div></div>
+        <div class="group"><b>颜色</b><div class="chips"><button class="chip" type="button">黑色</button><button class="chip" type="button">白色</button><button class="chip" type="button">米色</button></div></div>
+      </div>
+      <div class="foot"><button class="apply" id="applyBtn" type="button">应用筛选</button></div>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  var badge = document.getElementById('badge');
+  var applyBtn = document.getElementById('applyBtn');
+  function count() { return document.querySelectorAll('.chip.sel').length; }
+  document.querySelectorAll('.chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      c.classList.toggle('sel');
+      var n = count();
+      applyBtn.textContent = n > 0 ? '应用筛选（' + n + '）' : '应用筛选';
+    });
+  });
+  document.getElementById('clearBtn').addEventListener('click', function () {
+    document.querySelectorAll('.chip.sel').forEach(function (c) { c.classList.remove('sel'); });
+    applyBtn.textContent = '应用筛选';
+  });
+  document.getElementById('applyBtn').addEventListener('click', function () {
+    var n = count();
+    if (n > 0) { badge.textContent = String(n); badge.style.display = 'grid'; }
+    else badge.style.display = 'none';
+    wrap.classList.remove('open');
+  });
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'nested-drawer',
+    componentCategory: '覆盖层',
+    interactionType: '展开/折叠',
+    titleZh: '嵌套抽屉',
+    titleEn: 'Nested Drawer',
+    description: '第一层抽屉 300ms 内从右侧滑入，点详情后第二层 280ms 内再向左滑出层叠其上。',
+    demoComponent: NestedDrawer,
+    promptZh:
+      '点击按钮时，第一层抽屉在 300ms 内从右侧 x(100%) 滑入到 x(0)，缓动 cubic-bezier(0.22, 1, 0.36, 1)，遮罩同步淡入到 40% 黑；点「查看物流详情」后第二层抽屉在 280ms 内从右侧滑出并盖在第一层之上；关闭第二层回到第一层，点遮罩或 ✕ 后两层在 260ms 内依次滑出。',
+    promptEn:
+      'On tap, the first drawer slides in from the right within 300ms, from x(100%) to x(0) with cubic-bezier(0.22, 1, 0.36, 1), while the backdrop fades to 40% black; tapping "View shipping details" slides a second drawer out from the right within 280ms, stacking over the first; closing the second returns to the first, and tapping the backdrop or ✕ slides both out within 260ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 300ms ease; }
+  .d1, .d2 { position: absolute; top: 0; bottom: 0; right: 0; background: #fff; transform: translateX(100%); transition: transform 300ms cubic-bezier(.22,1,.36,1); }
+  .d1 { width: 216px; box-shadow: -8px 0 40px rgba(0,0,0,.25); }
+  .d2 { width: 192px; box-shadow: -12px 0 40px rgba(0,0,0,.3); transition-duration: 280ms; }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .d1 { transform: translateX(0); }
+  .wrap.open.second .d2 { transform: translateX(0); }
+  .d1 header, .d2 header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #f5f5f5; font-weight: 600; font-size: 13px; }
+  .d1 header button, .d2 header button { border: 0; background: none; color: #a3a3a3; font-size: 14px; cursor: pointer; }
+  .d1 .body, .d2 .body { padding: 14px 16px; font-size: 12px; line-height: 1.9; color: #525252; }
+  .d1 .body small { color: #a3a3a3; }
+  .go { margin: 0 16px; border: 0; border-radius: 8px; background: #171717; color: #fff; padding: 9px 14px; font: 600 12px/1 system-ui; cursor: pointer; }
+  .back { margin: 0 16px; border: 0; border-radius: 8px; background: #f5f5f5; color: #404040; padding: 9px 14px; font: 600 12px/1 system-ui; cursor: pointer; }
+  .step { display: flex; gap: 10px; padding: 6px 0; }
+  .step i { width: 10px; height: 10px; margin-top: 4px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
+  .step b { display: block; font-size: 12px; }
+  .step span { font-size: 11px; color: #a3a3a3; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">打开订单抽屉</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="d1">
+      <header>订单 #20261208 <button type="button" id="x1Btn">✕</button></header>
+      <div class="body">简约针织衫 × 1 · ¥299<br>帆布托特包 × 1 · ¥129<br><small>下单时间 2026-12-08 10:24 · 已发货</small></div>
+      <button class="go" id="goBtn" type="button">查看物流详情 →</button>
+    </div>
+    <div class="d2">
+      <header>物流详情 <button type="button" id="x2Btn">✕</button></header>
+      <div class="body">
+        <div class="step"><i></i><div><b>已签收</b><span>12-08 15:32 · 北京</span></div></div>
+        <div class="step"><i></i><div><b>运输中</b><span>12-08 08:10 · 已到达北京分拨中心</span></div></div>
+        <div class="step"><i></i><div><b>已揽收</b><span>12-07 18:02 · 上海仓</span></div></div>
+      </div>
+      <button class="back" id="backBtn" type="button">← 返回订单</button>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); wrap.classList.remove('second'); });
+  document.getElementById('x1Btn').addEventListener('click', function () { wrap.classList.remove('open'); wrap.classList.remove('second'); });
+  document.getElementById('goBtn').addEventListener('click', function () { wrap.classList.add('second'); });
+  document.getElementById('x2Btn').addEventListener('click', function () { wrap.classList.remove('second'); });
+  document.getElementById('backBtn').addEventListener('click', function () { wrap.classList.remove('second'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'chat-drawer',
+    componentCategory: '覆盖层',
+    interactionType: '展开/折叠',
+    titleZh: '聊天抽屉',
+    titleEn: 'Chat Drawer',
+    description: '抽屉 300ms 内从右侧滑入，发送后消息气泡 180ms 内上浮淡入，客服 800ms 后自动回复。',
+    demoComponent: ChatDrawer,
+    promptZh:
+      '点击客服按钮时，抽屉在 300ms 内从右侧 x(100%) 滑入到 x(0)，缓动 cubic-bezier(0.22, 1, 0.36, 1)；发送消息后气泡在 180ms 内从下方 8px 上浮淡入，客服在 800ms 后自动回复一条消息，同样 180ms 内上浮入场；回车键也可发送。',
+    promptEn:
+      'On tap, the drawer slides in from the right within 300ms, from x(100%) to x(0) with cubic-bezier(0.22, 1, 0.36, 1); a sent message bubble rises 8px and fades in within 180ms, and support auto-replies after 800ms with the same 180ms rise-in; pressing Enter also sends.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 300ms ease; }
+  .drawer { position: absolute; top: 0; bottom: 0; right: 0; width: 232px; background: #fff; box-shadow: -8px 0 40px rgba(0,0,0,.25); transform: translateX(100%); transition: transform 300ms cubic-bezier(.22,1,.36,1); display: flex; flex-direction: column; }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .drawer { transform: translateX(0); }
+  .drawer header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #f5f5f5; }
+  .drawer header .who { display: flex; align-items: center; gap: 8px; }
+  .drawer header .av { width: 30px; height: 30px; border-radius: 50%; background: #e0f2fe; display: grid; place-items: center; font-size: 12px; }
+  .drawer header b { display: block; font-size: 13px; }
+  .drawer header small { color: #10b981; font-size: 11px; }
+  .drawer header button { border: 0; background: none; color: #a3a3a3; font-size: 14px; cursor: pointer; }
+  .msgs { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 80%; padding: 8px 10px; border-radius: 14px; font-size: 12px; line-height: 1.6; animation: rise 180ms ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .msg.them { align-self: flex-start; background: #f5f5f5; color: #404040; border-bottom-left-radius: 4px; }
+  .msg.me { align-self: flex-end; background: #171717; color: #fff; border-bottom-right-radius: 4px; }
+  .send { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #f5f5f5; }
+  .send input { flex: 1; min-width: 0; border: 1px solid #e5e5e5; border-radius: 8px; padding: 8px 10px; font-size: 12px; outline: none; }
+  .send button { border: 0; border-radius: 8px; background: #171717; color: #fff; padding: 0 12px; font: 600 12px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">💬 联系客服</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="drawer">
+      <header><div class="who"><span class="av">客</span><div><b>在线客服</b><small>● 在线</small></div></div><button type="button" id="xBtn">✕</button></header>
+      <div class="msgs" id="msgs">
+        <div class="msg them">你好呀，有什么可以帮你的吗？</div>
+        <div class="msg me">这件针织衫有 M 码吗？</div>
+        <div class="msg them">有的，M 码现货，拍下 48 小时内发货哦。</div>
+      </div>
+      <div class="send">
+        <input id="input" type="text" placeholder="输入消息…">
+        <button id="sendBtn" type="button">发送</button>
+      </div>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  var msgs = document.getElementById('msgs');
+  var input = document.getElementById('input');
+  function add(text, who) {
+    var el = document.createElement('div');
+    el.className = 'msg ' + who;
+    el.textContent = text;
+    msgs.appendChild(el);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  function send() {
+    var text = input.value.trim();
+    if (!text) return;
+    add(text, 'me');
+    input.value = '';
+    setTimeout(function () { add('收到！已为你备注，稍后客服会跟进处理。', 'them'); }, 800);
+  }
+  document.getElementById('sendBtn').addEventListener('click', send);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('xBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'help-bubble',
+    componentCategory: '覆盖层',
+    interactionType: '悬停过渡',
+    titleZh: '帮助气泡',
+    titleEn: 'Help Bubble',
+    description: '悬停问号图标时气泡 160ms 内从下方 6px 上浮淡入，带小三角箭头，离开后 120ms 内淡出。',
+    demoComponent: HelpBubble,
+    promptZh:
+      '悬停问号图标时，气泡在 160ms 内从下方 6px + opacity(0) 上浮到原位并完全不透明，底部带 6px 小三角箭头指向图标，缓动 ease-out；鼠标离开后 120ms 内淡出并下移 4px。',
+    promptEn:
+      'On hover, the bubble rises into place within 160ms from 6px below with opacity(0), ending fully opaque, with a 6px arrow pointing at the icon and ease-out timing; on leave it fades out and drops 4px within 120ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .row { display: flex; align-items: center; gap: 12px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; padding: 16px 20px; box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+  .row label { font-size: 14px; font-weight: 600; color: #262626; }
+  .row input { width: 160px; border: 1px solid #e5e5e5; border-radius: 8px; padding: 7px 10px; font-size: 13px; outline: none; }
+  .help { position: relative; }
+  .q { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #171717; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .bubble { position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, 6px); margin-bottom: 10px; width: 208px; border-radius: 12px; background: #171717; color: #fff; padding: 12px; font-size: 11px; line-height: 1.7; opacity: 0; pointer-events: none; transition: opacity 160ms ease-out, transform 160ms ease-out; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+  .bubble::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: #171717; }
+  .bubble a { display: block; margin-top: 6px; color: #7dd3fc; text-decoration: none; }
+  .help:hover .bubble { opacity: 1; transform: translate(-50%, 0); }
+  .hint { margin-top: 16px; text-align: center; font-size: 12px; color: #a3a3a3; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="row">
+      <label for="code">邀请码</label>
+      <input id="code" type="text" placeholder="请输入 6 位邀请码">
+      <span class="help">
+        <button class="q" type="button" aria-label="帮助">?</button>
+        <span class="bubble">邀请码由已注册的好友分享，6 位字母数字组合；没有邀请码也可以先用手机号注册，稍后在设置里补填。<a href="#">查看邀请说明 →</a></span>
+      </span>
+    </div>
+    <p class="hint">悬停「?」查看帮助气泡</p>
+  </div>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'onboarding-bubble',
+    componentCategory: '覆盖层',
+    interactionType: '悬停过渡',
+    titleZh: '引导气泡',
+    titleEn: 'Onboarding Bubble',
+    description: '点击开始引导后气泡依次指向三个功能区，每步 220ms 内上浮切换，当前目标带高亮描边。',
+    demoComponent: OnboardingBubble,
+    promptZh:
+      '点击「开始新手引导」后，引导气泡在 220ms 内从下方 8px 上浮淡入，缓动 cubic-bezier(0.22, 1, 0.36, 1)，当前步骤对应的功能区出现 2px 蓝色描边高亮；点「下一步」后气泡 220ms 内切换到下一步，底部进度点同步移动，第三步按钮变为「完成引导」。',
+    promptEn:
+      'On tap, the onboarding bubble rises 8px and fades in within 220ms with cubic-bezier(0.22, 1, 0.36, 1), and the feature area for the current step gets a 2px blue highlight outline; tapping "Next" switches the bubble to the next step within 220ms with the progress dots moving in sync, and the third step button reads "Finish".',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { width: 320px; }
+  .panel { border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; padding: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+  .search { display: flex; align-items: center; gap: 8px; border: 1px solid #e5e5e5; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: #a3a3a3; transition: all 200ms ease; }
+  .search.hot { border-color: #38bdf8; box-shadow: 0 0 0 2px #bae6fd; }
+  .chips { display: flex; gap: 8px; margin-top: 12px; }
+  .chip { border-radius: 999px; background: #f5f5f5; padding: 5px 12px; font-size: 12px; color: #525252; transition: all 200ms ease; }
+  .chip.hot { background: #171717; color: #fff; box-shadow: 0 0 0 2px #bae6fd; }
+  .item { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; border-radius: 8px; background: #fafafa; padding: 10px 12px; font-size: 12px; color: #525252; }
+  .star { font-size: 16px; color: #d4d4d4; transition: all 200ms ease; }
+  .star.hot { color: #f59e0b; transform: scale(1.25); }
+  .bubble { margin-top: 14px; border-radius: 12px; background: #171717; color: #fff; padding: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.25); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 220ms cubic-bezier(.22,1,.36,1), transform 220ms cubic-bezier(.22,1,.36,1); }
+  .bubble.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .bubble b { font-size: 12px; }
+  .bubble p { margin: 6px 0 0; font-size: 11px; line-height: 1.7; color: rgba(255,255,255,.7); }
+  .bubble .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .dots { display: flex; gap: 4px; }
+  .dots i { width: 16px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.3); }
+  .dots i.on { background: #fff; }
+  .next { border: 0; border-radius: 999px; background: #fff; color: #171717; padding: 6px 12px; font: 600 11px/1 system-ui; cursor: pointer; }
+  .start { width: 100%; margin-top: 14px; border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 11px; font: 600 13px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div class="search" id="s0">🔍 搜索效果…</div>
+      <div class="chips"><span class="chip">按钮</span><span class="chip">卡片</span><span class="chip" id="c2">覆盖层</span></div>
+      <div class="item"><span>弹窗缩放进入</span><span class="star" id="star">★</span></div>
+    </div>
+    <div class="bubble" id="bubble">
+      <b id="bt">1 / 3 · 搜索框</b>
+      <p id="bp">先在这里输入你想找的效果关键词，支持中文和英文。</p>
+      <div class="foot">
+        <div class="dots"><i class="on"></i><i></i><i></i></div>
+        <button class="next" id="nextBtn" type="button">下一步 →</button>
+      </div>
+    </div>
+    <button class="start" id="startBtn" type="button">开始新手引导</button>
+  </div>
+<script>
+  var steps = [
+    { t: '1 / 3 · 搜索框', p: '先在这里输入你想找的效果关键词，支持中文和英文。', el: 's0' },
+    { t: '2 / 3 · 分类栏', p: '按一级分类浏览：按钮、卡片、覆盖层等 8 大类。', el: 'c2' },
+    { t: '3 / 3 · 收藏星', p: '点星星收藏喜欢的效果，随时在「我的收藏」里查看。', el: 'star' }
+  ];
+  var step = -1;
+  var bubble = document.getElementById('bubble');
+  function paint() {
+    document.querySelectorAll('.hot').forEach(function (e) { e.classList.remove('hot'); });
+    if (step < 0 || step >= steps.length) return;
+    var s = steps[step];
+    document.getElementById('bt').textContent = s.t;
+    document.getElementById('bp').textContent = s.p;
+    document.getElementById(s.el).classList.add('hot');
+    document.querySelectorAll('.dots i').forEach(function (d, i) { d.classList.toggle('on', i === step); });
+    document.getElementById('nextBtn').textContent = step === steps.length - 1 ? '完成引导' : '下一步 →';
+  }
+  document.getElementById('startBtn').addEventListener('click', function () {
+    step = 0;
+    bubble.classList.add('show');
+    paint();
+  });
+  document.getElementById('nextBtn').addEventListener('click', function () {
+    step += 1;
+    if (step >= steps.length) {
+      bubble.classList.remove('show');
+      step = -1;
+      paint();
+      return;
+    }
+    paint();
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'emoji-picker-popover',
+    componentCategory: '覆盖层',
+    interactionType: '按压/点击反馈',
+    titleZh: '表情选择气泡',
+    titleEn: 'Emoji Picker Popover',
+    description: '点击按钮后表情面板 180ms 内从 scale(0.95) 放大淡入，悬停表情 120ms 内放大到 1.3 倍。',
+    demoComponent: EmojiPickerPopover,
+    promptZh:
+      '点击表情按钮时，面板在 180ms 内从 scale(0.95) + 下移 4px 放大淡入到原位，缓动 cubic-bezier(0.22, 1, 0.36, 1)，底部带 6px 小三角箭头；悬停某个表情时 120ms 内放大到 1.3 倍；点选后表情落入按钮，面板在 150ms 内淡出关闭。',
+    promptEn:
+      'On tap, the emoji panel scales from scale(0.95) and 4px down into place within 180ms with cubic-bezier(0.22, 1, 0.36, 1), with a 6px arrow at the bottom; hovering an emoji scales it to 1.3x within 120ms; picking one drops it into the button and the panel fades out within 150ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .row { display: flex; align-items: center; gap: 10px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; padding: 12px 16px; box-shadow: 0 4px 16px rgba(0,0,0,.06); font-size: 14px; color: #525252; }
+  .anchor { position: relative; }
+  .face { width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f5f5f5; font-size: 20px; cursor: pointer; transition: transform 150ms ease; }
+  .face:hover { transform: scale(1.1); }
+  .face:active { transform: scale(.95); }
+  .panel { position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, 4px) scale(.95); margin-bottom: 10px; width: 176px; padding: 8px; border-radius: 16px; background: #fff; border: 1px solid #f5f5f5; box-shadow: 0 16px 40px rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity 180ms cubic-bezier(.22,1,.36,1), transform 180ms cubic-bezier(.22,1,.36,1); }
+  .panel::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: #fff; }
+  .panel.show { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+  .grid button { border: 0; background: none; height: 32px; border-radius: 8px; font-size: 18px; cursor: pointer; transition: transform 120ms ease, background 120ms ease; }
+  .grid button:hover { transform: scale(1.3); background: #f5f5f5; }
+  .hint { margin-top: 16px; text-align: center; font-size: 12px; color: #a3a3a3; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="row">
+      <span>此刻心情：</span>
+      <span class="anchor">
+        <button class="face" id="faceBtn" type="button">😀</button>
+        <span class="panel" id="panel"><span class="grid" id="grid"></span></span>
+      </span>
+      <b id="mood" style="color:#262626">今天过得不错</b>
+    </div>
+    <p class="hint">点表情打开选择气泡</p>
+  </div>
+<script>
+  var emojis = ['😀', '😂', '😍', '🤔', '😢', '😡', '👍', '🎉', '🔥', '✨', '💡', '🚀'];
+  var grid = document.getElementById('grid');
+  var panel = document.getElementById('panel');
+  var faceBtn = document.getElementById('faceBtn');
+  emojis.forEach(function (e) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = e;
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      faceBtn.textContent = e;
+      panel.classList.remove('show');
+    });
+    grid.appendChild(b);
+  });
+  faceBtn.addEventListener('click', function (e) { e.stopPropagation(); panel.classList.toggle('show'); });
+  document.addEventListener('click', function () { panel.classList.remove('show'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'feedback-modal',
+    componentCategory: '覆盖层',
+    interactionType: '展开/折叠',
+    titleZh: '反馈弹窗',
+    titleEn: 'Feedback Modal',
+    description: '弹窗缩放淡入，表情依次错开 30ms 上浮入场，选中 150ms 内放大到 1.25 倍，提交后切换成功态。',
+    demoComponent: FeedbackModal,
+    promptZh:
+      '点击按钮时，遮罩在 200ms 内淡入到 40% 黑，弹窗从 scale(0.9) 出发用 cubic-bezier(0.34, 1.56, 0.64, 1) 在 200ms 内放大到 scale(1.0)；5 个表情从第一个起各错开 30ms、从下方 6px 上浮入场；选中某个表情后 150ms 内放大到 1.25 倍并出现灰色底；点提交后 250ms 内切换为成功态。',
+    promptEn:
+      'On tap, the backdrop fades to 40% black within 200ms and the modal scales from scale(0.9) to scale(1.0) within 200ms with cubic-bezier(0.34, 1.56, 0.64, 1); five faces rise 6px into view, staggered 30ms apart; selecting one scales it to 1.25x with a grey background within 150ms; submitting switches to a success state within 250ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .modal { position: absolute; left: 50%; top: 50%; width: 264px; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.3); opacity: 0; transform: translate(-50%,-50%) scale(.9); pointer-events: none; transition: opacity 200ms ease, transform 200ms cubic-bezier(.34,1.56,.64,1); }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .modal { opacity: 1; transform: translate(-50%,-50%) scale(1); pointer-events: auto; }
+  .modal .head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 14px; }
+  .modal .head button { border: 0; background: none; color: #a3a3a3; font-size: 14px; cursor: pointer; }
+  .faces { display: flex; justify-content: space-between; margin-top: 16px; }
+  .faces button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 24px; cursor: pointer; transition: transform 150ms ease, background 150ms ease; }
+  .faces button:hover { transform: scale(1.1); background: #fafafa; }
+  .faces button.sel { transform: scale(1.25); background: #f5f5f5; }
+  .wrap.open .faces button { animation: rise 200ms ease both; }
+  .wrap.open .faces button:nth-child(2) { animation-delay: 30ms; }
+  .wrap.open .faces button:nth-child(3) { animation-delay: 60ms; }
+  .wrap.open .faces button:nth-child(4) { animation-delay: 90ms; }
+  .wrap.open .faces button:nth-child(5) { animation-delay: 120ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .hint { height: 16px; margin-top: 6px; text-align: center; font-size: 11px; color: #a3a3a3; }
+  textarea { width: 100%; box-sizing: border-box; margin-top: 8px; border: 1px solid #e5e5e5; border-radius: 8px; padding: 10px; font: 12px/1.6 system-ui; resize: none; outline: none; }
+  .submit { width: 100%; margin-top: 12px; border: 0; border-radius: 8px; background: #171717; color: #fff; padding: 10px; font: 600 12px/1 system-ui; cursor: pointer; }
+  .submit:disabled { opacity: .4; cursor: default; }
+  .done { text-align: center; padding: 12px 0; }
+  .done .ok { width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background: #dcfce7; color: #16a34a; display: grid; place-items: center; font-size: 20px; }
+  .done h3 { margin: 12px 0 0; font-size: 14px; }
+  .done p { margin: 6px 0 0; font-size: 12px; color: #737373; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">提交反馈</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="modal" id="modal"></div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  var modal = document.getElementById('modal');
+  var faces = [
+    { e: '😞', label: '很差' }, { e: '😐', label: '一般' }, { e: '🙂', label: '不错' },
+    { e: '😄', label: '很好' }, { e: '😍', label: '超爱' }
+  ];
+  var picked = 0;
+  function formHtml() {
+    var fs = '';
+    faces.forEach(function (f, i) {
+      fs += '<button type="button" data-i="' + (i + 1) + '">' + f.e + '</button>';
+    });
+    return '<div class="head">告诉我们你的想法 <button type="button" id="xBtn">✕</button></div>' +
+      '<div class="faces">' + fs + '</div>' +
+      '<div class="hint" id="hint">点一个表情</div>' +
+      '<textarea rows="3" placeholder="再多说两句吧（选填）…"></textarea>' +
+      '<button class="submit" id="submitBtn" type="button" disabled>提交反馈</button>';
+  }
+  function bindForm() {
+    modal.querySelectorAll('.faces button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        picked = parseInt(b.getAttribute('data-i'), 10);
+        modal.querySelectorAll('.faces button').forEach(function (x) { x.classList.remove('sel'); });
+        b.classList.add('sel');
+        document.getElementById('hint').textContent = faces[picked - 1].label;
+        document.getElementById('submitBtn').disabled = false;
+      });
+    });
+    document.getElementById('xBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+    document.getElementById('submitBtn').addEventListener('click', function () {
+      modal.innerHTML = '<div class="done"><div class="ok">✓</div><h3>反馈已收到，谢谢！</h3><p>我们会在 3 个工作日内回复你。</p><button class="submit" id="doneBtn" type="button">完成</button></div>';
+      document.getElementById('doneBtn').addEventListener('click', function () {
+        wrap.classList.remove('open');
+        setTimeout(function () { modal.innerHTML = formHtml(); bindForm(); picked = 0; }, 250);
+      });
+    });
+  }
+  modal.innerHTML = formHtml();
+  bindForm();
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'shortcuts-modal',
+    componentCategory: '覆盖层',
+    interactionType: '按压/点击反馈',
+    titleZh: '快捷键弹窗',
+    titleEn: 'Shortcuts Modal',
+    description: '弹窗 220ms 内从 scale(0.94) + 下移 8px 放大回正，快捷键行依次错开 30ms 淡入上浮。',
+    demoComponent: ShortcutsModal,
+    promptZh:
+      '点击按钮时，遮罩在 200ms 内淡入到 40% 黑；弹窗从 scale(0.94) + 下移 8px 出发，在 220ms 内用 cubic-bezier(0.22, 1, 0.36, 1) 放大回正；5 行快捷键从第一行起各错开 30ms、从下方 6px 淡入上浮，kbd 按键带 2px 下边框立体感；点遮罩或 ✕ 后 180ms 内淡出关闭。',
+    promptEn:
+      'On tap, the backdrop fades to 40% black within 200ms; the modal scales from scale(0.94) and 8px down into place within 220ms with cubic-bezier(0.22, 1, 0.36, 1); five shortcut rows fade in from 6px below, staggered 30ms apart, with kbd keys that have a 2px bottom border for depth; tapping the backdrop or ✕ fades it out within 180ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .modal { position: absolute; left: 50%; top: 50%; width: 264px; padding: 18px; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.3); opacity: 0; transform: translate(-50%,-50%) translateY(8px) scale(.94); pointer-events: none; transition: opacity 180ms ease, transform 220ms cubic-bezier(.22,1,.36,1); }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .modal { opacity: 1; transform: translate(-50%,-50%) translateY(0) scale(1); pointer-events: auto; }
+  .modal .head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 14px; }
+  .modal .head button { border: 0; background: none; color: #a3a3a3; font-size: 14px; cursor: pointer; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-radius: 8px; font-size: 12px; color: #525252; }
+  .row:hover { background: #fafafa; }
+  .wrap.open .row { animation: rise 200ms ease both; }
+  .wrap.open .row:nth-child(2) { animation-delay: 30ms; }
+  .wrap.open .row:nth-child(3) { animation-delay: 60ms; }
+  .wrap.open .row:nth-child(4) { animation-delay: 90ms; }
+  .wrap.open .row:nth-child(5) { animation-delay: 120ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  kbd { border: 1px solid #e5e5e5; border-bottom-width: 2px; border-radius: 6px; background: #fff; padding: 2px 6px; font: 600 11px/1 system-ui; color: #404040; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .foot { margin: 10px 0 0; text-align: center; font-size: 11px; color: #a3a3a3; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">查看快捷键</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="modal">
+      <div class="head">键盘快捷键 <button type="button" id="xBtn">✕</button></div>
+      <div style="margin-top:8px">
+        <div class="row"><span>打开全局搜索</span><span><kbd>⌘</kbd> <kbd>K</kbd></span></div>
+        <div class="row"><span>保存当前修改</span><span><kbd>⌘</kbd> <kbd>S</kbd></span></div>
+        <div class="row"><span>撤销上一步操作</span><span><kbd>⌘</kbd> <kbd>Z</kbd></span></div>
+        <div class="row"><span>打开命令面板</span><span><kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>P</kbd></span></div>
+        <div class="row"><span>关闭当前弹窗</span><span><kbd>Esc</kbd></span></div>
+      </div>
+      <p class="foot">按 Esc 可随时关闭本弹窗</p>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('xBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'update-modal',
+    componentCategory: '覆盖层',
+    interactionType: '状态切换',
+    titleZh: '更新提示弹窗',
+    titleEn: 'Update Modal',
+    description: '弹窗缩放淡入，点更新后进度条 1.2s 内匀速走到 100%，每 300ms 切换状态文案，完成后切换最新版本态。',
+    demoComponent: UpdateModal,
+    promptZh:
+      '点击检查更新按钮时，弹窗从 scale(0.9) 出发用 cubic-bezier(0.22, 1, 0.36, 1) 在 220ms 内放大到 scale(1.0)，遮罩同步淡入到 40% 黑；点「立即更新」后进度条在 1.2s 内匀速从 0% 走到 100%，每 300ms 切换一次状态文案；完成后 200ms 内切换为「已是最新版本」成功态。',
+    promptEn:
+      'On tap, the modal scales from scale(0.9) to scale(1.0) within 220ms with cubic-bezier(0.22, 1, 0.36, 1) while the backdrop fades to 40% black; tapping "Update now" drives the progress bar linearly from 0% to 100% in 1.2s, switching its status line every 300ms; on completion it switches to an "Up to date" success state within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { position: relative; border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .open i { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; border-radius: 50%; background: #f43f5e; color: #fff; font: 700 9px/16px system-ui; font-style: normal; text-align: center; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .modal { position: absolute; left: 50%; top: 50%; width: 264px; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.3); opacity: 0; transform: translate(-50%,-50%) scale(.9); pointer-events: none; transition: opacity 200ms ease, transform 220ms cubic-bezier(.22,1,.36,1); }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .modal { opacity: 1; transform: translate(-50%,-50%) scale(1); pointer-events: auto; }
+  .top { display: flex; gap: 12px; align-items: center; }
+  .icon { width: 44px; height: 44px; border-radius: 12px; background: #e0f2fe; display: grid; place-items: center; font-size: 20px; }
+  .top b { font-size: 14px; }
+  .top small { display: block; margin-top: 2px; font-size: 11px; color: #a3a3a3; font-weight: 400; }
+  ul { margin: 12px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.9; color: #525252; }
+  .row { display: flex; gap: 8px; margin-top: 16px; }
+  .row button { flex: 1; border-radius: 8px; padding: 10px 0; font: 600 12px/1 system-ui; cursor: pointer; }
+  .later { border: 0; background: #f5f5f5; color: #404040; }
+  .go { border: 0; background: #0ea5e9; color: #fff; }
+  .bar { height: 8px; margin-top: 16px; border-radius: 4px; background: #f5f5f5; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: #0ea5e9; transition: width 300ms linear; }
+  .status { margin: 8px 0 0; text-align: center; font-size: 11px; color: #737373; }
+  .done { text-align: center; padding: 8px 0; }
+  .done .ok { width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background: #dcfce7; color: #16a34a; display: grid; place-items: center; font-size: 20px; }
+  .done h3 { margin: 12px 0 0; font-size: 14px; }
+  .done p { margin: 6px 0 0; font-size: 12px; color: #737373; }
+  .done button { width: 100%; margin-top: 16px; border: 0; border-radius: 8px; background: #171717; color: #fff; padding: 10px; font: 600 12px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">检查更新 <i>1</i></button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="modal" id="modal">
+      <div class="top"><span class="icon">⬆</span><div><b>发现新版本 v2.4.0</b><small>当前版本 v2.3.1 · 约 18 MB</small></div></div>
+      <ul><li>· 新增深色模式跟随系统切换</li><li>· 修复导出图片偶发模糊的问题</li><li>· 启动速度提升约 30%</li></ul>
+      <div class="row" id="btnRow">
+        <button class="later" id="laterBtn" type="button">稍后提醒</button>
+        <button class="go" id="goBtn" type="button">立即更新</button>
+      </div>
+      <div id="progBox" style="display:none">
+        <div class="bar"><i id="barFill"></i></div>
+        <p class="status" id="status">准备更新…</p>
+      </div>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  var modal = document.getElementById('modal');
+  var states = ['准备更新…', '正在下载更新包…', '正在安装…', '安装完成'];
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('laterBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('goBtn').addEventListener('click', function () {
+    document.getElementById('btnRow').style.display = 'none';
+    document.getElementById('progBox').style.display = 'block';
+    var p = 0;
+    var timer = setInterval(function () {
+      p += 25;
+      document.getElementById('barFill').style.width = p + '%';
+      document.getElementById('status').textContent = states[Math.min(3, Math.floor(p / 25))] + ' ' + p + '%';
+      if (p >= 100) {
+        clearInterval(timer);
+        setTimeout(function () {
+          modal.innerHTML = '<div class="done"><div class="ok">✓</div><h3>已更新到 v2.4.0</h3><p>你正在使用最新版本。</p><button id="doneBtn" type="button">开始使用</button></div>';
+          document.getElementById('doneBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+        }, 200);
+      }
+    }, 300);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'payment-modal',
+    componentCategory: '覆盖层',
+    interactionType: '按压/点击反馈',
+    titleZh: '支付确认弹窗',
+    titleEn: 'Payment Modal',
+    description: '弹窗缩放淡入，支付方式切换 150ms 内变黑并出现对勾，确认支付后 1.2s 转圈加载再切换成功态。',
+    demoComponent: PaymentModal,
+    promptZh:
+      '点击支付按钮时，遮罩在 200ms 内淡入到 40% 黑，弹窗从 scale(0.9) 出发 220ms 内用 cubic-bezier(0.22, 1, 0.36, 1) 放大到 scale(1.0)；切换支付方式时 150ms 内边框变黑、右侧对勾从 scale(0.9) 放大出现；点「确认支付」后按钮转圈加载 1.2s，随后 200ms 内切换为支付成功对勾态。',
+    promptEn:
+      'On tap, the backdrop fades to 40% black within 200ms and the modal scales from scale(0.9) to scale(1.0) within 220ms with cubic-bezier(0.22, 1, 0.36, 1); switching payment methods turns the border black within 150ms and the check pops in from scale(0.9); tapping "Pay" spins the button for 1.2s, then switches to a payment-success check state within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .modal { position: absolute; left: 50%; top: 50%; width: 264px; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.3); opacity: 0; transform: translate(-50%,-50%) scale(.9); pointer-events: none; transition: opacity 200ms ease, transform 220ms cubic-bezier(.22,1,.36,1); }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .modal { opacity: 1; transform: translate(-50%,-50%) scale(1); pointer-events: auto; }
+  .modal .head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 14px; }
+  .modal .head button { border: 0; background: none; color: #a3a3a3; font-size: 14px; cursor: pointer; }
+  .amount { margin-top: 12px; text-align: center; font-size: 24px; font-weight: 700; }
+  .sub { text-align: center; font-size: 11px; color: #a3a3a3; margin-top: 2px; }
+  .m { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; padding: 10px 12px; font-size: 12px; cursor: pointer; transition: all 150ms ease; text-align: left; }
+  .m.sel { border-color: #171717; background: #fafafa; }
+  .m .ic { font-size: 16px; }
+  .m .nm { flex: 1; font-weight: 600; }
+  .m .ck { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #d4d4d4; color: #fff; font-size: 10px; display: grid; place-items: center; transition: all 150ms ease; transform: scale(.9); }
+  .m.sel .ck { border-color: #171717; background: #171717; transform: scale(1); }
+  .pay { width: 100%; margin-top: 14px; border: 0; border-radius: 8px; background: #171717; color: #fff; padding: 11px; font: 600 12px/1 system-ui; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .pay:disabled { opacity: .8; }
+  .spin { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: sp 600ms linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .done { text-align: center; padding: 8px 0; }
+  .done .ok { width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background: #dcfce7; color: #16a34a; display: grid; place-items: center; font-size: 20px; }
+  .done h3 { margin: 12px 0 0; font-size: 14px; }
+  .done p { margin: 6px 0 0; font-size: 12px; color: #737373; }
+  .done button { width: 100%; margin-top: 16px; border: 0; border-radius: 8px; background: #171717; color: #fff; padding: 10px; font: 600 12px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">支付 ¥128.00</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="modal" id="modal">
+      <div class="head">确认支付 <button type="button" id="xBtn">✕</button></div>
+      <div class="amount">¥128.00</div>
+      <div class="sub">年度会员 · 2026-12-08 至 2027-12-08</div>
+      <div id="methods" style="margin-top:10px">
+        <button class="m sel" type="button"><span class="ic">💬</span><span class="nm">微信支付</span><span class="ck">✓</span></button>
+        <button class="m" type="button"><span class="ic">💙</span><span class="nm">支付宝</span><span class="ck"></span></button>
+        <button class="m" type="button"><span class="ic">💳</span><span class="nm">银行卡 · 尾号 6688</span><span class="ck"></span></button>
+      </div>
+      <button class="pay" id="payBtn" type="button">确认支付 ¥128.00</button>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  var modal = document.getElementById('modal');
+  document.querySelectorAll('.m').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.m').forEach(function (x) { x.classList.remove('sel'); x.querySelector('.ck').textContent = ''; });
+      b.classList.add('sel');
+      b.querySelector('.ck').textContent = '✓';
+    });
+  });
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('xBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('payBtn').addEventListener('click', function () {
+    var btn = document.getElementById('payBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span>支付中…';
+    setTimeout(function () {
+      modal.innerHTML = '<div class="done"><div class="ok">✓</div><h3>支付成功</h3><p>已支付 ¥128.00 · 订单号 20261208001</p><button id="doneBtn" type="button">完成</button></div>';
+      document.getElementById('doneBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+    }, 1200);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'draggable-bubble',
+    componentCategory: '覆盖层',
+    interactionType: '拖拽/滑动',
+    titleZh: '可拖拽气泡',
+    titleEn: 'Draggable Bubble',
+    description: '气泡悬浮在容器内，按住可自由拖动，拖动时放大到 1.1 倍，松手后超出边界 180ms 内弹回，双击回中心。',
+    demoComponent: DraggableBubble,
+    promptZh:
+      '按住气泡可自由拖动，拖动时气泡在 150ms 内放大到 1.1 倍且阴影加深，松手后若超出容器边缘在 180ms 内用 cubic-bezier(0.34, 1.56, 0.64, 1) 弹回边界内；双击气泡后 200ms 内回到容器中心。',
+    promptEn:
+      'Hold the bubble to drag it freely; while dragging it scales to 1.1x with a deeper shadow within 150ms, and on release it springs back inside the container edges within 180ms with cubic-bezier(0.34, 1.56, 0.64, 1) if it went out of bounds; double-click returns it to the center within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+  .hint { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font-size: 12px; color: #a3a3a3; }
+  .bubble { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border: 0; border-radius: 50%; background: #0ea5e9; color: #fff; font-size: 22px; cursor: grab; touch-action: none; box-shadow: 0 8px 20px rgba(14,165,233,.4); transition: transform 180ms cubic-bezier(.34,1.56,.64,1), box-shadow 150ms ease; }
+  .bubble.dragging { cursor: grabbing; box-shadow: 0 16px 32px rgba(14,165,233,.5); transition: box-shadow 150ms ease; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <p class="hint">拖动气泡，双击回到中心</p>
+    <button class="bubble" id="bubble" type="button">💬</button>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  var bubble = document.getElementById('bubble');
+  var ox = 0, oy = 0, sx = 0, sy = 0, dragging = false;
+  function place() {
+    bubble.style.transform = 'translate(' + ox + 'px,' + oy + 'px) scale(' + (dragging ? 1.1 : 1) + ')';
+  }
+  function clamp() {
+    var r = wrap.getBoundingClientRect();
+    var mx = r.width / 2 - 28;
+    var my = r.height / 2 - 28;
+    ox = Math.max(-mx, Math.min(mx, ox));
+    oy = Math.max(-my, Math.min(my, oy));
+  }
+  bubble.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    sx = e.clientX - ox;
+    sy = e.clientY - oy;
+    bubble.classList.add('dragging');
+    bubble.style.transition = 'box-shadow 150ms ease';
+    bubble.setPointerCapture(e.pointerId);
+  });
+  bubble.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    ox = e.clientX - sx;
+    oy = e.clientY - sy;
+    place();
+  });
+  bubble.addEventListener('pointerup', function () {
+    dragging = false;
+    bubble.classList.remove('dragging');
+    bubble.style.transition = '';
+    clamp();
+    place();
+  });
+  bubble.addEventListener('dblclick', function () {
+    ox = 0; oy = 0;
+    place();
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'collapsible-modal',
+    componentCategory: '覆盖层',
+    interactionType: '展开/折叠',
+    titleZh: '折叠弹窗',
+    titleEn: 'Collapsible Modal',
+    description: '弹窗缩放淡入，点折叠钮后内容区 300ms 内收起只留标题栏，箭头旋转 180°，再点展开。',
+    demoComponent: CollapsibleModal,
+    promptZh:
+      '点击按钮时，弹窗从 scale(0.9) 出发用 cubic-bezier(0.34, 1.56, 0.64, 1) 在 200ms 内放大到 scale(1.0)，遮罩同步淡入到 40% 黑；点标题栏折叠钮后内容区在 300ms 内收起到高度 0，只留标题栏，箭头同步旋转 180°；再点一次 300ms 内展开回原高。',
+    promptEn:
+      'On tap, the modal scales from scale(0.9) to scale(1.0) within 200ms with cubic-bezier(0.34, 1.56, 0.64, 1) while the backdrop fades to 40% black; tapping the header collapse button collapses the body to height 0 within 300ms, leaving only the title bar, with the arrow rotating 180°; tapping again expands it back to full height within 300ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .modal { position: absolute; left: 50%; top: 50%; width: 264px; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.3); overflow: hidden; opacity: 0; transform: translate(-50%,-50%) scale(.9); pointer-events: none; transition: opacity 200ms ease, transform 200ms cubic-bezier(.34,1.56,.64,1); }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .modal { opacity: 1; transform: translate(-50%,-50%) scale(1); pointer-events: auto; }
+  .head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-weight: 600; font-size: 14px; }
+  .head .btns { display: flex; gap: 6px; }
+  .head button { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #f5f5f5; color: #525252; font-size: 12px; cursor: pointer; transition: transform 300ms ease; }
+  .head button.fold { transform: rotate(0deg); }
+  .wrap.folded .head button.fold { transform: rotate(180deg); }
+  .body { max-height: 280px; opacity: 1; overflow: hidden; transition: max-height 300ms ease-in-out, opacity 300ms ease; }
+  .wrap.folded .body { max-height: 0; opacity: 0; }
+  .body .inner { padding: 0 16px 16px; }
+  .stat { display: flex; justify-content: space-between; border-radius: 8px; background: #fafafa; padding: 9px 12px; margin-bottom: 8px; font-size: 12px; }
+  .stat span { color: #737373; }
+  .stat b .up { color: #16a34a; font-weight: 400; }
+  .stat b .down { color: #e11d48; font-weight: 400; }
+  .body p { margin: 4px 0 0; font-size: 11px; line-height: 1.7; color: #a3a3a3; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">打开可折叠弹窗</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="modal">
+      <div class="head">本周数据报告
+        <span class="btns">
+          <button class="fold" id="foldBtn" type="button">▾</button>
+          <button id="xBtn" type="button">✕</button>
+        </span>
+      </div>
+      <div class="body"><div class="inner">
+        <div class="stat"><span>新增用户</span><b>1,284 <span class="up">↑ 12%</span></b></div>
+        <div class="stat"><span>订单量</span><b>3,572 <span class="up">↑ 8%</span></b></div>
+        <div class="stat"><span>转化率</span><b>4.6% <span class="down">↓ 0.3%</span></b></div>
+        <p>数据截至 2026-12-07 24:00，折叠后只保留标题栏，方便先处理其他事情。</p>
+      </div></div>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('wrap');
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('xBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('foldBtn').addEventListener('click', function () { wrap.classList.toggle('folded'); });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'address-drawer',
+    componentCategory: '覆盖层',
+    interactionType: '拖拽/滑动',
+    titleZh: '地址选择抽屉',
+    titleEn: 'Address Drawer',
+    description: '底部抽屉 300ms 内从底部上滑，地址行点选 150ms 内边框变黑并出现对勾，确认后触发按钮同步新地址。',
+    demoComponent: AddressDrawer,
+    promptZh:
+      '点击地址按钮时，底部抽屉在 300ms 内从 y(100%) 上滑到原位，缓动 cubic-bezier(0.22, 1, 0.36, 1)，遮罩同步淡入到 40% 黑；点选地址行后 150ms 内边框变黑、右侧对勾从 scale(0.9) 放大出现；点「确认地址」后 260ms 内下滑关闭，触发按钮文案同步为所选地址。',
+    promptEn:
+      'On tap, the bottom drawer slides up from y(100%) into place within 300ms with cubic-bezier(0.22, 1, 0.36, 1) while the backdrop fades to 40% black; tapping an address row turns its border black within 150ms and pops the check in from scale(0.9); tapping "Confirm address" slides it down within 260ms and the trigger button text updates to the chosen address.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { position: relative; width: 360px; height: 320px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .open { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; border-radius: 12px; background: #171717; color: #fff; padding: 10px 18px; font: 600 13px/1 system-ui; cursor: pointer; }
+  .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity 300ms ease; }
+  .drawer { position: absolute; left: 0; right: 0; bottom: 0; max-height: 85%; overflow-y: auto; border-radius: 16px 16px 0 0; background: #fff; box-shadow: 0 -8px 40px rgba(0,0,0,.25); transform: translateY(100%); transition: transform 300ms cubic-bezier(.22,1,.36,1); }
+  .wrap.open .backdrop { opacity: 1; pointer-events: auto; }
+  .wrap.open .drawer { transform: translateY(0); }
+  .bar { width: 40px; height: 6px; margin: 8px auto 0; border-radius: 3px; background: #d4d4d4; }
+  .drawer header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-weight: 600; font-size: 14px; }
+  .drawer header button { border: 0; background: none; color: #a3a3a3; font-size: 14px; cursor: pointer; }
+  .list { padding: 0 16px 8px; }
+  .addr { display: flex; gap: 10px; align-items: flex-start; width: 100%; margin-bottom: 8px; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; padding: 12px; cursor: pointer; transition: all 150ms ease; text-align: left; }
+  .addr.sel { border-color: #171717; background: #fafafa; }
+  .addr .pin { font-size: 14px; margin-top: 1px; }
+  .addr .meta { flex: 1; min-width: 0; }
+  .addr .meta b { font-size: 12px; }
+  .addr .meta .tag { display: inline-block; border-radius: 4px; background: #f5f5f5; padding: 1px 6px; font-size: 10px; font-weight: 400; color: #737373; margin-left: 6px; }
+  .addr .meta span { display: block; margin-top: 4px; font-size: 12px; color: #737373; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .addr .ck { width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; border: 1px solid #d4d4d4; color: #fff; font-size: 10px; display: grid; place-items: center; transition: all 150ms ease; transform: scale(.9); flex-shrink: 0; }
+  .addr.sel .ck { border-color: #171717; background: #171717; transform: scale(1); }
+  .confirm { width: calc(100% - 32px); margin: 4px 16px 16px; border: 0; border-radius: 8px; background: #171717; color: #fff; padding: 11px; font: 600 12px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <button class="open" id="openBtn" type="button">📍 公司 · 北京市朝阳区望京 SOHO T1 1208</button>
+    <div class="backdrop" id="backdrop"></div>
+    <div class="drawer">
+      <div class="bar"></div>
+      <header>选择收货地址 <button type="button" id="xBtn">✕</button></header>
+      <div class="list" id="list"></div>
+      <button class="confirm" id="confirmBtn" type="button">确认地址</button>
+    </div>
+  </div>
+<script>
+  var addrs = [
+    { tag: '公司', tel: '138****1234', addr: '北京市朝阳区望京 SOHO T1 1208' },
+    { tag: '家里', tel: '138****1234', addr: '北京市海淀区中关村大街 27 号' },
+    { tag: '出差', tel: '138****1234', addr: '上海市浦东新区陆家嘴环路 1088 号' }
+  ];
+  var picked = 0;
+  var list = document.getElementById('list');
+  addrs.forEach(function (a, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'addr' + (i === 0 ? ' sel' : '');
+    b.innerHTML = '<span class="pin">📍</span><span class="meta"><b>林小北 ' + a.tel + '<span class="tag">' + a.tag + '</span></b><span>' + a.addr + '</span></span><span class="ck">' + (i === 0 ? '✓' : '') + '</span>';
+    b.addEventListener('click', function () {
+      picked = i;
+      list.querySelectorAll('.addr').forEach(function (x, j) {
+        x.classList.toggle('sel', j === i);
+        x.querySelector('.ck').textContent = j === i ? '✓' : '';
+      });
+    });
+    list.appendChild(b);
+  });
+  var wrap = document.getElementById('wrap');
+  document.getElementById('openBtn').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('xBtn').addEventListener('click', function () { wrap.classList.remove('open'); });
+  document.getElementById('confirmBtn').addEventListener('click', function () {
+    var a = addrs[picked];
+    document.getElementById('openBtn').textContent = '📍 ' + a.tag + ' · ' + a.addr;
+    wrap.classList.remove('open');
   });
 </script>
 </body>

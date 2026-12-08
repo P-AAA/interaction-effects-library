@@ -48,6 +48,26 @@ import CardImageReveal from '../demos/cards/CardImageReveal';
 import CardSpin from '../demos/cards/CardSpin';
 import CardBounce from '../demos/cards/CardBounce';
 import CardAvatarStack from '../demos/cards/CardAvatarStack';
+import CardHolographicFoil from '../demos/cards/CardHolographicFoil';
+import CardSpinningBorder from '../demos/cards/CardSpinningBorder';
+import CardSiblingBlur from '../demos/cards/CardSiblingBlur';
+import CardSlideUpReveal from '../demos/cards/CardSlideUpReveal';
+import CardBookOpen from '../demos/cards/CardBookOpen';
+import CardGlitch from '../demos/cards/CardGlitch';
+import CardNeonGlow from '../demos/cards/CardNeonGlow';
+import CardTicketFlip from '../demos/cards/CardTicketFlip';
+import CardLiquidBlob from '../demos/cards/CardLiquidBlob';
+import CardElasticLift from '../demos/cards/CardElasticLift';
+import CardTabSwitch from '../demos/cards/CardTabSwitch';
+import CardLikeBurst from '../demos/cards/CardLikeBurst';
+import CardFlipClock from '../demos/cards/CardFlipClock';
+import CardHorizontalAccordion from '../demos/cards/CardHorizontalAccordion';
+import CardThemeSwitch from '../demos/cards/CardThemeSwitch';
+import CardDragSnap from '../demos/cards/CardDragSnap';
+import CardVerticalSwipe from '../demos/cards/CardVerticalSwipe';
+import CardExpandFullscreen from '../demos/cards/CardExpandFullscreen';
+import CardJellyBounce from '../demos/cards/CardJellyBounce';
+import CardDoubleTapZoom from '../demos/cards/CardDoubleTapZoom';
 import type { Effect } from '../types';
 
 /**
@@ -2649,6 +2669,946 @@ export const effectsCards: Effect[] = [
       <span class="more">+5 位成员</span>
     </div>
     <p style="font-size:12px;color:#a3a3a3;margin:8px 0 0">悬停头像区，头像散开并显示成员数</p>
+  </div>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-holographic-foil',
+    componentCategory: '卡片与容器',
+    interactionType: '悬停过渡',
+    titleZh: '全息箔片卡片',
+    titleEn: 'Holographic Foil Card',
+    description: '深色卡面悬停时一道彩虹全息箔光沿对角线扫过，3s 循环流动，卡片同步上浮 6px。',
+    demoComponent: CardHolographicFoil,
+    promptZh:
+      '鼠标悬停在深色卡片上时，一层彩虹全息渐变（透明 → 青 → 白 → 粉 → 透明，background-size 300%）在 3s 内沿对角线从 0% 扫到 200%，linear 无限循环；同时卡片用 spring(stiffness:260, damping:20) 上浮 6px；鼠标移出后箔光在 0.3s 内淡出、卡片回落。',
+    promptEn:
+      'On hover over the dark card, a rainbow holographic gradient layer (transparent → cyan → white → pink → transparent, background-size 300%) sweeps diagonally from 0% to 200% over 3s, looping linearly; the card also rises 6px with spring(stiffness:260, damping:20); on mouse leave the foil fades out within 0.3s and the card settles back.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { position: relative; width: 256px; border-radius: 16px; background: #171717; color: #fff; padding: 20px; overflow: hidden; box-shadow: 0 16px 32px rgba(0,0,0,.25); transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+  .card:hover { transform: translateY(-6px); }
+  .foil { position: absolute; inset: 0; opacity: 0; transition: opacity .3s ease; background: linear-gradient(125deg, transparent 0%, rgba(0,255,204,.35) 25%, rgba(255,255,255,.45) 50%, rgba(255,110,196,.35) 75%, transparent 100%); background-size: 300% 300%; pointer-events: none; }
+  .card:hover .foil { opacity: 1; animation: holo 3s linear infinite; }
+  @keyframes holo { 0% { background-position: 0% 0%; } 100% { background-position: 200% 200%; } }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="foil"></div>
+    <p style="position:relative;font-size:11px;letter-spacing:2px;opacity:.7">HOLOGRAPHIC</p>
+    <p style="position:relative;font-size:18px;font-weight:700;margin-top:32px">全息箔片卡片</p>
+    <p style="position:relative;font-size:12px;line-height:1.7;opacity:.75">悬停时彩虹箔光在 3s 内沿对角线扫过卡面，移出后 0.3s 淡出。</p>
+  </div>
+</body>
+</html>`,
+    sourceUrl: 'https://uiverse.io/PriyanshuGupta28/nasty-otter-89',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-spinning-border',
+    componentCategory: '卡片与容器',
+    interactionType: '悬停过渡',
+    titleZh: '旋转边框光卡片',
+    titleEn: 'Spinning Border Light Card',
+    description: '悬停时一束锥形渐变蓝光沿卡片边框旋转，每 2s 转一圈，移出后光束在 0.25s 内淡出。',
+    demoComponent: CardSpinningBorder,
+    promptZh:
+      '卡片外框是一层锥形渐变（conic-gradient：透明 → #38bdf8 40° → 透明），默认透明度 0；鼠标悬停时光束在 0.25s 内淡入，并以 linear 匀速沿边框旋转，每 2s 转一圈无限循环；内层卡片用 2px 内边距盖住中心，只留边框光可见；鼠标移出后光束淡出。',
+    promptEn:
+      'The card frame is a conic gradient layer (transparent → #38bdf8 at 40° → transparent) with opacity 0 by default; on hover the light beam fades in within 0.25s and rotates around the border at a linear speed, one full turn every 2s, looping forever; the inner card covers the center with 2px padding so only the border light shows; on mouse leave the beam fades out.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .frame { position: relative; width: 256px; height: 176px; border-radius: 16px; background: #171717; padding: 2px; overflow: hidden; box-shadow: 0 16px 32px rgba(0,0,0,.2); }
+  .beam { position: absolute; inset: -120px; background: conic-gradient(from 0deg, transparent 0deg, #38bdf8 40deg, transparent 100deg); opacity: 0; transition: opacity .25s ease; }
+  .frame:hover .beam { opacity: 1; animation: spin 2s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .inner { position: relative; height: 100%; border-radius: 14px; background: #171717; color: #fff; padding: 20px; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="beam"></div>
+    <div class="inner">
+      <p style="font-size:24px;color:#38bdf8;margin:0">◍</p>
+      <p style="font-weight:600;margin:8px 0 0">旋转边框光卡片</p>
+      <p style="font-size:12px;line-height:1.7;color:#a3a3a3">悬停时一束蓝光沿边框旋转，每 2s 转一圈；移出后 0.25s 淡出。</p>
+    </div>
+  </div>
+</body>
+</html>`,
+    sourceUrl: 'https://godrichstory.com/en/posts/css-card-hover/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-sibling-blur',
+    componentCategory: '卡片与容器',
+    interactionType: '悬停过渡',
+    titleZh: '卡片兄弟模糊聚焦',
+    titleEn: 'Sibling Blur Focus Card',
+    description: '悬停其中一张小卡片时它放大 1.06 浮起，其余兄弟卡片在 0.3s 内模糊 3px 并变暗。',
+    demoComponent: CardSiblingBlur,
+    promptZh:
+      '三张小卡片并排：鼠标悬停其中一张时，该卡在 0.3s 内放大到 1.06、上浮 4px（easeOut）；其余两张卡片同步模糊 3px、亮度降到 0.6、透明度降到 0.55；鼠标移出后所有卡片在 0.3s 内恢复原状；键盘聚焦时同样触发。',
+    promptEn:
+      'Three small cards sit side by side: hovering one scales it to 1.06 and lifts it 4px over 0.3s (easeOut); the other two blur by 3px, dim to brightness 0.6 and fade to opacity 0.55 at the same time; on mouse leave all cards return to normal within 0.3s; keyboard focus triggers the same effect.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .row { display: flex; gap: 12px; }
+  .mini { width: 88px; height: 128px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.08); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: transform .3s ease-out, filter .3s ease-out, opacity .3s ease-out; }
+  .row:hover .mini { filter: blur(3px) brightness(.6); opacity: .55; }
+  .row .mini:hover { transform: scale(1.06) translateY(-4px); filter: blur(0) brightness(1); opacity: 1; }
+  .dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 16px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="mini"><span class="dot" style="background:#fb7185">✦</span>设计规范</div>
+    <div class="mini"><span class="dot" style="background:#fbbf24">▣</span>组件库</div>
+    <div class="mini"><span class="dot" style="background:#34d399">♪</span>动效案例</div>
+  </div>
+  <p style="font-size:12px;color:#737373;text-align:center;margin-top:16px">悬停一张卡片，其余卡片模糊 3px 变暗</p>
+</body>
+</html>`,
+    sourceUrl: 'https://codefronts.com/motion/css-card-hover-effects/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-slide-up-reveal',
+    componentCategory: '卡片与容器',
+    interactionType: '悬停过渡',
+    titleZh: '卡片滑动上浮详情',
+    titleEn: 'Slide-Up Reveal Card',
+    description: '悬停时底部详情条在 0.35s 内从卡片下方滑入，图片区同步下沉 8px 露出更多画面。',
+    demoComponent: CardSlideUpReveal,
+    promptZh:
+      '卡片默认只显示图片与标题，详情条藏在卡片底部外（translateY 72px、透明度 0.85）；鼠标悬停时详情条在 0.35s 内上滑到 translateY 0、透明度 1（easeOut），同时图片区下沉 8px；鼠标移出后详情条滑回、图片复位。',
+    promptEn:
+      'The card shows only its image and title by default, with the detail sheet hidden below the card edge (translateY 72px, opacity 0.85); on hover the sheet slides up to translateY 0 and opacity 1 over 0.35s (easeOut) while the image area sinks 8px; on mouse leave the sheet slides back down and the image returns.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { position: relative; width: 256px; height: 176px; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 32px rgba(0,0,0,.2); cursor: pointer; }
+  .img { position: absolute; inset: 0; display: grid; place-items: center; font-size: 48px; color: rgba(255,255,255,.9); background: linear-gradient(135deg, #38bdf8, #6366f1, #8b5cf6); transition: transform .35s ease-out; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.95); padding: 16px; transform: translateY(72px); opacity: .85; transition: transform .35s ease-out, opacity .35s ease-out; }
+  .card:hover .sheet { transform: translateY(0); opacity: 1; }
+  .card:hover .img { transform: translateY(8px); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="img">☀</div>
+    <div class="sheet">
+      <p style="font-size:14px;font-weight:600;margin:0">落日海滩 · 马尔代夫</p>
+      <p style="font-size:12px;line-height:1.6;color:#737373;margin:4px 0 0">白沙滩、浮潜与日落帆船，三日自由行 ¥4,299 起。</p>
+    </div>
+  </div>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-book-open',
+    componentCategory: '卡片与容器',
+    interactionType: '形变/变形',
+    titleZh: '卡片书页翻开',
+    titleEn: 'Book Open Card',
+    description: '点击封面，封面绕左侧书脊在 0.7s 内翻开 -150° 露出内页文字，再点合上。',
+    demoComponent: CardBookOpen,
+    promptZh:
+      '点击封面时，封面绕左侧书脊（transform-origin: left center）在 0.7s 内绕 Y 轴翻开到 -150°，缓动 cubic-bezier(.22,1,.36,1)，露出下方米色内页与第一章文字；再次点击时封面沿原路合回 0°；容器设置 perspective 1000px 以呈现 3D 纵深。',
+    promptEn:
+      'On tap, the cover rotates around the left spine (transform-origin: left center) to -150° around the Y axis over 0.7s with cubic-bezier(.22,1,.36,1), revealing the cream inner page and the first chapter text; tapping again closes it back to 0°; the container uses perspective 1000px for 3D depth.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; perspective: 1000px; }
+  .book { position: relative; width: 256px; height: 176px; }
+  .page { position: absolute; inset: 0; border: 1px solid #e5e5e5; border-radius: 4px 16px 16px 4px; background: #fffbeb; padding: 20px; box-shadow: 0 12px 28px rgba(0,0,0,.15); }
+  .cover { position: absolute; inset: 0; border-radius: 4px 16px 16px 4px; background: #4f46e5; color: #fff; padding: 20px; cursor: pointer; box-shadow: 0 12px 28px rgba(0,0,0,.2); transform-origin: left center; transition: transform .7s cubic-bezier(.22,1,.36,1); }
+  .book.open .cover { transform: rotateY(-150deg); }
+</style>
+</head>
+<body>
+  <div class="book" id="book">
+    <div class="page">
+      <p style="font-size:14px;font-weight:600;margin:0">第一章 · 启程</p>
+      <p style="font-size:12px;line-height:1.7;color:#737373">清晨六点，列车穿过雾气弥漫的山谷，窗外的第一缕阳光正好落在书页上。</p>
+    </div>
+    <div class="cover" onclick="document.getElementById('book').classList.toggle('open')">
+      <p style="font-size:24px;margin:0">❦</p>
+      <p style="font-size:18px;font-weight:700;margin-top:48px">雾中山谷</p>
+      <p style="font-size:12px;opacity:.75">点击翻开封面</p>
+    </div>
+  </div>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-glitch',
+    componentCategory: '卡片与容器',
+    interactionType: '悬停过渡',
+    titleZh: '卡片故障闪烁',
+    titleEn: 'Glitch Card',
+    description: '悬停时标题分裂成红、青两层错位残影并以 0.12s 间隔抖动，扫描线 0.9s 扫过卡面。',
+    demoComponent: CardGlitch,
+    promptZh:
+      '鼠标悬停在深色卡片上时，标题上方叠加红、青两层相同文字残影，分别用 clip-path 切片并以 0.12s 间隔、steps(2) 逐帧抖动错位 ±4px；同时一条 2px 青色扫描线在 0.9s 内从卡片顶部匀速扫到底部无限循环；鼠标移出后残影与扫描线立即消失。',
+    promptEn:
+      'On hover over the dark card, two red and cyan copies of the title appear above it, sliced by clip-path and jittering ±4px in 0.12s steps(2) frame steps; at the same time a 2px cyan scanline sweeps from the top of the card to the bottom over 0.9s, looping forever; on mouse leave the ghosts and the scanline disappear immediately.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { position: relative; width: 256px; border-radius: 16px; border: 1px solid #262626; background: #171717; color: #fff; padding: 20px; overflow: hidden; }
+  .title { position: relative; font-size: 18px; font-weight: 700; }
+  .ghost { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
+  .card:hover .ghost.r { opacity: 1; color: #f43f5e; animation: ga .12s steps(2) infinite; }
+  .card:hover .ghost.c { opacity: 1; color: #22d3ee; animation: gb .12s steps(2) infinite; }
+  @keyframes ga { 0% { transform: translate(0,0); clip-path: inset(0 0 55% 0); } 50% { transform: translate(-4px,2px); clip-path: inset(10% 0 40% 0); } 100% { transform: translate(3px,-1px); clip-path: inset(45% 0 15% 0); } }
+  @keyframes gb { 0% { transform: translate(0,0); clip-path: inset(55% 0 0 0); } 50% { transform: translate(4px,-2px); clip-path: inset(20% 0 55% 0); } 100% { transform: translate(-3px,1px); clip-path: inset(0 0 75% 0); } }
+  .scan { position: absolute; left: 0; top: 0; height: 2px; width: 100%; background: rgba(34,211,238,.7); opacity: 0; }
+  .card:hover .scan { opacity: 1; animation: scan .9s linear infinite; }
+  @keyframes scan { from { top: 0; } to { top: 100%; } }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="scan"></div>
+    <div class="title">卡片故障闪烁<span class="ghost r">卡片故障闪烁</span><span class="ghost c">卡片故障闪烁</span></div>
+    <p style="font-size:12px;line-height:1.7;color:#a3a3a3">悬停时标题分裂成红、青两层错位残影，每 0.12s 抖动一次。</p>
+    <p style="font-family:monospace;font-size:11px;color:#34d399">ERR_0x3F // SIGNAL LOST</p>
+  </div>
+</body>
+</html>`,
+    sourceUrl: 'https://codefronts.com/motion/css-card-hover-effects/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-neon-glow',
+    componentCategory: '卡片与容器',
+    interactionType: '悬停过渡',
+    titleZh: '卡片霓虹辉光',
+    titleEn: 'Neon Glow Card',
+    description: '悬停时卡片边框亮起霓虹粉光晕，辉光以 1.2s 为周期呼吸明暗，移出后 0.3s 熄灭。',
+    demoComponent: CardNeonGlow,
+    promptZh:
+      '卡片默认是深色底、灰色边框；鼠标悬停时边框变为霓虹粉（rgba(236,72,153,.9)），box-shadow 光晕在 1.2s 内从 12px 呼吸到 32px 再回到 12px（easeInOut 无限循环），图标带 8px 粉色投影；鼠标移出后光晕与边框在 0.3s 内熄灭回灰。',
+    promptEn:
+      'The card starts dark with a gray border; on hover the border turns neon pink (rgba(236,72,153,.9)) and the box-shadow glow breathes from 12px to 32px and back over 1.2s (easeInOut, looping forever), with an 8px pink drop shadow on the icon; on mouse leave the glow and border fade back to gray within 0.3s.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { width: 256px; border: 1px solid #404040; border-radius: 16px; background: #0a0a0a; color: #fff; padding: 20px; transition: border-color .3s ease, box-shadow .3s ease; }
+  .card:hover { border-color: rgba(236,72,153,.9); animation: breathe 1.2s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { box-shadow: 0 0 12px rgba(236,72,153,.8); } 50% { box-shadow: 0 0 32px rgba(236,72,153,.9); } }
+  .icon { font-size: 24px; color: #ec4899; filter: drop-shadow(0 0 8px rgba(236,72,153,.9)); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <p class="icon" style="margin:0">✦</p>
+    <p style="font-weight:600;margin:12px 0 0">卡片霓虹辉光</p>
+    <p style="font-size:12px;line-height:1.7;color:#a3a3a3">悬停点亮霓虹粉边框，辉光以 1.2s 为周期呼吸明暗；移出后 0.3s 熄灭。</p>
+    <p style="font-family:monospace;font-size:11px;color:rgba(236,72,153,.8)">OPEN 24H · NEON DISTRICT</p>
+  </div>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-ticket-flip',
+    componentCategory: '卡片与容器',
+    interactionType: '形变/变形',
+    titleZh: '卡片票据翻转',
+    titleEn: 'Ticket Flip Card',
+    description: '点击票据卡片绕 Y 轴翻转 180°（0.6s），正面是活动票根，背面是二维码核验区。',
+    demoComponent: CardTicketFlip,
+    promptZh:
+      '点击票据卡片时，整卡绕 Y 轴从 0° 翻转到 180°，时长 0.6s，缓动 cubic-bezier(.4,0,.2,1)；正反两面设置 backface-visibility:hidden，背面预先 rotateY(180deg)；正面是紫色渐变票根（含座位号与虚线票根边），背面是白色二维码核验区；再次点击翻回 0°。',
+    promptEn:
+      'On tap, the ticket card rotates around the Y axis from 0° to 180° over 0.6s with cubic-bezier(.4,0,.2,1); both faces use backface-visibility:hidden and the back face is pre-rotated 180°; the front is a violet gradient ticket stub (with seat number and a dashed stub edge) and the back is a white QR verification area; tapping again flips it back to 0°.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; perspective: 900px; }
+  .ticket { position: relative; width: 288px; height: 160px; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.4,0,.2,1); cursor: pointer; }
+  .ticket.flipped { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; border-radius: 16px; padding: 20px; backface-visibility: hidden; box-shadow: 0 12px 28px rgba(0,0,0,.15); }
+  .front { background: linear-gradient(135deg, #7c3aed, #d946ef); color: #fff; }
+  .back { background: #fff; border: 1px solid #e5e5e5; transform: rotateY(180deg); display: grid; place-items: center; text-align: center; }
+  .qr { width: 64px; height: 64px; background: #171717; border-radius: 8px; display: grid; place-items: center; color: #fff; font-size: 10px; }
+</style>
+</head>
+<body>
+  <div class="ticket" id="ticket" onclick="this.classList.toggle('flipped')">
+    <div class="face front">
+      <p style="font-size:11px;letter-spacing:2px;opacity:.8;margin:0">UIVERSE CONF 2025</p>
+      <p style="font-size:18px;font-weight:700;margin:12px 0 0">未来网页大会</p>
+      <p style="font-size:12px;opacity:.8">11 月 5 日 · 10:00 入场 · 座位 A23</p>
+      <p style="border-top:2px dashed rgba(255,255,255,.5);margin:16px 0 0;padding-top:8px;font-size:11px">点击翻到背面核验 →</p>
+    </div>
+    <div class="face back">
+      <div><div class="qr">QR</div><p style="font-size:12px;font-weight:600;margin:8px 0 0">扫码入场核验</p><p style="font-size:11px;color:#a3a3a3;margin:4px 0 0">票号 UV-2025-1123</p></div>
+    </div>
+  </div>
+</body>
+</html>`,
+    sourceUrl: 'https://UIVERSE.IO/Pankaj-Meharchandani/rare-pug-61',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-liquid-blob',
+    componentCategory: '卡片与容器',
+    interactionType: '悬停过渡',
+    titleZh: '卡片液态光斑',
+    titleEn: 'Liquid Blob Card',
+    description: '鼠标在卡片内移动时，一团模糊的彩色光斑用弹簧跟随光标，移出后 0.25s 淡出。',
+    demoComponent: CardLiquidBlob,
+    promptZh:
+      '鼠标进入卡片时，一团 120px 直径的彩色渐变光斑（sky → violet → pink，blur 24px）淡入到透明度 0.7；鼠标移动时光斑中心用 spring(stiffness:200, damping:20) 跟随光标；鼠标移出卡片后光斑在 0.25s 内淡出到透明度 0。',
+    promptEn:
+      'On mouse enter, a 120px color-gradient blob (sky → violet → pink, blur 24px) fades in to opacity 0.7; as the mouse moves, the blob center follows the cursor with spring(stiffness:200, damping:20); on mouse leave the blob fades out to opacity 0 within 0.25s.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { position: relative; width: 256px; height: 176px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; padding: 20px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+  .blob { position: absolute; left: 0; top: 0; width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #a78bfa, #f472b6); filter: blur(24px); opacity: 0; transition: opacity .25s ease; pointer-events: none; }
+  .card:hover .blob { opacity: .7; }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="blob" id="blob"></div>
+    <p style="position:relative;font-size:24px;margin:0">◍</p>
+    <p style="position:relative;font-weight:600;margin:8px 0 0">卡片液态光斑</p>
+    <p style="position:relative;font-size:12px;line-height:1.7;color:#737373">把鼠标移进来，一团彩色光斑会跟随光标；移出后 0.25s 淡出。</p>
+  </div>
+<script>
+  var card = document.getElementById('card');
+  var blob = document.getElementById('blob');
+  card.addEventListener('mousemove', function (e) {
+    var r = card.getBoundingClientRect();
+    blob.style.transform = 'translate(' + (e.clientX - r.left - 60) + 'px,' + (e.clientY - r.top - 60) + 'px)';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://uiverse.io/srinivasaiml/cowardly-bobcat-34',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-elastic-lift',
+    componentCategory: '卡片与容器',
+    interactionType: '物理回弹/惯性',
+    titleZh: '卡片弹性抬升',
+    titleEn: 'Elastic Lift Card',
+    description: '悬停时卡片以弹性曲线上浮 12px 并带轻微过冲，按下时下沉 2px 再弹回。',
+    demoComponent: CardElasticLift,
+    promptZh:
+      '鼠标悬停在卡片上时，卡片以 spring(stiffness:260, damping:12) 上浮 12px 并放大到 1.02，阴影加深到 0 24px 40px rgba(0,0,0,.16)，弹簧欠阻尼带来轻微过冲；按下时卡片下沉 2px、缩小到 0.98；鼠标移出后弹簧回落到原位。',
+    promptEn:
+      'On hover, the card rises 12px and scales to 1.02 with spring(stiffness:260, damping:12), its shadow deepening to 0 24px 40px rgba(0,0,0,.16), the underdamped spring adding a slight overshoot; on press it sinks 2px and shrinks to 0.98; on mouse leave the spring settles it back to its resting position.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { width: 256px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; padding: 20px; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,.08); transition: transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease; }
+  .card:hover { transform: translateY(-12px) scale(1.02); box-shadow: 0 24px 40px rgba(0,0,0,.16); }
+  .card:active { transform: translateY(-2px) scale(.98); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <p style="font-size:24px;color:#8b5cf6;margin:0">⇪</p>
+    <p style="font-weight:600;margin:8px 0 0">卡片弹性抬升</p>
+    <p style="font-size:12px;line-height:1.7;color:#737373">悬停时卡片以弹性曲线上浮 12px，带轻微过冲；按下时下沉 2px 再弹回。</p>
+    <p style="margin-top:12px"><span style="background:#f5f3ff;color:#7c3aed;border-radius:999px;padding:4px 12px;font-size:11px">spring(260, 12) · 过冲回弹</span></p>
+  </div>
+</body>
+</html>`,
+    sourceUrl: 'https://codefronts.com/motion/css-card-hover-effects/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-tab-switch',
+    componentCategory: '卡片与容器',
+    interactionType: '状态切换',
+    titleZh: '卡片标签切换',
+    titleEn: 'Card Tab Switch',
+    description: '点顶部标签切换卡片内容区，新内容在 0.25s 内由下方淡入，旧内容上滑淡出，下划线滑动跟随。',
+    demoComponent: CardTabSwitch,
+    promptZh:
+      '点击卡片顶部的“概览 / 详情 / 评价”标签时，旧内容在 0.25s 内上滑 16px 并淡出，新内容由下方 16px 处淡入（easeOut），两者用 mode="wait" 串行切换不重叠；选中标签下方的 2px 蓝色下划线在 0.25s 内滑动到新标签下方；标签文字颜色过渡 0.2s。',
+    promptEn:
+      'On tapping the “概览 / 详情 / 评价” tabs at the top of the card, the old content slides up 16px and fades out over 0.25s while the new content fades in from 16px below (easeOut), switching serially with mode="wait" so they never overlap; the 2px blue underline slides beneath the new tab within 0.25s; the tab label color transitions over 0.2s.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { width: 256px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.08); overflow: hidden; }
+  .tabs { display: flex; border-bottom: 1px solid #f5f5f5; }
+  .tabs button { flex: 1; border: 0; background: none; padding: 12px 0; font-size: 12px; font-weight: 500; color: #a3a3a3; cursor: pointer; border-bottom: 2px solid transparent; transition: color .2s ease, border-color .25s ease; }
+  .tabs button.on { color: #0284c7; border-bottom-color: #0284c7; }
+  .body { padding: 20px; min-height: 96px; }
+  .body .pane { animation: in .25s ease-out; }
+  @keyframes in { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="tabs">
+      <button type="button" class="on" onclick="show(0, this)">概览</button>
+      <button type="button" onclick="show(1, this)">详情</button>
+      <button type="button" onclick="show(2, this)">评价</button>
+    </div>
+    <div class="body" id="body"></div>
+  </div>
+<script>
+  var panes = [
+    '<p style="font-weight:600;margin:0">本周概览</p><p style="font-size:12px;line-height:1.7;color:#737373">完成 12 个任务，新增 3 个项目，团队活跃度上升 18%。</p>',
+    '<p style="font-weight:600;margin:0">任务详情</p><p style="font-size:12px;line-height:1.7;color:#737373">设计评审 2 场、代码合并 9 次、线上问题 0 个待处理。</p>',
+    '<p style="font-weight:600;margin:0">成员评价</p><p style="font-size:12px;line-height:1.7;color:#737373">“本周协作很顺畅，评审一次通过。”—— 产品组反馈</p>'
+  ];
+  function show(i, btn) {
+    document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.remove('on'); });
+    btn.classList.add('on');
+    var body = document.getElementById('body');
+    body.innerHTML = '<div class="pane">' + panes[i] + '</div>';
+  }
+  show(0, document.querySelector('.tabs button'));
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-like-burst',
+    componentCategory: '卡片与容器',
+    interactionType: '按压/点击反馈',
+    titleZh: '卡片点赞爱心',
+    titleEn: 'Like Burst Card',
+    description: '点击爱心时它以弹簧缩放 1 → 1.4 → 1，同时 6 颗小爱心向外飞散 0.6s，计数 +1。',
+    demoComponent: CardLikeBurst,
+    promptZh:
+      '点击爱心按钮时，爱心在 0.45s 内按 scale 1 → 1.4 → 1 弹跳并由灰变红（easeOut），同时 6 颗小爱心从按钮中心向外飞散到 36–44px 处，0.6s 内透明度降到 0；点赞数由 128 变为 129；再次点击取消点赞，计数减 1，小爱心不再飞散。',
+    promptEn:
+      'On tapping the heart button, the heart bounces through scale 1 → 1.4 → 1 over 0.45s and turns from gray to red (easeOut), while 6 small hearts burst outward from the button center to 36–44px away, fading to opacity 0 within 0.6s; the like count goes from 128 to 129; tapping again unlikes, decrements the count, and skips the burst.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { width: 256px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; padding: 20px; box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+  .like { position: relative; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fff1f2; font-size: 20px; color: #d4d4d4; cursor: pointer; transition: transform .12s ease; }
+  .like:active { transform: scale(.85); }
+  .like.on { color: #f43f5e; animation: pop .45s ease-out; }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.4); } 100% { transform: scale(1); } }
+  .mini { position: absolute; left: 50%; top: 50%; font-size: 12px; color: #fb7185; opacity: 0; pointer-events: none; }
+  .like.on .mini { animation: burst .6s ease-out forwards; }
+  .like.on .mini:nth-child(1) { --dx: -36px; --dy: -28px; }
+  .like.on .mini:nth-child(2) { --dx: -12px; --dy: -44px; }
+  .like.on .mini:nth-child(3) { --dx: 16px; --dy: -40px; }
+  .like.on .mini:nth-child(4) { --dx: 38px; --dy: -22px; }
+  .like.on .mini:nth-child(5) { --dx: -28px; --dy: 6px; }
+  .like.on .mini:nth-child(6) { --dx: 30px; --dy: 8px; }
+  @keyframes burst { from { transform: translate(-50%,-50%); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); opacity: 0; } }
+</style>
+</head>
+<body>
+  <div class="card">
+    <p style="font-weight:600;margin:0">山间日落 · 摄影集</p>
+    <p style="font-size:12px;line-height:1.7;color:#737373">点击爱心为这张照片点赞，小爱心会飞散开来。</p>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:16px">
+      <button class="like" id="like" type="button" onclick="toggleLike()">♥<span class="mini">♥</span><span class="mini">♥</span><span class="mini">♥</span><span class="mini">♥</span><span class="mini">♥</span><span class="mini">♥</span></button>
+      <span id="count" style="font-size:14px;font-weight:500">128 人点赞</span>
+    </div>
+  </div>
+<script>
+  var liked = false;
+  var n = 128;
+  function toggleLike() {
+    liked = !liked;
+    n += liked ? 1 : -1;
+    var btn = document.getElementById('like');
+    btn.classList.remove('on');
+    void btn.offsetWidth;
+    if (liked) btn.classList.add('on');
+    document.getElementById('count').textContent = n + ' 人点赞';
+  }
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-flip-clock',
+    componentCategory: '卡片与容器',
+    interactionType: '状态切换',
+    titleZh: '卡片翻牌计时',
+    titleEn: 'Flip Clock Card',
+    description: '点“+1 分钟”时数字牌绕 X 轴翻下 0.4s 露出新数字，模拟翻牌时钟的翻页效果。',
+    demoComponent: CardFlipClock,
+    promptZh:
+      '点击“+1 分钟”时，变化的数字牌绕 X 轴从 -90° 翻到 0°（transform-origin: center bottom），时长 0.4s，缓动 easeInOut，旧数字同时向 +90° 翻出淡出；数字牌为深色圆角方块、白字、等宽数字；“−1 分钟”同样触发翻牌，分钟数限制在 0–99。',
+    promptEn:
+      'On tapping “+1 分钟”, the changing digit flips around the X axis from -90° to 0° (transform-origin: center bottom) over 0.4s with easeInOut, while the old digit flips out toward +90° and fades; the digit tiles are dark rounded squares with white tabular numerals; “−1 分钟” triggers the same flip, with minutes clamped to 0–99.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { width: 256px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; padding: 20px; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+  .digits { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+  .tile { width: 64px; height: 64px; border-radius: 12px; background: #171717; color: #fff; display: grid; place-items: center; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tile.flip { animation: flip .4s ease-in-out; }
+  @keyframes flip { 0% { transform: rotateX(-90deg); opacity: 0; } 100% { transform: rotateX(0); opacity: 1; } }
+  .row { margin-top: 16px; display: flex; gap: 8px; justify-content: center; }
+  .row button { border: 1px solid #d4d4d4; background: #fff; border-radius: 999px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
+  .row button.dark { background: #171717; color: #fff; border-color: #171717; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <p style="font-size:11px;letter-spacing:2px;color:#a3a3a3;margin:0">专注计时 · 番茄钟</p>
+    <div class="digits">
+      <div class="tile" id="t1">2</div>
+      <div class="tile" id="t2">5</div>
+    </div>
+    <div class="row">
+      <button type="button" onclick="step(-1)">−1 分钟</button>
+      <button type="button" class="dark" onclick="step(1)">+1 分钟</button>
+    </div>
+    <p id="label" style="font-size:12px;color:#737373;margin:12px 0 0">剩余 25 分钟</p>
+  </div>
+<script>
+  var m = 25;
+  function step(d) {
+    m = Math.max(0, Math.min(99, m + d));
+    var s = (m < 10 ? '0' : '') + m;
+    var t1 = document.getElementById('t1');
+    var t2 = document.getElementById('t2');
+    if (t1.textContent !== s[0]) { t1.textContent = s[0]; t1.classList.remove('flip'); void t1.offsetWidth; t1.classList.add('flip'); }
+    if (t2.textContent !== s[1]) { t2.textContent = s[1]; t2.classList.remove('flip'); void t2.offsetWidth; t2.classList.add('flip'); }
+    document.getElementById('label').textContent = '剩余 ' + m + ' 分钟';
+  }
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-horizontal-accordion',
+    componentCategory: '卡片与容器',
+    interactionType: '展开/折叠',
+    titleZh: '卡片横向手风琴',
+    titleEn: 'Horizontal Accordion Card',
+    description: '三块横向面板并排，点击一块它在 0.4s 内横向展开到 3 倍宽，其余收缩，内容淡入。',
+    demoComponent: CardHorizontalAccordion,
+    promptZh:
+      '三块彩色面板横向并排，默认 flex-grow 均为 1；点击一块面板，它以 spring(stiffness:260, damping:26) 在约 0.4s 内横向展开到 flex-grow 3，其余两块同步收缩到 1；展开面板的说明文字在 0.15s 延迟后用 0.3s 淡入上浮 8px；同一时间只展开一块。',
+    promptEn:
+      'Three colored panels sit side by side with flex-grow 1 each; tapping one expands it to flex-grow 3 over about 0.4s with spring(stiffness:260, damping:26) while the other two shrink to 1; the expanded panel’s description fades in over 0.3s after a 0.15s delay, rising 8px; only one panel is expanded at a time.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .acc { display: flex; gap: 8px; width: 304px; height: 160px; }
+  .panel { flex: 1; border: 0; border-radius: 16px; color: #fff; padding: 16px; text-align: left; cursor: pointer; position: relative; overflow: hidden; transition: flex-grow .4s cubic-bezier(.34,1.3,.64,1); }
+  .panel.open { flex-grow: 3; }
+  .panel .desc { opacity: 0; transform: translateY(8px); transition: opacity .3s ease .15s, transform .3s ease .15s; font-size: 12px; line-height: 1.6; color: rgba(255,255,255,.9); margin-top: 32px; }
+  .panel.open .desc { opacity: 1; transform: translateY(0); }
+  .panel .name { position: absolute; left: 16px; bottom: 16px; font-size: 14px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="acc">
+    <button class="panel open" type="button" style="background:#fb7185" onclick="openPanel(this)"><span style="font-size:20px">✦</span><span class="desc">设计规范、组件库与视觉语言，全部收录于此。</span><span class="name">设计</span></button>
+    <button class="panel" type="button" style="background:#38bdf8" onclick="openPanel(this)"><span style="font-size:20px">⌘</span><span class="desc">接口文档、代码片段与上线清单，一键直达。</span><span class="name">开发</span></button>
+    <button class="panel" type="button" style="background:#34d399" onclick="openPanel(this)"><span style="font-size:20px">♪</span><span class="desc">数据看板、用户反馈与活动排期，实时同步。</span><span class="name">运营</span></button>
+  </div>
+<script>
+  function openPanel(btn) {
+    document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('open'); });
+    btn.classList.add('open');
+  }
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-theme-switch',
+    componentCategory: '卡片与容器',
+    interactionType: '状态切换',
+    titleZh: '卡片主题切换',
+    titleEn: 'Theme Switch Card',
+    description: '点击开关，卡片在 0.4s 内由浅色主题过渡到深色主题，太阳/月亮图标旋转 180°。',
+    demoComponent: CardThemeSwitch,
+    promptZh:
+      '点击卡片右上角的开关，卡片背景、文字与边框颜色在 0.4s 内由浅色过渡到深色（easeInOut）：背景 #fff → #171717，文字 #171717 → #fafafa，边框 #e5e5e5 → #404040；左上角太阳图标旋转 180° 变为月亮；开关滑块用 spring(stiffness:400, damping:28) 滑到右侧并变蓝；再点切回浅色。',
+    promptEn:
+      'On tapping the switch at the card’s top right, the card’s background, text and border colors transition from light to dark over 0.4s (easeInOut): background #fff → #171717, text #171717 → #fafafa, border #e5e5e5 → #404040; the sun icon at the top left rotates 180° into a moon; the switch knob slides right with spring(stiffness:400, damping:28) and turns blue; tapping again returns to light.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { width: 256px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; color: #171717; padding: 20px; box-shadow: 0 8px 20px rgba(0,0,0,.08); transition: background-color .4s ease-in-out, color .4s ease-in-out, border-color .4s ease-in-out; }
+  .card.dark { background: #171717; color: #fafafa; border-color: #404040; }
+  .card.dark .sub { color: #a3a3a3; }
+  .switch { position: relative; width: 44px; height: 24px; border: 0; border-radius: 999px; background: #d4d4d4; cursor: pointer; transition: background-color .3s ease; }
+  .switch .knob { position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+  .switch.on { background: #0ea5e9; }
+  .switch.on .knob { transform: translateX(20px); }
+  .icon { display: inline-block; font-size: 24px; transition: transform .4s ease-in-out; }
+  .card.dark .icon { transform: rotate(180deg); }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <span class="icon" id="icon">☀</span>
+      <button class="switch" id="sw" type="button" onclick="toggleTheme()" aria-label="切换主题"><span class="knob"></span></button>
+    </div>
+    <p style="font-weight:600;margin:12px 0 0">卡片主题切换</p>
+    <p class="sub" style="font-size:12px;line-height:1.7;color:#737373">点击右上角开关，卡片在 0.4s 内由浅色过渡到深色，图标同步旋转 180°。</p>
+  </div>
+<script>
+  var dark = false;
+  function toggleTheme() {
+    dark = !dark;
+    document.getElementById('card').classList.toggle('dark', dark);
+    document.getElementById('sw').classList.toggle('on', dark);
+    document.getElementById('icon').textContent = dark ? '☾' : '☀';
+  }
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-drag-snap',
+    componentCategory: '卡片与容器',
+    interactionType: '拖拽/滑动',
+    titleZh: '卡片拖拽吸附',
+    titleEn: 'Drag Snap Card',
+    description: '横向拖动卡片，松手时它自动吸附到最近的槽位，吸附动画用 spring(300, 25)。',
+    demoComponent: CardDragSnap,
+    promptZh:
+      '轨道上有 3 个槽位（间距 96px）：横向拖动卡片时它跟随手指，拖动弹性 0.15；松手时计算与各槽位的距离，自动吸附到最近的槽位，吸附动画用 spring(stiffness:300, damping:25)；当前槽位高亮为蓝色虚线框，下方文字实时显示“已吸附到槽位 N / 3”。',
+    promptEn:
+      'The track has 3 slots (96px apart): dragging the card horizontally follows the finger with drag elasticity 0.15; on release it measures the distance to each slot and snaps to the nearest one with spring(stiffness:300, damping:25); the active slot is highlighted with a blue dashed frame and the text below reads “snapped to slot N / 3” live.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .track { position: relative; width: 288px; height: 112px; border: 1px dashed #d4d4d4; border-radius: 16px; background: #fafafa; }
+  .slot { position: absolute; top: 12px; width: 68px; height: 88px; border: 2px dashed #d4d4d4; border-radius: 12px; background: #fff; transition: border-color .2s ease, background-color .2s ease; }
+  .slot.on { border-color: #38bdf8; background: #f0f9ff; }
+  .chip { position: absolute; top: 12px; width: 68px; height: 88px; border-radius: 12px; background: #0ea5e9; color: #fff; display: grid; place-items: center; font-size: 24px; box-shadow: 0 8px 16px rgba(14,165,233,.35); cursor: grab; transition: left .3s cubic-bezier(.34,1.56,.64,1); }
+  #label { font-size: 12px; color: #737373; text-align: center; margin-top: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="track" id="track">
+      <div class="slot on" style="left:12px"></div>
+      <div class="slot" style="left:108px"></div>
+      <div class="slot" style="left:204px"></div>
+      <div class="chip" id="chip" style="left:12px" draggable="true">▦</div>
+    </div>
+    <p id="label">已吸附到槽位 1 / 3 · 拖动后松手自动吸附</p>
+  </div>
+<script>
+  var chip = document.getElementById('chip');
+  var track = document.getElementById('track');
+  var slots = [12, 108, 204];
+  var cur = 0;
+  var startX = 0;
+  var startLeft = 0;
+  chip.addEventListener('dragstart', function (e) { startX = e.clientX; startLeft = slots[cur]; });
+  chip.addEventListener('drag', function (e) {
+    if (e.clientX === 0) return;
+    var next = Math.max(0, Math.min(204, startLeft + (e.clientX - startX)));
+    chip.style.transition = 'none';
+    chip.style.left = next + 'px';
+  });
+  chip.addEventListener('dragend', function () {
+    var left = parseInt(chip.style.left, 10);
+    var nearest = 0;
+    var best = Infinity;
+    slots.forEach(function (x, i) { var d = Math.abs(left - x); if (d < best) { best = d; nearest = i; } });
+    cur = nearest;
+    chip.style.transition = '';
+    chip.style.left = slots[cur] + 'px';
+    document.querySelectorAll('.slot').forEach(function (s, i) { s.classList.toggle('on', i === cur); });
+    document.getElementById('label').textContent = '已吸附到槽位 ' + (cur + 1) + ' / 3 · 拖动后松手自动吸附';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-vertical-swipe',
+    componentCategory: '卡片与容器',
+    interactionType: '拖拽/滑动',
+    titleZh: '卡片上下滑动切换',
+    titleEn: 'Vertical Swipe Card',
+    description: '上下拖动超过 60px 或点按钮，当前卡片沿滑动方向滑出，新卡从另一侧滑入（0.3s）。',
+    demoComponent: CardVerticalSwipe,
+    promptZh:
+      '上下拖动卡片：拖动距离超过 60px 松手即切换，否则弹回原位；切换时旧卡在 0.3s 内沿滑动方向滑出（y ±160px、透明度降到 0.6），新卡从反方向滑入到 y 0、透明度 1，缓动 easeOut；点“上一条/下一条”按钮同样触发，首尾循环，共 3 张卡片。',
+    promptEn:
+      'Drag the card vertically: releasing past 60px switches cards, otherwise it springs back; on switch, the old card slides out over 0.3s in the swipe direction (y ±160px, opacity to 0.6) while the new card slides in from the opposite side to y 0 and opacity 1 with easeOut; the prev/next buttons trigger the same transition, wrapping around at both ends, with 3 cards in total.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .stage { position: relative; width: 256px; height: 160px; overflow: hidden; border-radius: 16px; }
+  .page { position: absolute; inset: 0; padding: 20px; color: #fff; border-radius: 16px; transition: transform .3s ease-out, opacity .3s ease-out; }
+  .page.out-up { transform: translateY(-160px); opacity: .6; }
+  .page.out-down { transform: translateY(160px); opacity: .6; }
+  .row { margin-top: 12px; display: flex; gap: 12px; align-items: center; justify-content: center; font-size: 12px; }
+  .row button { border: 1px solid #d4d4d4; background: #fff; border-radius: 999px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="stage" id="stage">
+      <div class="page" style="background:linear-gradient(135deg,#fb7185,#fb923c)"><p style="font-size:18px;font-weight:700;margin:0">晨间瑜伽</p><p style="font-size:12px;opacity:.8">30 分钟 · 舒缓唤醒</p></div>
+      <div class="page" style="background:linear-gradient(135deg,#38bdf8,#6366f1);display:none"><p style="font-size:18px;font-weight:700;margin:0">午间快走</p><p style="font-size:12px;opacity:.8">20 分钟 · 饭后消食</p></div>
+      <div class="page" style="background:linear-gradient(135deg,#a78bfa,#9333ea);display:none"><p style="font-size:18px;font-weight:700;margin:0">夜间拉伸</p><p style="font-size:12px;opacity:.8">15 分钟 · 助眠放松</p></div>
+    </div>
+    <div class="row">
+      <button type="button" onclick="go(-1)">↑ 上一条</button>
+      <span id="idx">1 / 3</span>
+      <button type="button" onclick="go(1)">下一条 ↓</button>
+    </div>
+  </div>
+<script>
+  var pages = document.querySelectorAll('.page');
+  var cur = 0;
+  function go(d) {
+    var next = (cur + d + pages.length) % pages.length;
+    var oldPage = pages[cur];
+    var newPage = pages[next];
+    newPage.style.display = '';
+    newPage.style.transition = 'none';
+    newPage.style.transform = d >= 0 ? 'translateY(160px)' : 'translateY(-160px)';
+    newPage.style.opacity = '.6';
+    void newPage.offsetWidth;
+    newPage.style.transition = '';
+    newPage.style.transform = '';
+    newPage.style.opacity = '1';
+    oldPage.classList.add(d >= 0 ? 'out-up' : 'out-down');
+    setTimeout(function () {
+      oldPage.style.display = 'none';
+      oldPage.classList.remove('out-up', 'out-down');
+      oldPage.style.transform = '';
+      oldPage.style.opacity = '';
+    }, 300);
+    cur = next;
+    document.getElementById('idx').textContent = (cur + 1) + ' / ' + pages.length;
+  }
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-expand-fullscreen',
+    componentCategory: '卡片与容器',
+    interactionType: '展开/折叠',
+    titleZh: '卡片展开全屏',
+    titleEn: 'Expand Fullscreen Card',
+    description: '点击卡片，它在 0.45s 内从小卡片扩展为铺满容器的全屏面板，内容淡入，再点收回。',
+    demoComponent: CardExpandFullscreen,
+    promptZh:
+      '点击卡片时，它以 spring(stiffness:300, damping:28) 在约 0.45s 内从 256×176px 扩展为铺满整个容器（100% × 100%），圆角由 16px 变为 0；扩展完成后行程详情在 0.15s 延迟后用 0.3s 淡入；再次点击时反向收回到小卡片尺寸与圆角。',
+    promptEn:
+      'On tap, the card expands from 256×176px to fill its whole container (100% × 100%) over about 0.45s with spring(stiffness:300, damping:28), its corner radius going from 16px to 0; once expanded, the trip details fade in over 0.3s after a 0.15s delay; tapping again collapses it back to the small card size and radius.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .frame { position: relative; width: 288px; height: 208px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fafafa; overflow: hidden; }
+  .card { position: absolute; left: 16px; top: 16px; width: 256px; height: 176px; border: 0; border-radius: 16px; background: linear-gradient(135deg, #10b981, #0d9488); color: #fff; padding: 20px; text-align: left; cursor: pointer; box-shadow: 0 12px 28px rgba(0,0,0,.2); transition: all .45s cubic-bezier(.34,1.3,.64,1); }
+  .card.open { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; }
+  .more { opacity: 0; transition: opacity .3s ease .15s; font-size: 12px; line-height: 1.8; color: rgba(255,255,255,.9); }
+  .card.open .more { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <button class="card" id="card" type="button" onclick="this.classList.toggle('open')">
+      <p style="font-size:11px;letter-spacing:2px;opacity:.8;margin:0">TRAVEL NOTE</p>
+      <p style="font-size:18px;font-weight:700;margin:8px 0 0">大理三日慢游</p>
+      <p style="font-size:12px;line-height:1.6;opacity:.85">点击卡片，它会在 0.45s 内扩展为全屏面板；再点一次收回。</p>
+      <p class="more">Day 1 洱海骑行 · Day 2 喜洲古镇 · Day 3 苍山索道。<br>全程约 26 公里，适合放慢脚步慢慢走。</p>
+    </button>
+  </div>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-jelly-bounce',
+    componentCategory: '卡片与容器',
+    interactionType: '物理回弹/惯性',
+    titleZh: '卡片果冻弹跳',
+    titleEn: 'Jelly Bounce Card',
+    description: '点击卡片，它像果冻一样先压扁再拉长回弹，0.6s 内完成一次 squash-stretch。',
+    demoComponent: CardJellyBounce,
+    promptZh:
+      '点击卡片时触发一次果冻弹跳：scaleX 与 scaleY 按关键帧 [1 → 1.18/0.82 → 0.88/1.12 → 1.06/0.96 → 1] 变化，总时长 0.6s，缓动 easeInOut，先压扁再拉长最后回弹到原形；每次点击重新触发，下方计数实时 +1。',
+    promptEn:
+      'On tap, the card does one jelly bounce: scaleX and scaleY follow the keyframes [1 → 1.18/0.82 → 0.88/1.12 → 1.06/0.96 → 1] over 0.6s with easeInOut, squashing first, then stretching, then settling back to its original shape; each tap retriggers it and the counter below increments by 1.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { width: 256px; border: 1px solid #fde68a; border-radius: 16px; background: linear-gradient(135deg, #fcd34d, #fb923c); color: #fff; padding: 20px; cursor: pointer; box-shadow: 0 12px 28px rgba(0,0,0,.15); }
+  .card.jelly { animation: jelly .6s ease-in-out; }
+  @keyframes jelly { 0% { transform: scale(1,1); } 25% { transform: scale(1.18,.82); } 50% { transform: scale(.88,1.12); } 75% { transform: scale(1.06,.96); } 100% { transform: scale(1,1); } }
+  #count { font-size: 12px; color: #737373; text-align: center; margin-top: 12px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="card" id="card" onclick="bounce()">
+      <p style="font-size:24px;margin:0">◉</p>
+      <p style="font-weight:600;margin:8px 0 0">卡片果冻弹跳</p>
+      <p style="font-size:12px;line-height:1.7;color:rgba(255,255,255,.85)">点我：卡片像果冻一样先压扁、再拉长，0.6s 内回弹到原形。</p>
+    </div>
+    <p id="count">已弹跳 0 次</p>
+  </div>
+<script>
+  var n = 0;
+  function bounce() {
+    var card = document.getElementById('card');
+    card.classList.remove('jelly');
+    void card.offsetWidth;
+    card.classList.add('jelly');
+    n += 1;
+    document.getElementById('count').textContent = '已弹跳 ' + n + ' 次';
+  }
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'card-double-tap-zoom',
+    componentCategory: '卡片与容器',
+    interactionType: '按压/点击反馈',
+    titleZh: '卡片双击放大',
+    titleEn: 'Double Tap Zoom Card',
+    description: '双击图片区放大到 1.6 倍（0.35s），放大后可拖动平移查看细节，再次双击恢复。',
+    demoComponent: CardDoubleTapZoom,
+    promptZh:
+      '双击卡片图片区时，图片在 0.35s 内由 scale 1 放大到 1.6（easeOut），容器 overflow:hidden 裁剪溢出部分；放大后可按住拖动平移查看细节，拖动弹性 0.2、边界 ±90px/±60px；再次双击时图片在 0.35s 内缩回 1 倍。',
+    promptEn:
+      'On double-tapping the card’s image area, the image zooms from scale 1 to 1.6 over 0.35s (easeOut), with the container’s overflow:hidden clipping the excess; while zoomed, the image can be dragged to pan and inspect details, with drag elasticity 0.2 and bounds of ±90px/±60px; double-tapping again zooms back to scale 1 within 0.35s.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .card { width: 256px; height: 176px; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 32px rgba(0,0,0,.2); cursor: pointer; user-select: none; }
+  .img { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #fb7185, #d946ef, #6366f1); color: #fff; transition: transform .35s ease-out; }
+  .card.zoomed .img { transform: scale(1.6); }
+</style>
+</head>
+<body>
+  <div class="card" id="card" ondblclick="this.classList.toggle('zoomed')">
+    <div class="img">
+      <span style="font-size:48px">✿</span>
+      <p style="font-size:14px;font-weight:700;margin:8px 0 0">春日花市</p>
+      <p style="font-size:11px;opacity:.8;margin:4px 0 0">双击放大 1.6 倍 · 再次双击恢复</p>
+    </div>
   </div>
 </body>
 </html>`,

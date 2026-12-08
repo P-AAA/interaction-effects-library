@@ -48,6 +48,26 @@ import ToastStack from '../demos/feedback/ToastStack';
 import SegmentedProgress from '../demos/feedback/SegmentedProgress';
 import EllipsisLoader from '../demos/feedback/EllipsisLoader';
 import FlipLoader from '../demos/feedback/FlipLoader';
+import Cube3DLoader from '../demos/feedback/Cube3DLoader';
+import IosSpinnerLoader from '../demos/feedback/IosSpinnerLoader';
+import DotPulseRingLoader from '../demos/feedback/DotPulseRingLoader';
+import MaterialArcLoader from '../demos/feedback/MaterialArcLoader';
+import GoogleDotsLoader from '../demos/feedback/GoogleDotsLoader';
+import TopProgressBar from '../demos/feedback/TopProgressBar';
+import SpringToast from '../demos/feedback/SpringToast';
+import GooeyToast from '../demos/feedback/GooeyToast';
+import PromiseToast from '../demos/feedback/PromiseToast';
+import HourglassLoader from '../demos/feedback/HourglassLoader';
+import LiquidFillLoader from '../demos/feedback/LiquidFillLoader';
+import EqualizerLoader from '../demos/feedback/EqualizerLoader';
+import BatteryLoader from '../demos/feedback/BatteryLoader';
+import ScanlineLoader from '../demos/feedback/ScanlineLoader';
+import CircularTextLoader from '../demos/feedback/CircularTextLoader';
+import CountUpLoader from '../demos/feedback/CountUpLoader';
+import SwipeToast from '../demos/feedback/SwipeToast';
+import ElasticBallLoader from '../demos/feedback/ElasticBallLoader';
+import ShimmerTextLoader from '../demos/feedback/ShimmerTextLoader';
+import GearLoader from '../demos/feedback/GearLoader';
 import type { Effect } from '../types';
 
 /** 加载与反馈（13 条） */
@@ -3141,6 +3161,1113 @@ export const effectsFeedback: Effect[] = [
     var on = box.classList.toggle('on');
     btn.textContent = on ? '停止翻转' : '开始翻转';
     label.textContent = on ? '方块翻转中，每圈 1.4 秒' : '方块已停下';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'cube-3d-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '形变/变形',
+    titleZh: '立体方块加载',
+    titleEn: '3D Cube Loader',
+    description: '半透明描边立方体沿三轴持续旋转，每 1.6 秒完成一圈，点击可暂停。',
+    demoComponent: Cube3DLoader,
+    promptZh:
+      '立方体六个面为半透明描边、preserve-3d 结构，以 1.6 秒为周期、ease 缓动沿 X/Y/Z 三轴同时从 0° 旋转到 360° 并无限循环；点击“暂停旋转”后立方体在 300ms 内停在当前角度。',
+    promptEn:
+      'A translucent outlined cube with preserve-3d rotates around the X/Y/Z axes from 0° to 360° every 1.6s with ease, looping infinitely; clicking "Pause" stops it at the current angle within 300ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; perspective: 400px; }
+  .cube { position: relative; width: 72px; height: 72px; transform-style: preserve-3d; animation: rot 1.6s ease infinite; }
+  .cube.paused { animation-play-state: paused; }
+  .face { position: absolute; inset: 0; border: 3px solid #0ea5e9; border-radius: 8px; background: rgba(14,165,233,.08); }
+  .face:nth-child(1) { transform: translateZ(36px); }
+  .face:nth-child(2) { transform: rotateY(180deg) translateZ(36px); }
+  .face:nth-child(3) { transform: rotateY(-90deg) translateZ(36px); }
+  .face:nth-child(4) { transform: rotateY(90deg) translateZ(36px); }
+  .face:nth-child(5) { transform: rotateX(90deg) translateZ(36px); }
+  .face:nth-child(6) { transform: rotateX(-90deg) translateZ(36px); }
+  @keyframes rot { 0% { transform: rotate(0) rotateX(0) rotateY(0); } 50% { transform: rotate(180deg) rotateX(180deg) rotateY(180deg); } 100% { transform: rotate(360deg) rotateX(360deg) rotateY(360deg); } }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="cube" id="cube"><div class="face"></div><div class="face"></div><div class="face"></div><div class="face"></div><div class="face"></div><div class="face"></div></div>
+    <button class="btn" id="btn" type="button">暂停旋转</button>
+  </div>
+<script>
+  var cube = document.getElementById('cube');
+  var btn = document.getElementById('btn');
+  btn.addEventListener('click', function () {
+    var paused = cube.classList.toggle('paused');
+    btn.textContent = paused ? '开始旋转' : '暂停旋转';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://UIVERSE.IO/himanshu9682/nervous-ladybug-34',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'ios-spinner-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '状态切换',
+    titleZh: '辐条旋转加载',
+    titleEn: 'iOS Spinner Loader',
+    description: '12 根辐条围成一圈依次亮起熄灭，像 iOS 原生加载指示器，点击可开始或停止。',
+    demoComponent: IosSpinnerLoader,
+    promptZh:
+      '12 根 5×16px 的辐条按 30° 间隔围成一圈，每根以 1.2 秒为周期、linear 做 opacity 从 1 到 0.15 的淡出，相邻辐条延迟 100ms，形成旋转亮起的视觉；点击“停止”后所有辐条回到 0.15 透明度静止。',
+    promptEn:
+      'Twelve 5×16px spokes spaced 30° apart fade from opacity 1 to 0.15 over a 1.2s linear cycle, each delayed 100ms from the last, creating a rotating glow; clicking "Stop" freezes all spokes at 0.15 opacity.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .spin { position: relative; width: 64px; height: 64px; }
+  .spoke { position: absolute; left: 50%; top: 50%; width: 5px; height: 16px; margin: -8px 0 0 -2.5px; border-radius: 3px; background: #171717; transform-origin: 2.5px 32px; opacity: .15; }
+  .spin.on .spoke { animation: fade 1.2s linear infinite; }
+  @keyframes fade { 0% { opacity: 1; } 100% { opacity: .15; } }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="spin on" id="spin"></div>
+    <button class="btn" id="btn" type="button">停止</button>
+  </div>
+<script>
+  var spin = document.getElementById('spin');
+  var btn = document.getElementById('btn');
+  for (var i = 0; i < 12; i++) {
+    var s = document.createElement('span');
+    s.className = 'spoke';
+    s.style.transform = 'rotate(' + (i * 30) + 'deg) translateY(-24px)';
+    s.style.animationDelay = (-1.2 + i * 0.1) + 's';
+    spin.appendChild(s);
+  }
+  btn.addEventListener('click', function () {
+    var on = spin.classList.toggle('on');
+    btn.textContent = on ? '停止' : '开始旋转';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://uiverse.io/timlmit/average-fish-52',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'dot-pulse-ring-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '状态切换',
+    titleZh: '圆点脉冲环加载',
+    titleEn: 'Dot Pulse Ring Loader',
+    description: '8 个圆点围成一圈依次缩放脉冲，像波浪一样扩散，点击可开始或停止。',
+    demoComponent: DotPulseRingLoader,
+    promptZh:
+      '8 个直径 12px 的圆点按 45° 间隔围成一圈，每个以 1.0 秒为周期、ease-in-out 做 scale 从 0 到 1 再回 0 的脉冲、同时 opacity 从 0.5 到 1，相邻圆点延迟 125ms；点击“停止”后圆点回到 scale 0 静止。',
+    promptEn:
+      'Eight 12px dots spaced 45° apart pulse in turn: scale 0 to 1 and back over a 1.0s ease-in-out cycle, opacity 0.5 to 1, each delayed 125ms; clicking "Stop" returns all dots to scale 0.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .ring { position: relative; width: 72px; height: 72px; }
+  .slot { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .dot { display: block; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #0ea5e9; opacity: .5; transform: scale(0); }
+  .ring.on .dot { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(0); opacity: .5; } 50% { transform: scale(1); opacity: 1; } }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="ring on" id="ring"></div>
+    <button class="btn" id="btn" type="button">停止</button>
+  </div>
+<script>
+  var ring = document.getElementById('ring');
+  var btn = document.getElementById('btn');
+  for (var i = 0; i < 8; i++) {
+    var slot = document.createElement('span');
+    slot.className = 'slot';
+    slot.style.transform = 'rotate(' + (i * 45) + 'deg) translateY(-30px)';
+    var d = document.createElement('span');
+    d.className = 'dot';
+    d.style.animationDelay = (-0.875 + i * 0.125) + 's';
+    slot.appendChild(d);
+    ring.appendChild(slot);
+  }
+  btn.addEventListener('click', function () {
+    var on = ring.classList.toggle('on');
+    btn.textContent = on ? '停止' : '开始脉冲';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://UIVERSE.IO/abrahamcalsin/serious-turkey-52',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'material-arc-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '状态切换',
+    titleZh: '弧线描边加载',
+    titleEn: 'Material Arc Loader',
+    description: 'Material 风格圆环：弧线一边旋转一边伸缩描边，点击可暂停。',
+    demoComponent: MaterialArcLoader,
+    promptZh:
+      '半径 32px 的圆环以 2 秒/圈 linear 旋转，同时描边弧线以 4 秒为周期、ease-in-out 在 stroke-dasharray 伸缩中变化（从短弧拉长再缩回），两端圆角；点击“停止”后旋转与伸缩同时暂停。',
+    promptEn:
+      'A 32px-radius ring rotates at 2s per turn (linear) while its arc stretches and shrinks via stroke-dasharray over a 4s ease-in-out cycle, with rounded ends; clicking "Stop" pauses both motions.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .loader { animation: spin 2s linear infinite; }
+  .loader.paused { animation-play-state: paused; }
+  .loader circle { fill: none; stroke-width: 4; stroke-linecap: round; }
+  .track { stroke: #e5e5e5; }
+  .arc { stroke: #0ea5e9; stroke-dasharray: 0 20 180 20 180 20; animation: dash 4s ease-in-out infinite; }
+  .loader.paused .arc { animation-play-state: paused; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes dash { 0% { stroke-dasharray: 0 20 180 20 180 20; } 25% { stroke-dasharray: 0 0 150 50 150 50; } 50% { stroke-dasharray: 0 100 100 100 100 100; } 75% { stroke-dasharray: 0 150 50 150 50 150; } 100% { stroke-dasharray: 0 20 180 20 180 20; } }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <svg class="loader" id="loader" width="80" height="80" viewBox="0 0 80 80">
+      <circle class="track" cx="40" cy="40" r="32"></circle>
+      <circle class="arc" cx="40" cy="40" r="32"></circle>
+    </svg>
+    <button class="btn" id="btn" type="button">停止</button>
+  </div>
+<script>
+  var loader = document.getElementById('loader');
+  var btn = document.getElementById('btn');
+  btn.addEventListener('click', function () {
+    var paused = loader.classList.toggle('paused');
+    btn.textContent = paused ? '开始加载' : '停止';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://UIVERSE.IO/helloppp/soft-eagle-59',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'google-dots-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '物理回弹/惯性',
+    titleZh: '四点循环加载',
+    titleEn: 'Google Dots Loader',
+    description: 'Google 风格四色圆点依次弹跳 14px，点击可开始或停止。',
+    demoComponent: GoogleDotsLoader,
+    promptZh:
+      '蓝红黄绿四个直径 16px 的圆点依次向上弹跳 14px 并放大到 1.15 再落回，每个弹跳周期 900ms、ease-in-out，相邻圆点延迟 120ms；点击“停止”后圆点在 200ms 内回到原位静止。',
+    promptEn:
+      'Four 16px dots in Google colors bounce up 14px in turn, scaling to 1.15 and back, each bounce lasting 900ms with ease-in-out and a 120ms stagger; clicking "Stop" settles them back within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .dots { display: flex; align-items: center; gap: 12px; height: 48px; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; }
+  .dots.on .dot { animation: bounce .9s ease-in-out infinite; }
+  .dots.on .dot:nth-child(1) { background: #4285f4; }
+  .dots.on .dot:nth-child(2) { background: #ea4335; animation-delay: .12s; }
+  .dots.on .dot:nth-child(3) { background: #fbbc05; animation-delay: .24s; }
+  .dots.on .dot:nth-child(4) { background: #34a853; animation-delay: .36s; }
+  .dot:nth-child(1) { background: #4285f4; }
+  .dot:nth-child(2) { background: #ea4335; }
+  .dot:nth-child(3) { background: #fbbc05; }
+  .dot:nth-child(4) { background: #34a853; }
+  @keyframes bounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-14px) scale(1.15); } }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="dots on" id="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <button class="btn" id="btn" type="button">停止</button>
+  </div>
+<script>
+  var dots = document.getElementById('dots');
+  var btn = document.getElementById('btn');
+  btn.addEventListener('click', function () {
+    var on = dots.classList.toggle('on');
+    btn.textContent = on ? '停止' : '开始加载';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'top-progress-bar',
+    componentCategory: '加载与反馈',
+    interactionType: '状态切换',
+    titleZh: '顶部细条加载',
+    titleEn: 'Top Progress Bar',
+    description: 'NProgress 风格：点击模拟加载，页面顶部 3px 细条先快后慢推进，完成后淡出。',
+    demoComponent: TopProgressBar,
+    promptZh:
+      '点击“模拟页面加载”后，页面顶部出现 3px 高的细条，从 0% 开始先快后慢推进（每 60ms 按剩余距离的 8% 加 1.2% 递增），到达 100% 后在 400ms 内淡出；加载期间按钮置灰。',
+    promptEn:
+      'On clicking "Simulate page load", a 3px bar appears at the top of the page and advances fast then slow (every 60ms it adds 8% of the remaining distance plus 1.2%), fading out within 400ms once it reaches 100%; the button is disabled while loading.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .bar { position: fixed; left: 0; top: 0; height: 3px; width: 0%; background: #0ea5e9; opacity: 0; transition: width 120ms ease-out, opacity 400ms ease; }
+  .bar.run { opacity: 1; }
+  .wrap { display: grid; place-items: center; min-height: 100vh; }
+  .card { width: 320px; padding: 32px 24px; text-align: center; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.1); }
+  .card h1 { margin: 0 0 8px; font-size: 16px; }
+  .card p { margin: 0 0 20px; font-size: 13px; color: #737373; }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .btn:disabled { opacity: .4; cursor: default; }
+</style>
+</head>
+<body>
+  <div class="bar" id="bar"></div>
+  <div class="wrap">
+    <div class="card">
+      <h1>模拟页面</h1>
+      <p id="label">点击下方按钮，顶部细条开始推进</p>
+      <button class="btn" id="btn" type="button">模拟页面加载</button>
+    </div>
+  </div>
+<script>
+  var bar = document.getElementById('bar');
+  var btn = document.getElementById('btn');
+  var label = document.getElementById('label');
+  var timer = null;
+  btn.addEventListener('click', function () {
+    if (timer) clearInterval(timer);
+    var p = 0;
+    btn.disabled = true;
+    bar.classList.add('run');
+    label.textContent = '正在加载…';
+    timer = setInterval(function () {
+      p = Math.min(100, p + (100 - p) * 0.08 + 1.2);
+      bar.style.width = p + '%';
+      label.textContent = '正在加载… ' + Math.round(p) + '%';
+      if (p >= 100) {
+        clearInterval(timer);
+        bar.style.opacity = '0';
+        label.textContent = '加载完成';
+        btn.disabled = false;
+        btn.textContent = '重新加载';
+        setTimeout(function () { bar.style.width = '0%'; bar.classList.remove('run'); }, 400);
+      }
+    }, 60);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'spring-toast',
+    componentCategory: '加载与反馈',
+    interactionType: '物理回弹/惯性',
+    titleZh: '弹簧滑入提示',
+    titleEn: 'Spring Toast',
+    description: 'Toast 以弹簧曲线从右下角滑入，停留 3 秒后自动滑出，再次点击重新计时。',
+    demoComponent: SpringToast,
+    promptZh:
+      '点击“弹出提示”后，Toast 从右下角外侧 140px 处以 spring(stiffness:220, damping:14) 滑入并淡入，落位时带轻微 overshoot；停留 3 秒后以同样弹簧曲线滑出消失；再次点击重新计时。',
+    promptEn:
+      'On clicking "Show toast", the toast slides in from 140px outside the bottom-right corner with spring(stiffness:220, damping:14), landing with a slight overshoot; after 3s it slides out with the same spring; clicking again restarts the timer.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .stage { position: relative; width: 360px; height: 220px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); display: grid; place-items: center; }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .toast { position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px; background: #171717; color: #fff; font-size: 14px; box-shadow: 0 10px 24px rgba(0,0,0,.3); transform: translateX(140px); opacity: 0; transition: transform 420ms cubic-bezier(.34, 1.4, .64, 1), opacity 240ms ease; }
+  .toast.show { transform: translateX(0); opacity: 1; }
+  .dot { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 50%; background: #10b981; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <button class="btn" id="btn" type="button">弹出提示</button>
+    <div class="toast" id="toast"><span class="dot">✓</span>设置已保存</div>
+  </div>
+<script>
+  var toast = document.getElementById('toast');
+  var timer = null;
+  document.getElementById('btn').addEventListener('click', function () {
+    if (timer) clearTimeout(timer);
+    toast.classList.add('show');
+    timer = setTimeout(function () { toast.classList.remove('show'); }, 3000);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://www.cssscript.com/spring-toast-ding/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'gooey-toast',
+    componentCategory: '加载与反馈',
+    interactionType: '形变/变形',
+    titleZh: '粘液变形提示',
+    titleEn: 'Gooey Toast',
+    description: '灵动岛风格：黑色小胶囊以弹簧形变展开成提示条，再缩回原形。',
+    demoComponent: GooeyToast,
+    promptZh:
+      '点击“展开提示”后，96×32px 的黑色胶囊以 spring(stiffness:300, damping:22) 在 500ms 内形变为 248×52px 的圆角提示条，内部文案淡入；再点击则以同样弹簧曲线缩回胶囊。',
+    promptEn:
+      'On clicking "Expand", a 96×32px black pill morphs into a 248×52px rounded toast within 500ms with spring(stiffness:300, damping:22), its text fading in; clicking again shrinks it back with the same spring.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .stage { display: flex; align-items: flex-start; justify-content: center; width: 320px; height: 120px; padding-top: 20px; border-radius: 16px; background: #f5f5f5; }
+  .pill { display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; width: 96px; height: 32px; padding: 0 12px; border-radius: 999px; background: #171717; color: #fff; font-size: 14px; transition: width 500ms cubic-bezier(.34, 1.3, .64, 1), height 500ms cubic-bezier(.34, 1.3, .64, 1), border-radius 500ms ease; }
+  .pill.open { width: 248px; height: 52px; border-radius: 16px; }
+  .badge { display: flex; width: 24px; height: 24px; flex: none; align-items: center; justify-content: center; border-radius: 50%; background: #10b981; font-size: 12px; }
+  .txt { opacity: 0; transition: opacity 300ms ease .15s; }
+  .pill.open .txt { opacity: 1; }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="stage">
+      <div class="pill" id="pill"><span class="badge">✓</span><span class="txt">已连接到 Wi-Fi · 信号良好</span></div>
+    </div>
+    <button class="btn" id="btn" type="button">展开提示</button>
+  </div>
+<script>
+  var pill = document.getElementById('pill');
+  var btn = document.getElementById('btn');
+  btn.addEventListener('click', function () {
+    var open = pill.classList.toggle('open');
+    btn.textContent = open ? '收起提示' : '展开提示';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://www.cssscript.com/svg-gooey-toast-physics/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'promise-toast',
+    componentCategory: '加载与反馈',
+    interactionType: '状态切换',
+    titleZh: '异步状态提示',
+    titleEn: 'Promise Toast',
+    description: '点击保存：提示先显示旋转加载，1.2 秒后自动切换为成功勾选。',
+    demoComponent: PromiseToast,
+    promptZh:
+      '点击“保存设置”后，提示以 250ms ease-out 淡入，先显示旋转圈与“正在保存…”；1.2 秒后图标在 200ms 内切换为绿色勾选、文案变为“保存成功”；再次点击重新走一遍流程。',
+    promptEn:
+      'On clicking "Save settings", the toast fades in over 250ms with ease-out, first showing a spinner and "Saving…"; after 1.2s the icon swaps to a green check within 200ms and the text becomes "Saved"; clicking again replays the flow.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .stage { position: relative; display: grid; place-items: center; width: 320px; height: 140px; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+  .hint { font-size: 12px; color: #a3a3a3; }
+  .toast { position: absolute; display: none; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: #171717; color: #fff; font-size: 14px; box-shadow: 0 10px 24px rgba(0,0,0,.3); animation: pop 250ms ease-out; }
+  .toast.show { display: flex; }
+  @keyframes pop { from { transform: translateY(16px) scale(.95); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+  .spin { width: 16px; height: 16px; border: 2px solid #525252; border-top-color: #fff; border-radius: 50%; animation: rot .8s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .check { display: none; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 50%; background: #10b981; font-size: 12px; }
+  .toast.ok .spin { display: none; }
+  .toast.ok .check { display: inline-flex; }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="stage">
+      <span class="hint" id="hint">点击保存，观察提示的状态变化</span>
+      <div class="toast" id="toast"><span class="spin"></span><span class="check">✓</span><span id="txt">正在保存…</span></div>
+    </div>
+    <button class="btn" id="btn" type="button">保存设置</button>
+  </div>
+<script>
+  var toast = document.getElementById('toast');
+  var txt = document.getElementById('txt');
+  var hint = document.getElementById('hint');
+  var timer = null;
+  document.getElementById('btn').addEventListener('click', function () {
+    if (timer) clearTimeout(timer);
+    toast.classList.remove('ok');
+    txt.textContent = '正在保存…';
+    toast.classList.remove('show');
+    void toast.offsetWidth;
+    toast.classList.add('show');
+    hint.style.visibility = 'hidden';
+    timer = setTimeout(function () {
+      toast.classList.add('ok');
+      txt.textContent = '保存成功';
+    }, 1200);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: 'https://www.cssscript.com/toast-notification-notifyx/',
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'hourglass-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '形变/变形',
+    titleZh: '沙漏翻转加载',
+    titleEn: 'Hourglass Loader',
+    description: '沙漏每 2 秒翻转 180°，上下沙粒随翻转流动，点击可暂停。',
+    demoComponent: HourglassLoader,
+    promptZh:
+      '沙漏以 2 秒为周期、ease-in-out 翻转：在 0–45% 保持 0°，55–100% 翻转到 180°，翻转瞬间上下沙粒在 200ms 内交换位置；点击“暂停”后沙漏停在当前角度。',
+    promptEn:
+      'The hourglass flips every 2s with ease-in-out: it holds 0° for the first 45% of the cycle, then rotates to 180° by 55%, the sand swapping chambers within 200ms at the flip; clicking "Pause" freezes it at the current angle.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .hg { animation: flip 2s ease-in-out infinite; transform-origin: center; }
+  .hg.paused { animation-play-state: paused; }
+  @keyframes flip { 0%, 45% { transform: rotate(0deg); } 55%, 100% { transform: rotate(180deg); } }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <svg class="hg" id="hg" width="56" height="80" viewBox="0 0 56 80">
+      <path d="M8 4 H48 L30 38 L48 76 H8 L26 38 Z" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linejoin="round"></path>
+      <path d="M14 10 H42 L32 34 H24 Z" fill="#bae6fd"></path>
+      <path d="M24 46 H32 L42 70 H14 Z" fill="#38bdf8"></path>
+      <circle cx="28" cy="40" r="2" fill="#0ea5e9"></circle>
+    </svg>
+    <button class="btn" id="btn" type="button">暂停</button>
+  </div>
+<script>
+  var hg = document.getElementById('hg');
+  var btn = document.getElementById('btn');
+  btn.addEventListener('click', function () {
+    var paused = hg.classList.toggle('paused');
+    btn.textContent = paused ? '开始翻转' : '暂停';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'liquid-fill-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '形变/变形',
+    titleZh: '液体填充加载',
+    titleEn: 'Liquid Fill Loader',
+    description: '圆形容器内波浪液面从底部上涨到 72% 水位，波浪以 1.6 秒为周期横向流动。',
+    demoComponent: LiquidFillLoader,
+    promptZh:
+      '点击“重新填充”后，液面从 0% 开始每 40ms 上涨 2%，约 1.5 秒到达 72% 水位，液面波浪以 1.6 秒为周期、linear 横向流动；上涨过程液面高度用 120ms linear 过渡。',
+    promptEn:
+      'On clicking "Refill", the liquid level rises from 0% by 2% every 40ms, reaching 72% in about 1.5s, while the wave on the surface flows horizontally on a 1.6s linear loop; the level height transitions over 120ms linear.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .cup { position: relative; width: 112px; height: 112px; overflow: hidden; border: 4px solid #bae6fd; border-radius: 50%; background: #f0f9ff; }
+  .water { position: absolute; left: 0; right: 0; bottom: 0; height: 72%; background: rgba(56,189,248,.8); transition: height 120ms linear; }
+  .wave { position: absolute; left: -80px; top: -8px; width: 272px; height: 16px; background: #38bdf8; border-radius: 50% 50% 0 0; animation: flow 1.6s linear infinite; }
+  @keyframes flow { from { transform: translateX(0); } to { transform: translateX(80px); } }
+  .num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 700; color: #171717; }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="cup">
+      <div class="water" id="water"><div class="wave"></div></div>
+      <span class="num" id="num">72%</span>
+    </div>
+    <button class="btn" id="btn" type="button">重新填充</button>
+  </div>
+<script>
+  var water = document.getElementById('water');
+  var num = document.getElementById('num');
+  var btn = document.getElementById('btn');
+  var timer = null;
+  btn.addEventListener('click', function () {
+    if (timer) clearInterval(timer);
+    var p = 0;
+    btn.textContent = '填充中…';
+    timer = setInterval(function () {
+      p = Math.min(72, p + 2);
+      water.style.height = p + '%';
+      num.textContent = p + '%';
+      if (p >= 72) { clearInterval(timer); btn.textContent = '重新填充'; }
+    }, 40);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'equalizer-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '状态切换',
+    titleZh: '音频均衡加载',
+    titleEn: 'Equalizer Loader',
+    description: '5 根均衡器柱条按 120ms 相位差起伏，像音乐播放时的波形，点击可播放或停止。',
+    demoComponent: EqualizerLoader,
+    promptZh:
+      '5 根 8px 宽的柱条以 900ms 为周期、ease-in-out 在 12px 到 48px 高度之间起伏，相邻柱条延迟 120ms，形成波浪式均衡器；点击“停止”后柱条在 200ms 内回到 12px 静止。',
+    promptEn:
+      'Five 8px bars rise and fall between 12px and 48px on a 900ms ease-in-out cycle, each delayed 120ms from the last, forming a wave equalizer; clicking "Stop" returns the bars to 12px within 200ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .eq { display: flex; align-items: center; gap: 6px; height: 56px; }
+  .bar { width: 8px; height: 12px; border-radius: 4px; background: #0ea5e9; }
+  .eq.on .bar { animation: bounce .9s ease-in-out infinite; }
+  .eq.on .bar:nth-child(2) { animation-delay: .12s; }
+  .eq.on .bar:nth-child(3) { animation-delay: .24s; }
+  .eq.on .bar:nth-child(4) { animation-delay: .36s; }
+  .eq.on .bar:nth-child(5) { animation-delay: .48s; }
+  @keyframes bounce { 0%, 100% { height: 12px; } 50% { height: 48px; } }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eq on" id="eq"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+    <button class="btn" id="btn" type="button">停止</button>
+  </div>
+<script>
+  var eq = document.getElementById('eq');
+  var btn = document.getElementById('btn');
+  btn.addEventListener('click', function () {
+    var on = eq.classList.toggle('on');
+    btn.textContent = on ? '停止' : '开始播放';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'battery-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '状态切换',
+    titleZh: '充电电池加载',
+    titleEn: 'Battery Charge Loader',
+    description: '点击充电，电池内电量在 3 秒内从 0% 充到 100%，充满后显示已充满。',
+    demoComponent: BatteryLoader,
+    promptZh:
+      '点击“开始充电”后，电池内绿色电量条在 3 秒内从 0% 线性充到 100%，每 30ms 更新 1%，中间数字同步递增；充满后文案变为“已充满”，点击可重新充电。',
+    promptEn:
+      'On clicking "Start charging", the green fill inside the battery rises linearly from 0% to 100% in 3s, updating 1% every 30ms with the number counting up in sync; once full the label becomes "Fully charged", and clicking restarts the charge.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .row { display: flex; align-items: center; gap: 6px; }
+  .battery { position: relative; width: 112px; height: 48px; overflow: hidden; border: 3px solid #171717; border-radius: 8px; background: #fff; }
+  .fill { height: 100%; width: 0%; background: #10b981; transition: width 100ms linear; }
+  .num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #171717; }
+  .tip { width: 6px; height: 20px; border-radius: 0 4px 4px 0; background: #171717; }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+  p { margin: 0; font-size: 14px; color: #737373; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row">
+      <div class="battery"><div class="fill" id="fill"></div><span class="num" id="num">0%</span></div>
+      <div class="tip"></div>
+    </div>
+    <p id="label">点击下方按钮开始充电</p>
+    <button class="btn" id="btn" type="button">开始充电</button>
+  </div>
+<script>
+  var fill = document.getElementById('fill');
+  var num = document.getElementById('num');
+  var label = document.getElementById('label');
+  var btn = document.getElementById('btn');
+  var timer = null;
+  btn.addEventListener('click', function () {
+    if (timer) clearInterval(timer);
+    var p = 0;
+    btn.textContent = '充电中…';
+    label.textContent = '充电中…';
+    timer = setInterval(function () {
+      p = Math.min(100, p + 1);
+      fill.style.width = p + '%';
+      num.textContent = p + '%';
+      if (p >= 100) { clearInterval(timer); btn.textContent = '重新充电'; label.textContent = '已充满 ⚡'; }
+    }, 30);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'scanline-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '状态切换',
+    titleZh: '扫描线加载',
+    titleEn: 'Scanline Loader',
+    description: '一道亮线在卡片内从上到下循环扫描，扫过的行依次点亮，点击可开始或停止。',
+    demoComponent: ScanlineLoader,
+    promptZh:
+      '亮线在卡片内以 1.6 秒为周期、ease-in-out 从顶部扫到底部再回到顶部，带 12px 蓝色光晕；扫过时每行圆点在 200ms 内由灰变蓝；点击“停止扫描”后亮线在 300ms 内淡出。',
+    promptEn:
+      'A bright line sweeps the card top to bottom and back on a 1.6s ease-in-out loop with a 12px blue glow; as it passes, each row dot turns from grey to blue within 200ms; clicking "Stop" fades the line out within 300ms.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .card { position: relative; width: 288px; overflow: hidden; padding: 16px; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; }
+  .line { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #0ea5e9; box-shadow: 0 0 12px rgba(14,165,233,.8); animation: scan 1.6s ease-in-out infinite; }
+  @keyframes scan { 0% { top: 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: calc(100% - 3px); opacity: 0; } }
+  .row { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; color: #525252; }
+  .row .dot { width: 8px; height: 8px; border-radius: 50%; background: #0ea5e9; }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="line" id="line"></div>
+      <div class="row"><span class="dot"></span>正在连接服务器…</div>
+      <div class="row"><span class="dot"></span>正在校验账号…</div>
+      <div class="row"><span class="dot"></span>正在同步数据…</div>
+      <div class="row"><span class="dot"></span>正在渲染页面…</div>
+    </div>
+    <button class="btn" id="btn" type="button">停止扫描</button>
+  </div>
+<script>
+  var line = document.getElementById('line');
+  var btn = document.getElementById('btn');
+  btn.addEventListener('click', function () {
+    var hidden = line.style.display === 'none';
+    line.style.display = hidden ? '' : 'none';
+    btn.textContent = hidden ? '停止扫描' : '开始扫描';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'circular-text-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '状态切换',
+    titleZh: '环形文字加载',
+    titleEn: 'Circular Text Loader',
+    description: '“LOADING • PLEASE WAIT •”环形文字绕圈旋转，中心圆点同步转动，点击可暂停。',
+    demoComponent: CircularTextLoader,
+    promptZh:
+      '环形文字沿半径 36px 的圆周排列，以 4 秒/圈 linear 匀速旋转，中心 6px 圆点同步转动；点击“停止”后旋转在 300ms 内停下，文字停在当前角度。',
+    promptEn:
+      'The text "LOADING • PLEASE WAIT •" is laid out along a 36px-radius circle and rotates at a constant 4s per turn (linear), with a 6px center dot spinning along; clicking "Stop" halts the rotation within 300ms at the current angle.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .ring { animation: spin 4s linear infinite; transform-origin: center; }
+  .ring.paused { animation-play-state: paused; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <svg width="112" height="112" viewBox="0 0 100 100">
+      <defs><path id="cp" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0" fill="none"></path></defs>
+      <g class="ring" id="ring"><text font-size="10.5" letter-spacing="2" fill="#525252" font-weight="600"><textPath href="#cp">LOADING • PLEASE WAIT • </textPath></text></g>
+      <circle cx="50" cy="50" r="6" fill="#0ea5e9"></circle>
+    </svg>
+    <button class="btn" id="btn" type="button">停止</button>
+  </div>
+<script>
+  var ring = document.getElementById('ring');
+  var btn = document.getElementById('btn');
+  btn.addEventListener('click', function () {
+    var paused = ring.classList.toggle('paused');
+    btn.textContent = paused ? '开始旋转' : '停止';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'count-up-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '状态切换',
+    titleZh: '数字滚动加载',
+    titleEn: 'Count Up Loader',
+    description: '点击开始，数字从 0 滚动到 100，下方进度条同步填充，2.5 秒完成。',
+    demoComponent: CountUpLoader,
+    promptZh:
+      '点击“开始计数”后，数字从 0 开始每 25ms 递增 1，2.5 秒到达 100，下方进度条宽度同步填充（100ms linear 过渡），数字用 tabular-nums 等宽显示；计数期间按钮置灰。',
+    promptEn:
+      'On clicking "Start counting", the number climbs from 0 by 1 every 25ms, reaching 100 in 2.5s, while the bar below fills in sync with a 100ms linear transition and the digits render in tabular-nums; the button is disabled while counting.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; width: 256px; text-align: center; }
+  .num { font-size: 48px; font-weight: 700; font-variant-numeric: tabular-nums; color: #171717; }
+  .track { height: 8px; margin-top: 16px; overflow: hidden; border-radius: 999px; background: #e5e5e5; }
+  .fill { height: 100%; width: 0%; border-radius: 999px; background: #0ea5e9; transition: width 100ms linear; }
+  p { margin: 12px 0 0; font-size: 14px; color: #737373; }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+  .btn:disabled { opacity: .4; cursor: default; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <div class="num" id="num">0%</div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <p id="label">点击下方按钮开始计数</p>
+    </div>
+    <button class="btn" id="btn" type="button">开始计数</button>
+  </div>
+<script>
+  var num = document.getElementById('num');
+  var fill = document.getElementById('fill');
+  var label = document.getElementById('label');
+  var btn = document.getElementById('btn');
+  var timer = null;
+  btn.addEventListener('click', function () {
+    if (timer) clearInterval(timer);
+    var p = 0;
+    btn.disabled = true;
+    label.textContent = '数字滚动中…';
+    timer = setInterval(function () {
+      p = Math.min(100, p + 1);
+      num.textContent = p + '%';
+      fill.style.width = p + '%';
+      if (p >= 100) { clearInterval(timer); btn.disabled = false; btn.textContent = '重新计数'; label.textContent = '加载完成'; }
+    }, 25);
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'swipe-toast',
+    componentCategory: '加载与反馈',
+    interactionType: '拖拽/滑动',
+    titleZh: '滑动关闭提示',
+    titleEn: 'Swipe to Dismiss Toast',
+    description: '提示可左右拖动，拖出 80px 松手即滑出关闭，不足则弹簧回弹。',
+    demoComponent: SwipeToast,
+    promptZh:
+      '按住提示左右拖动，提示跟随手指移动（dragElastic 0.6）；松手时若位移超过 80px，提示以 spring(stiffness:300, damping:25) 滑出关闭，不足 80px 则以同样弹簧曲线回弹到原位；点击“重新显示提示”恢复。',
+    promptEn:
+      'Drag the toast left or right and it follows the finger (dragElastic 0.6); on release past 80px it slides away with spring(stiffness:300, damping:25), otherwise it springs back to place with the same curve; "Show again" restores it.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .stage { display: grid; place-items: center; width: 320px; height: 140px; overflow: hidden; border-radius: 16px; background: #f5f5f5; }
+  .toast { display: flex; align-items: center; gap: 8px; width: 256px; padding: 12px 16px; border-radius: 12px; background: #171717; color: #fff; font-size: 14px; box-shadow: 0 10px 24px rgba(0,0,0,.3); touch-action: none; user-select: none; cursor: grab; transition: transform 300ms cubic-bezier(.34, 1.3, .64, 1), opacity 250ms ease; }
+  .toast.dragging { transition: none; }
+  .toast.off { transform: translateX(320px); opacity: 0; pointer-events: none; }
+  .badge { display: flex; width: 20px; height: 20px; flex: none; align-items: center; justify-content: center; border-radius: 50%; background: #0ea5e9; font-size: 12px; }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+  p { margin: 0; font-size: 14px; color: #737373; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="stage">
+      <div class="toast" id="toast"><span class="badge">i</span><span>新版本已发布，左右滑动可关闭</span></div>
+    </div>
+    <p>拖动超过 80px 松手关闭，不足则回弹</p>
+    <button class="btn" id="btn" type="button">重新显示提示</button>
+  </div>
+<script>
+  var toast = document.getElementById('toast');
+  var startX = 0, dx = 0, dragging = false;
+  toast.addEventListener('pointerdown', function (e) {
+    dragging = true; startX = e.clientX; dx = 0;
+    toast.classList.add('dragging');
+    toast.setPointerCapture(e.pointerId);
+  });
+  toast.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    dx = (e.clientX - startX) * 0.6;
+    toast.style.transform = 'translateX(' + dx + 'px)';
+  });
+  function end() {
+    if (!dragging) return;
+    dragging = false;
+    toast.classList.remove('dragging');
+    toast.style.transform = '';
+    if (Math.abs(dx) > 80) toast.classList.add('off');
+    dx = 0;
+  }
+  toast.addEventListener('pointerup', end);
+  toast.addEventListener('pointercancel', end);
+  document.getElementById('btn').addEventListener('click', function () {
+    toast.classList.remove('off');
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'elastic-ball-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '物理回弹/惯性',
+    titleZh: '弹性小球加载',
+    titleEn: 'Elastic Ball Loader',
+    description: '小球下落触地时压扁、弹起时拉长，带弹性回弹，阴影同步缩放。',
+    demoComponent: ElasticBallLoader,
+    promptZh:
+      '小球以 800ms 为周期、ease-in 下落 72px 后触地：触地瞬间 scaleY 压到 0.72、scaleX 拉到 1.28，弹起时 scaleY 拉到 1.12 再恢复，地面阴影同步在 0.7 到 1.2 之间缩放、透明度在 0.35 到 0.9 之间变化；点击可停止。',
+    promptEn:
+      'The ball drops 72px over an 800ms ease-in cycle: on landing it squashes to scaleY 0.72 and scaleX 1.28, stretches to scaleY 1.12 on the way up, while the ground shadow scales between 0.7 and 1.2 and its opacity breathes between 0.35 and 0.9; clicking stops it.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .stage { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 112px; }
+  .ball { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(#fb7185, #e11d48); }
+  .stage.on .ball { animation: jump .8s ease-in infinite; }
+  .stage.on .shadow { animation: shadow .8s ease-in infinite; }
+  @keyframes jump { 0% { transform: translateY(0) scale(1, 1); } 45% { transform: translateY(-72px) scale(.92, 1.12); } 85% { transform: translateY(0) scale(1.28, .72); } 100% { transform: translateY(0) scale(1, 1); } }
+  .shadow { width: 48px; height: 8px; margin-top: 4px; border-radius: 50%; background: #d4d4d4; opacity: .9; }
+  @keyframes shadow { 0%, 100% { transform: scaleX(.7); opacity: .9; } 45% { transform: scaleX(1.2); opacity: .35; } }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="stage on" id="stage">
+      <div class="ball"></div>
+      <div class="shadow"></div>
+    </div>
+    <button class="btn" id="btn" type="button">停止弹跳</button>
+  </div>
+<script>
+  var stage = document.getElementById('stage');
+  var btn = document.getElementById('btn');
+  btn.addEventListener('click', function () {
+    var on = stage.classList.toggle('on');
+    btn.textContent = on ? '停止弹跳' : '开始弹跳';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'shimmer-text-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '状态切换',
+    titleZh: '流光文字加载',
+    titleEn: 'Shimmer Text Loader',
+    description: '“加载中…”文字带渐变流光从左向右循环扫过，点击可开始或停止。',
+    demoComponent: ShimmerTextLoader,
+    promptZh:
+      '“加载中…”文字用 background-clip:text 的灰蓝渐变填充，流光带以 1.8 秒为周期、linear 从 background-position 200% 扫到 -200% 并无限循环；点击“停止”后流光停在当前位置。',
+    promptEn:
+      'The text "Loading…" is filled with a grey-blue gradient via background-clip:text; a highlight band sweeps from background-position 200% to -200% every 1.8s with linear timing, looping infinitely; clicking "Stop" freezes the band in place.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .text { font-size: 32px; font-weight: 700; background: linear-gradient(90deg, #a3a3a3 0%, #a3a3a3 40%, #0ea5e9 50%, #a3a3a3 60%, #a3a3a3 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .text.on { animation: shimmer 1.8s linear infinite; }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="text on" id="text">加载中…</div>
+    <button class="btn" id="btn" type="button">停止</button>
+  </div>
+<script>
+  var text = document.getElementById('text');
+  var btn = document.getElementById('btn');
+  btn.addEventListener('click', function () {
+    var on = text.classList.toggle('on');
+    btn.textContent = on ? '停止' : '开始流光';
+  });
+</script>
+</body>
+</html>`,
+    sourceUrl: null,
+    addedAt: '2026-12-08',
+    source: 'official',
+  },
+  {
+    id: 'gear-loader',
+    componentCategory: '加载与反馈',
+    interactionType: '状态切换',
+    titleZh: '齿轮旋转加载',
+    titleEn: 'Gear Loader',
+    description: '大齿轮顺时针转、小齿轮逆时针转互相啮合，点击可开始或停止。',
+    demoComponent: GearLoader,
+    promptZh:
+      '大齿轮（8 齿）以 2 秒/圈 linear 顺时针旋转，小齿轮（6 齿）以 1.33 秒/圈 linear 逆时针旋转，齿数比 8:6 对应转速比，视觉上互相啮合；点击“停止”后两个齿轮同时停下。',
+    promptEn:
+      'The large 8-tooth gear rotates clockwise at 2s per turn (linear) while the small 6-tooth gear rotates counter-clockwise at 1.33s per turn, the 8:6 tooth ratio matching the speed ratio so they appear meshed; clicking "Stop" halts both.',
+    codeSnippet: `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f5f5f4; font-family: system-ui; }
+  .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .cw { animation: spin 2s linear infinite; transform-origin: center; transform-box: fill-box; }
+  .ccw { animation: spin-rev 1.33s linear infinite; transform-origin: center; transform-box: fill-box; }
+  .cw.paused, .ccw.paused { animation-play-state: paused; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes spin-rev { to { transform: rotate(-360deg); } }
+  .btn { border: 0; border-radius: 999px; background: #171717; color: #fff; padding: 8px 20px; font: 600 14px/1 system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <svg width="120" height="90" viewBox="0 0 120 90">
+      <g class="cw" id="big" fill="#0ea5e9">
+        <circle cx="38" cy="45" r="20"></circle>
+        <rect x="33" y="18" width="10" height="12" rx="2"></rect>
+        <rect x="33" y="18" width="10" height="12" rx="2" transform="rotate(45 38 45)"></rect>
+        <rect x="33" y="18" width="10" height="12" rx="2" transform="rotate(90 38 45)"></rect>
+        <rect x="33" y="18" width="10" height="12" rx="2" transform="rotate(135 38 45)"></rect>
+        <rect x="33" y="18" width="10" height="12" rx="2" transform="rotate(180 38 45)"></rect>
+        <rect x="33" y="18" width="10" height="12" rx="2" transform="rotate(225 38 45)"></rect>
+        <rect x="33" y="18" width="10" height="12" rx="2" transform="rotate(270 38 45)"></rect>
+        <rect x="33" y="18" width="10" height="12" rx="2" transform="rotate(315 38 45)"></rect>
+        <circle cx="38" cy="45" r="8" fill="#fff"></circle>
+      </g>
+      <g class="ccw" id="small" fill="#f59e0b">
+        <circle cx="82" cy="45" r="14"></circle>
+        <rect x="78" y="26" width="8" height="9" rx="2"></rect>
+        <rect x="78" y="26" width="8" height="9" rx="2" transform="rotate(60 82 45)"></rect>
+        <rect x="78" y="26" width="8" height="9" rx="2" transform="rotate(120 82 45)"></rect>
+        <rect x="78" y="26" width="8" height="9" rx="2" transform="rotate(180 82 45)"></rect>
+        <rect x="78" y="26" width="8" height="9" rx="2" transform="rotate(240 82 45)"></rect>
+        <rect x="78" y="26" width="8" height="9" rx="2" transform="rotate(300 82 45)"></rect>
+        <circle cx="82" cy="45" r="5" fill="#fff"></circle>
+      </g>
+    </svg>
+    <button class="btn" id="btn" type="button">停止</button>
+  </div>
+<script>
+  var big = document.getElementById('big');
+  var small = document.getElementById('small');
+  var btn = document.getElementById('btn');
+  btn.addEventListener('click', function () {
+    var paused = big.classList.toggle('paused');
+    small.classList.toggle('paused', paused);
+    btn.textContent = paused ? '开始转动' : '停止';
   });
 </script>
 </body>
