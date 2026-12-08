@@ -61,7 +61,7 @@ export default function CategoryPage() {
           这个分类下还没有效果，下一轮按相同模式补齐。
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {sorted.map((e) => (
             <EffectCard key={e.id} effect={e} />
           ))}
