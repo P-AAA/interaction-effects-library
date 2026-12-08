@@ -1,0 +1,27 @@
+# 每周自动发现站外效果链接（链接级，不复制对方代码）
+name: Discover external effect links
+
+on:
+  schedule:
+    # 每周一 02:00 UTC 跑一次
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Discover links into Supabase discovery_queue
+        run: node scripts/discover.mjs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
