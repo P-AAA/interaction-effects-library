@@ -5,6 +5,7 @@ import CategoryPage from './pages/CategoryPage';
 import EffectPage from './pages/EffectPage';
 import FavoritesPage from './pages/FavoritesPage';
 import SubmitPage from './pages/SubmitPage';
+import ManagePage from './pages/ManagePage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import Sidebar from './components/Sidebar';
 
@@ -142,6 +143,7 @@ export default function App() {
             <Route path="/effect/:id" element={<EffectPage />} />
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/submit" element={<SubmitPage />} />
+            <Route path="/manage" element={<ManagePage />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route
               path="*"

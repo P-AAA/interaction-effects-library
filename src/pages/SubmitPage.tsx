@@ -6,6 +6,7 @@ import { VALID_COMBOS, validateEffect } from '../lib/validation';
 import type { EffectInput } from '../lib/validation';
 import type { ComponentCategory, InteractionType } from '../types';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { getClientId } from '../lib/stats';
 
 /** 投稿页 /submit：表单 → validateEffect 校验 → 写入 submissions 表（status=published） */
 
@@ -35,6 +36,7 @@ export default function SubmitPage() {
   const [promptEn, setPromptEn] = useState('');
   const [codeSnippet, setCodeSnippet] = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
+  const [submitterName, setSubmitterName] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [success, setSuccess] = useState(false);
@@ -59,6 +61,7 @@ export default function SubmitPage() {
     setPromptEn('');
     setCodeSnippet('');
     setSourceUrl('');
+    setSubmitterName('');
     setAgreed(false);
   }
 
@@ -95,7 +98,11 @@ export default function SubmitPage() {
     }
 
     setSubmitting(true);
-    const { error } = await supabase.from('submissions').insert({
+    // author_client_id 是必填列（无默认值），必须传本机 client_id，否则整行写不进去；
+    // submitter_name 是投稿人昵称（可选，不填为匿名）。如果用户还没跑
+    // manage-submissions.sql（submitter_name 列还不存在），去掉该字段重试一次，
+    // 保证投稿在跑 SQL 之前也能提交。
+    const row = {
       id: makeUserId(),
       title_zh: titleZh.trim(),
       title_en: titleEn.trim(),
@@ -108,7 +115,14 @@ export default function SubmitPage() {
       source_url: sourceUrl.trim() || null,
       status: 'published',
       added_at: new Date().toISOString(),
-    });
+      author_client_id: getClientId(),
+    };
+    let { error } = await supabase
+      .from('submissions')
+      .insert({ ...row, submitter_name: submitterName.trim() || null });
+    if (error && error.message.includes('submitter_name')) {
+      ({ error } = await supabase.from('submissions').insert(row));
+    }
     setSubmitting(false);
 
     if (error) {
@@ -287,6 +301,19 @@ export default function SubmitPage() {
             onChange={(e) => setSourceUrl(e.target.value)}
             className={inputClass}
             placeholder="https://…（如填，须以 http:// 或 https:// 开头）"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="submitterName" className={labelClass}>
+            投稿人昵称（可选）
+          </label>
+          <input
+            id="submitterName"
+            value={submitterName}
+            onChange={(e) => setSubmitterName(e.target.value)}
+            className={inputClass}
+            placeholder="不填显示为匿名"
           />
         </div>
 

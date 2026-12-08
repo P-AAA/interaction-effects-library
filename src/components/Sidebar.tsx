@@ -42,7 +42,7 @@ function SidebarSvg({ children }: { children: ReactNode }) {
   );
 }
 
-/** 顶部 4 个入口的图标：首页（房子）、我的收藏（星星）、投稿（上传）、数据分析（柱状图） */
+/** 顶部 5 个入口的图标：首页（房子）、我的收藏（星星）、投稿（上传）、投稿管理（审核夹）、数据分析（柱状图） */
 const TOP_LINK_ICONS: Record<string, ReactNode> = {
   '/': (
     <SidebarSvg>
@@ -61,6 +61,13 @@ const TOP_LINK_ICONS: Record<string, ReactNode> = {
       <path d="M12 15V4" />
       <path d="M7 8.5L12 3.5l5 5" />
       <path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />
+    </SidebarSvg>
+  ),
+  '/manage': (
+    <SidebarSvg>
+      <rect x="6" y="4" width="12" height="17" rx="2" />
+      <path d="M9 4.5h6" />
+      <path d="M9 13.5l2 2 4-4.5" />
     </SidebarSvg>
   ),
   '/analytics': (
@@ -136,6 +143,7 @@ const TOP_LINKS = [
   { to: '/', label: '首页', end: true },
   { to: '/favorites', label: '我的收藏', end: false },
   { to: '/submit', label: '投稿', end: false },
+  { to: '/manage', label: '投稿管理', end: false },
   { to: '/analytics', label: '数据分析', end: false },
 ] as const;
 
@@ -172,7 +180,7 @@ function RowHighlight({ layoutId }: { layoutId: string }) {
  *   鼠标离开侧边栏滑回选中项；选中项文字加粗。各行自身不再带 hover 背景。
  * - 折叠成窄边时，悬停图标在图标右侧弹出深色文字标签（fixed 定位，不被裁剪）。
  * - 移动端：收成抽屉，汉堡按钮打开，点链接后自动收起。
- * 内容顺序：首页 / 我的收藏 / 投稿 / 数据分析，分隔线，8 个一级分类（可折叠），
+ * 内容顺序：首页 / 我的收藏 / 投稿 / 投稿管理 / 数据分析，分隔线，8 个一级分类（可折叠），
  * 二级只用 VALID_COMBOS 矩阵里的合法组合；当前路由对应的一级/二级高亮，
  * 当前一级分组按路由自动展开；每项后带该分类的效果数。
  * 折叠成窄边时只显示图标（图标可点，进对应页面/分类），展开后显示图标 + 文字。
@@ -300,6 +308,7 @@ export default function Sidebar({
     if (pathname === '/') return 'top:/';
     if (pathname === '/favorites') return 'top:/favorites';
     if (pathname === '/submit') return 'top:/submit';
+    if (pathname === '/manage') return 'top:/manage';
     if (pathname === '/analytics') return 'top:/analytics';
     return null;
   }, [activeCategory, activeType, expanded, pathname]);
