@@ -36,5 +36,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # deploy-pages 有时会查不到刚上传的 artifact，等 30 秒再发布
+      - run: sleep 30
       - id: deployment
         uses: actions/deploy-pages@v4
