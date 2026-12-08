@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link, NavLink, useMatch } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Link, NavLink, useLocation, useMatch } from 'react-router-dom';
 import { COMPONENT_CATEGORIES } from '../data/effects';
 import { VALID_COMBOS } from '../lib/validation';
 import { useEffects } from '../lib/useEffects';
@@ -146,10 +147,30 @@ function isComponentCategory(value: string | undefined): value is ComponentCateg
 }
 
 /**
+ * 行内弹簧高亮块：白色圆角块 + 1px 描边 + 柔和阴影。
+ * layoutId 共享元素动画，spring(stiffness: 500, damping: 32)，约 220ms 滑到目标行。
+ * 每个容器（展开层 / 折叠图标轨 / 移动端抽屉）用不同的 layoutId，
+ * 因为展开层与图标轨在交叉淡入淡出期间同时挂载。absolute inset-0 z-0 在行内最底层，
+ * pointer-events-none，不挡 chevron 等按钮的点击；文字包在 relative z-10 里。
+ */
+function RowHighlight({ layoutId }: { layoutId: string }) {
+  return (
+    <motion.div
+      layoutId={layoutId}
+      className="pointer-events-none absolute inset-0 z-0 rounded-lg bg-white shadow-sm ring-1 ring-neutral-200"
+      transition={{ type: 'spring', stiffness: 500, damping: 32 }}
+    />
+  );
+}
+
+/**
  * 左侧边栏目录：
  * - 桌面端：宽 248px、白色背景、右边框、独立滚动，随页面固定；
  *   折叠/展开是单根 aside 的宽度过渡（300ms ease-in-out），两层内容交叉淡入淡出；
  *   拖拽调宽时去掉过渡、宽度实时跟手。
+ * - 导航行高亮：白色高亮块用 layoutId 在行之间弹簧滑动；悬停哪行滑到哪行，
+ *   鼠标离开侧边栏滑回选中项；选中项文字加粗。各行自身不再带 hover 背景。
+ * - 折叠成窄边时，悬停图标在图标右侧弹出深色文字标签（fixed 定位，不被裁剪）。
  * - 移动端：收成抽屉，汉堡按钮打开，点链接后自动收起。
  * 内容顺序：首页 / 我的收藏 / 投稿 / 数据分析，分隔线，8 个一级分类（可折叠），
  * 二级只用 VALID_COMBOS 矩阵里的合法组合；当前路由对应的一级/二级高亮，
@@ -165,6 +186,7 @@ export default function Sidebar({
   onWidthChange,
 }: SidebarProps) {
   const { effects } = useEffects();
+  const { pathname } = useLocation();
   const matchType = useMatch('/category/:componentCategory/:interactionType');
   const matchCat = useMatch('/category/:componentCategory');
   const rawCat = matchType?.params.componentCategory ?? matchCat?.params.componentCategory;
@@ -258,30 +280,80 @@ export default function Sidebar({
     return { byCat, byType };
   }, [effects]);
 
-  const content = (
-    <div className="flex flex-col gap-1 px-3 py-4">
-      {TOP_LINKS.map((l) => (
-        <NavLink
-          key={l.to}
-          to={l.to}
-          end={l.end}
-          onClick={onClose}
-          className={({ isActive }) =>
-            `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition ${
-              isActive
-                ? 'bg-neutral-900 font-medium text-white'
-                : 'text-neutral-800 hover:bg-neutral-200'
-            }`
-          }
-        >
-          {TOP_LINK_ICONS[l.to]}
-          <span className="truncate">{l.label}</span>
-        </NavLink>
-      ))}
+  /**
+   * 选中项 id（由路由决定）：
+   * - 分类/二级页：对应分类或二级项；二级行没渲染（所属分类被手动收起）时退到一级分类行；
+   * - 首页/收藏/投稿/数据分析：对应入口；其它页（效果详情等）没有选中项。
+   */
+  const selectedId = useMemo<string | null>(() => {
+    if (activeCategory) {
+      const validType =
+        activeType &&
+        (VALID_COMBOS[activeCategory] as string[]).includes(activeType)
+          ? activeType
+          : undefined;
+      if (validType && expanded.has(activeCategory)) {
+        return `type:${activeCategory}|||${validType}`;
+      }
+      return `cat:${activeCategory}`;
+    }
+    if (pathname === '/') return 'top:/';
+    if (pathname === '/favorites') return 'top:/favorites';
+    if (pathname === '/submit') return 'top:/submit';
+    if (pathname === '/analytics') return 'top:/analytics';
+    return null;
+  }, [activeCategory, activeType, expanded, pathname]);
+
+  // 悬停高亮：行 onMouseEnter 设置，侧边栏内容区 onMouseLeave 清空；
+  // 高亮目标 = 悬停项，没有悬停时回到选中项。
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const targetId = hoveredId ?? selectedId;
+
+  // 折叠态悬浮标签：fixed 定位，渲染在 aside 外面，不被 overflow-hidden 裁掉
+  const [railTip, setRailTip] = useState<{ label: string; top: number; left: number } | null>(
+    null,
+  );
+  const showRailTip = (e: React.MouseEvent, label: string) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setRailTip({ label, top: rect.top + rect.height / 2, left: rect.right + 8 });
+  };
+  // 展开后悬浮标签一定消失
+  useEffect(() => {
+    if (!collapsed) setRailTip(null);
+  }, [collapsed]);
+
+  /** 展开态内容（桌面端展开层与移动端抽屉共用，各用自己的 layoutId） */
+  const renderContent = (layoutId: string) => (
+    <div className="flex flex-col gap-1 px-3 py-4" onMouseLeave={() => setHoveredId(null)}>
+      {TOP_LINKS.map((l) => {
+        const rowId = `top:${l.to}`;
+        const isSelected = selectedId === rowId;
+        return (
+          <NavLink
+            key={l.to}
+            to={l.to}
+            end={l.end}
+            onClick={onClose}
+            onMouseEnter={() => setHoveredId(rowId)}
+            className={`relative rounded-lg px-3 py-2 text-sm ${
+              isSelected ? 'font-bold text-neutral-900' : 'text-neutral-800'
+            }`}
+          >
+            {targetId === rowId && <RowHighlight layoutId={layoutId} />}
+            <span className="relative z-10 flex items-center gap-2.5">
+              {TOP_LINK_ICONS[l.to]}
+              <span className="truncate">{l.label}</span>
+            </span>
+          </NavLink>
+        );
+      })}
 
       <div className="my-3 border-t border-neutral-200" />
 
-      <div className="flex items-center justify-between px-3 pb-1">
+      <div
+        className="flex items-center justify-between px-3 pb-1"
+        onMouseEnter={() => setHoveredId(null)}
+      >
         <p className="text-xs font-medium text-neutral-600">分类</p>
         <button
           type="button"
@@ -295,20 +367,21 @@ export default function Sidebar({
 
       {COMPONENT_CATEGORIES.map((c) => {
         const cat = c.value;
+        const catId = `cat:${cat}`;
         const isOpen = expanded.has(cat);
-        const isActiveCat = activeCategory === cat;
+        const isSelected = selectedId === catId;
         return (
           <div key={cat}>
             <div
-              className={`flex items-center rounded-lg transition ${
-                isActiveCat ? 'bg-neutral-200' : 'hover:bg-neutral-200'
-              }`}
+              className="relative flex items-center rounded-lg"
+              onMouseEnter={() => setHoveredId(catId)}
             >
+              {targetId === catId && <RowHighlight layoutId={layoutId} />}
               <Link
                 to={`/category/${encodeURIComponent(cat)}`}
                 onClick={onClose}
-                className={`flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-sm ${
-                  isActiveCat ? 'font-medium text-neutral-900' : 'text-neutral-800'
+                className={`relative z-10 flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-sm ${
+                  isSelected ? 'font-bold text-neutral-900' : 'text-neutral-800'
                 }`}
               >
                 {CATEGORY_ICONS[cat]}
@@ -322,7 +395,7 @@ export default function Sidebar({
                 onClick={() => toggle(cat)}
                 aria-label={isOpen ? `收起${cat}` : `展开${cat}`}
                 aria-expanded={isOpen}
-                className="shrink-0 px-2 py-1 text-2xl leading-none text-neutral-700 hover:text-neutral-900"
+                className="relative z-10 shrink-0 px-2 py-1 text-2xl leading-none text-neutral-700 hover:text-neutral-900"
               >
                 <span
                   className={`inline-block transition-transform ${isOpen ? 'rotate-90' : ''}`}
@@ -334,21 +407,26 @@ export default function Sidebar({
             {isOpen && (
               <div className="mb-1 ml-3 mt-0.5 flex flex-col gap-0.5 border-l border-neutral-200 pl-3">
                 {VALID_COMBOS[cat].map((t) => {
-                  const isActiveType = isActiveCat && activeType === t;
+                  const typeId = `type:${cat}|||${t}`;
+                  const isTypeSelected = selectedId === typeId;
                   return (
                     <Link
                       key={t}
                       to={`/category/${encodeURIComponent(cat)}/${encodeURIComponent(t)}`}
                       onClick={onClose}
-                      className={`truncate rounded-md px-2 py-1.5 text-xs transition ${
-                        isActiveType
-                          ? 'bg-sky-100 font-medium text-sky-700'
-                          : 'text-neutral-700 hover:bg-neutral-200 hover:text-neutral-900'
+                      onMouseEnter={() => setHoveredId(typeId)}
+                      className={`relative truncate rounded-md px-2 py-1.5 text-xs ${
+                        isTypeSelected
+                          ? 'font-bold text-sky-700'
+                          : 'text-neutral-700 hover:text-neutral-900'
                       }`}
                     >
-                      {t}
-                      <span className="ml-1.5 text-neutral-500">
-                        {counts.byType.get(`${cat}|||${t}`) ?? 0}
+                      {targetId === typeId && <RowHighlight layoutId={layoutId} />}
+                      <span className="relative z-10">
+                        {t}
+                        <span className="ml-1.5 text-neutral-500">
+                          {counts.byType.get(`${cat}|||${t}`) ?? 0}
+                        </span>
                       </span>
                     </Link>
                   );
@@ -361,46 +439,65 @@ export default function Sidebar({
     </div>
   );
 
-  /** 折叠态图标轨：只显示图标，每个图标可点（进对应页面/分类），悬停显示名字 */
-  const rail = (
-    <div className="flex flex-col items-center gap-1 px-1 py-2">
-      {TOP_LINKS.map((l) => (
-        <NavLink
-          key={l.to}
-          to={l.to}
-          end={l.end}
-          onClick={onClose}
-          title={l.label}
-          aria-label={l.label}
-          className={({ isActive }) =>
-            `flex h-9 w-9 items-center justify-center rounded-lg transition ${
-              isActive
-                ? 'bg-neutral-900 text-white'
-                : 'text-neutral-800 hover:bg-neutral-200'
-            }`
-          }
-        >
-          {TOP_LINK_ICONS[l.to]}
-        </NavLink>
-      ))}
+  /** 折叠态图标轨：只显示图标，每个图标可点（进对应页面/分类）；悬停图标弹深色文字标签 */
+  const renderRail = (layoutId: string) => (
+    <div
+      className="flex flex-col items-center gap-1 px-1 py-2"
+      onMouseLeave={() => {
+        setHoveredId(null);
+        setRailTip(null);
+      }}
+    >
+      {TOP_LINKS.map((l) => {
+        const rowId = `top:${l.to}`;
+        return (
+          <NavLink
+            key={l.to}
+            to={l.to}
+            end={l.end}
+            onClick={() => {
+              onClose();
+              setRailTip(null);
+            }}
+            aria-label={l.label}
+            onMouseEnter={(e) => {
+              setHoveredId(rowId);
+              showRailTip(e, l.label);
+            }}
+            onMouseLeave={() => setRailTip(null)}
+            className="relative flex h-9 w-9 items-center justify-center rounded-lg text-neutral-800"
+          >
+            {targetId === rowId && <RowHighlight layoutId={layoutId} />}
+            <span className="relative z-10 flex items-center justify-center">
+              {TOP_LINK_ICONS[l.to]}
+            </span>
+          </NavLink>
+        );
+      })}
       <div className="my-2 w-6 border-t border-neutral-200" />
       {COMPONENT_CATEGORIES.map((c) => {
         const cat = c.value;
-        const isActiveCat = activeCategory === cat;
+        const rowId = `cat:${cat}`;
         return (
           <Link
             key={cat}
             to={`/category/${encodeURIComponent(cat)}`}
-            onClick={onClose}
-            title={`${cat}（${counts.byCat.get(cat) ?? 0}）`}
+            onClick={() => {
+              onClose();
+              setRailTip(null);
+            }}
             aria-label={cat}
-            className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${
-              isActiveCat
-                ? 'bg-neutral-200 text-neutral-900'
-                : 'text-neutral-800 hover:bg-neutral-200'
-            }`}
+            onMouseEnter={(e) => {
+              setHoveredId(rowId);
+              showRailTip(e, cat);
+            }}
+            onMouseLeave={() => setRailTip(null)}
+            className="relative flex h-9 w-9 items-center justify-center rounded-lg text-neutral-800"
           >
-            {CATEGORY_ICONS[cat]}
+            {targetId === rowId && <RowHighlight layoutId={layoutId} />}
+            <span className="relative z-10 flex items-center justify-center">
+              {CATEGORY_ICONS[cat]}
+            </span>
           </Link>
         );
       })}
@@ -438,7 +535,7 @@ export default function Sidebar({
                     «
                   </button>
                 </div>
-                {content}
+                {renderContent('sidebar-highlight-expanded')}
               </div>
             </div>
             {/* 折叠态图标轨 */}
@@ -446,6 +543,7 @@ export default function Sidebar({
               className={`absolute inset-0 overflow-y-auto transition-opacity duration-300 ${
                 collapsed ? 'opacity-100' : 'pointer-events-none opacity-0'
               }`}
+              onScroll={() => setRailTip(null)}
             >
               <div className="flex justify-center px-1 pt-2">
                 <button
@@ -458,7 +556,7 @@ export default function Sidebar({
                   »
                 </button>
               </div>
-              {rail}
+              {renderRail('sidebar-highlight-rail')}
             </div>
           </div>
         </aside>
@@ -496,8 +594,21 @@ export default function Sidebar({
         }`}
         aria-hidden={!open}
       >
-        {content}
+        {renderContent('sidebar-highlight-mobile')}
       </aside>
+
+      {/* 折叠态悬浮标签：fixed 定位在图标右侧，渲染在 aside 外面，不被裁剪 */}
+      {railTip && (
+        <motion.div
+          className="pointer-events-none fixed z-[60] whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-xs text-white shadow-lg"
+          style={{ top: railTip.top, left: railTip.left }}
+          initial={{ opacity: 0, y: '-50%' }}
+          animate={{ opacity: 1, y: '-50%' }}
+          transition={{ duration: 0.15 }}
+        >
+          {railTip.label}
+        </motion.div>
+      )}
     </>
   );
 }
