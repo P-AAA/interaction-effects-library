@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useMatch } from 'react-router-dom';
 import { COMPONENT_CATEGORIES } from '../data/effects';
 import { VALID_COMBOS } from '../lib/validation';
@@ -14,6 +14,10 @@ interface SidebarProps {
   collapsed: boolean;
   /** 切换桌面端折叠状态 */
   onToggleCollapse: () => void;
+  /** 桌面端侧边栏宽度（px，拖拽调整，180–360） */
+  width: number;
+  /** 宽度变化（拖拽时实时回调，App 负责 clamp + 持久化） */
+  onWidthChange: (width: number) => void;
 }
 
 const TOP_LINKS = [
@@ -38,7 +42,14 @@ function isComponentCategory(value: string | undefined): value is ComponentCateg
  * 二级只用 VALID_COMBOS 矩阵里的合法组合；当前路由对应的一级/二级高亮，
  * 当前一级分组按路由自动展开；每项后带该分类的效果数。
  */
-export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }: SidebarProps) {
+export default function Sidebar({
+  open,
+  onClose,
+  collapsed,
+  onToggleCollapse,
+  width,
+  onWidthChange,
+}: SidebarProps) {
   const { effects } = useEffects();
   const matchType = useMatch('/category/:componentCategory/:interactionType');
   const matchCat = useMatch('/category/:componentCategory');
@@ -47,6 +58,48 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }: 
   const activeType = matchType?.params.interactionType;
 
   const [expanded, setExpanded] = useState<Set<ComponentCategory>>(new Set());
+
+  // 拖拽调宽：桌面端侧边栏右边缘手柄；折叠（窄边）时禁用
+  const [resizing, setResizing] = useState(false);
+  const dragState = useRef({ startX: 0, startWidth: 248 });
+  const onWidthChangeRef = useRef(onWidthChange);
+  onWidthChangeRef.current = onWidthChange;
+
+  useEffect(() => {
+    if (!resizing) return;
+    const onMove = (e: PointerEvent) => {
+      const next = Math.min(
+        360,
+        Math.max(180, dragState.current.startWidth + (e.clientX - dragState.current.startX)),
+      );
+      onWidthChangeRef.current(next);
+    };
+    const onUp = () => {
+      setResizing(false);
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+    };
+  }, [resizing]);
+
+  const startResize = useCallback(
+    (e: React.PointerEvent) => {
+      if (collapsed) return;
+      e.preventDefault();
+      dragState.current = { startX: e.clientX, startWidth: width };
+      document.body.style.userSelect = 'none';
+      document.body.style.cursor = 'ew-resize';
+      setResizing(true);
+    },
+    [collapsed, width],
+  );
 
   // 当前路由对应的一级分组自动展开
   useEffect(() => {
@@ -93,7 +146,7 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }: 
             `rounded-lg px-3 py-2 text-sm transition ${
               isActive
                 ? 'bg-neutral-900 font-medium text-white'
-                : 'text-neutral-800 hover:bg-neutral-100'
+                : 'text-neutral-800 hover:bg-neutral-200'
             }`
           }
         >
@@ -113,7 +166,7 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }: 
           <div key={cat}>
             <div
               className={`flex items-center rounded-lg transition ${
-                isActiveCat ? 'bg-neutral-100' : 'hover:bg-neutral-100'
+                isActiveCat ? 'bg-neutral-200' : 'hover:bg-neutral-200'
               }`}
             >
               <Link
@@ -133,7 +186,7 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }: 
                 onClick={() => toggle(cat)}
                 aria-label={isOpen ? `收起${cat}` : `展开${cat}`}
                 aria-expanded={isOpen}
-                className="shrink-0 px-2 py-2 text-xs text-neutral-500 hover:text-neutral-800"
+                className="shrink-0 px-2 py-1 text-2xl leading-none text-neutral-700 hover:text-neutral-900"
               >
                 <span
                   className={`inline-block transition-transform ${isOpen ? 'rotate-90' : ''}`}
@@ -153,8 +206,8 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }: 
                       onClick={onClose}
                       className={`truncate rounded-md px-2 py-1.5 text-xs transition ${
                         isActiveType
-                          ? 'bg-sky-50 font-medium text-sky-700'
-                          : 'text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900'
+                          ? 'bg-sky-100 font-medium text-sky-700'
+                          : 'text-neutral-700 hover:bg-neutral-200 hover:text-neutral-900'
                       }`}
                     >
                       {t}
@@ -182,25 +235,46 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }: 
             onClick={onToggleCollapse}
             aria-label="展开侧边栏"
             title="展开侧边栏"
-            className="rounded-lg p-2 text-lg leading-none text-neutral-700 hover:bg-neutral-100"
+            className="rounded-lg p-1 text-4xl leading-none text-neutral-800 hover:bg-neutral-200"
           >
             »
           </button>
         </aside>
       ) : (
-        <aside className="hidden w-[248px] shrink-0 self-start border-r border-neutral-200 bg-white lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto">
-          <div className="flex justify-end px-2 pt-2">
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              aria-label="收起侧边栏"
-              title="收起侧边栏"
-              className="rounded-lg p-1.5 text-lg leading-none text-neutral-700 hover:bg-neutral-100"
-            >
-              «
-            </button>
+        <aside
+          className="hidden shrink-0 self-start lg:sticky lg:top-0 lg:flex lg:h-screen"
+          style={{ width }}
+        >
+          <div className="min-w-0 flex-1 overflow-y-auto border-r border-neutral-200 bg-white">
+            <div className="flex justify-end px-2 pt-2">
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                aria-label="收起侧边栏"
+                title="收起侧边栏"
+                className="rounded-lg p-1 text-4xl leading-none text-neutral-800 hover:bg-neutral-200"
+              >
+                «
+              </button>
+            </div>
+            {content}
           </div>
-          {content}
+          {/* 拖拽手柄：右边缘左右拖动调宽度（180–360px），平时低调、悬停可见 */}
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="拖动调整侧边栏宽度"
+            title="拖动调整宽度"
+            onPointerDown={startResize}
+            data-resize-handle="sidebar"
+            className="group w-3 shrink-0 cursor-ew-resize touch-none"
+          >
+            <div
+              className={`mx-auto h-full w-[3px] transition-colors ${
+                resizing ? 'bg-neutral-500' : 'bg-transparent group-hover:bg-neutral-400'
+              }`}
+            />
+          </div>
         </aside>
       )}
 

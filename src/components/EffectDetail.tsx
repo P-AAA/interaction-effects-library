@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import * as Collapsible from '@radix-ui/react-collapsible';
 import { Link } from 'react-router-dom';
@@ -48,30 +48,41 @@ function highlightHtml(code: string): string {
   );
 }
 
-/** 折叠面板（Radix Collapsible，平滑高度动画见 index.css）；代码面板默认展开 */
+/** 折叠面板（Radix Collapsible，平滑高度动画见 index.css）；代码面板默认展开。
+ * 传入 open/onOpenChange 时为受控模式（详情页“点击查看代码”用来确保代码面板展开）。 */
 function Panel({
   title,
   action,
   children,
   defaultOpen = false,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   title: string;
   action?: ReactNode;
   children: ReactNode;
   defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [innerOpen, setInnerOpen] = useState(defaultOpen);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : innerOpen;
+  const handleChange = (v: boolean) => {
+    if (isControlled) onOpenChange?.(v);
+    else setInnerOpen(v);
+  };
   return (
     <Collapsible.Root
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleChange}
       className="overflow-hidden rounded-xl bg-white ring-1 ring-neutral-200"
     >
       <div className="flex items-center justify-between gap-2 pl-2 pr-3">
         <Collapsible.Trigger className="flex flex-1 items-center justify-between gap-2 py-3 pl-2 pr-1 text-left text-sm font-semibold outline-none hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-sky-500">
           <span>{title}</span>
           <span
-            className={`text-neutral-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+            className={`text-3xl leading-none text-neutral-700 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
           >
             ▾
           </span>
@@ -91,6 +102,17 @@ export default function EffectDetail({ effect }: { effect: Effect }) {
   // 浏览递增完成后重拉统计：先乐观 +1 立即显示，再以后台数为准
   const [statsRefreshKey, setStatsRefreshKey] = useState(0);
   const [viewBump, setViewBump] = useState(0);
+  // 代码面板受控开关（默认展开）+ 滚动定位
+  const [codeOpen, setCodeOpen] = useState(true);
+  const codePanelRef = useRef<HTMLDivElement>(null);
+
+  const scrollToCode = () => {
+    setCodeOpen(true);
+    // 等展开状态提交后再滚动，避免还在闭合高度时定位不准
+    window.setTimeout(() => {
+      codePanelRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
 
   useEffect(() => {
     setViewBump(0);
@@ -155,21 +177,36 @@ export default function EffectDetail({ effect }: { effect: Effect }) {
       </div>
       <p className="mt-3 text-sm leading-relaxed text-neutral-600">{effect.description}</p>
 
-      <div className="mt-5 space-y-3">
+      <button
+        type="button"
+        onClick={scrollToCode}
+        className="mt-4 inline-block text-xs text-neutral-400 transition hover:text-neutral-700 hover:underline"
+      >
+        点击查看代码 ↓
+      </button>
+
+      <div className="mt-3 space-y-3">
         <Panel title="中文提示词" action={<CopyButton text={effect.promptZh} />}>
           <p className="text-sm leading-relaxed">{effect.promptZh}</p>
         </Panel>
         <Panel title="English Prompt" action={<CopyButton text={effect.promptEn} />}>
           <p className="text-sm leading-relaxed">{effect.promptEn}</p>
         </Panel>
-        <Panel title="代码" defaultOpen action={<CopyButton text={effect.codeSnippet} />}>
-          <pre className="code-scroll max-h-96 overflow-auto rounded-lg bg-neutral-900 p-4 font-mono text-xs leading-relaxed text-neutral-100">
-            <code dangerouslySetInnerHTML={{ __html: highlightHtml(effect.codeSnippet) }} />
-          </pre>
-          <p className="mt-2 text-xs text-neutral-400">
-            上面是可独立运行的单文件 HTML，保存为 .html 直接用浏览器打开即可。
-          </p>
-        </Panel>
+        <div ref={codePanelRef} className="scroll-mt-24">
+          <Panel
+            title="代码"
+            open={codeOpen}
+            onOpenChange={setCodeOpen}
+            action={<CopyButton text={effect.codeSnippet} />}
+          >
+            <pre className="code-scroll max-h-96 overflow-auto rounded-lg bg-neutral-900 p-4 font-mono text-xs leading-relaxed text-neutral-100">
+              <code dangerouslySetInnerHTML={{ __html: highlightHtml(effect.codeSnippet) }} />
+            </pre>
+            <p className="mt-2 text-xs text-neutral-400">
+              上面是可独立运行的单文件 HTML，保存为 .html 直接用浏览器打开即可。
+            </p>
+          </Panel>
+        </div>
       </div>
 
       {effect.sourceUrl && (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import CategoryPage from './pages/CategoryPage';
@@ -19,6 +19,12 @@ function ScrollToTop() {
 /** 桌面端侧边栏折叠状态（localStorage 持久化，下次打开保持） */
 const SIDEBAR_COLLAPSED_KEY = 'ixlib-sidebar-collapsed';
 
+/** 桌面端侧边栏宽度（localStorage 持久化；180–360px，默认 248px） */
+const SIDEBAR_WIDTH_KEY = 'ixlib-sidebar-width';
+const SIDEBAR_WIDTH_MIN = 180;
+const SIDEBAR_WIDTH_MAX = 360;
+const SIDEBAR_WIDTH_DEFAULT = 248;
+
 function readSidebarCollapsed(): boolean {
   try {
     return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1';
@@ -27,11 +33,35 @@ function readSidebarCollapsed(): boolean {
   }
 }
 
+function readSidebarWidth(): number {
+  try {
+    const v = Number(window.localStorage.getItem(SIDEBAR_WIDTH_KEY));
+    if (Number.isFinite(v)) {
+      return Math.min(SIDEBAR_WIDTH_MAX, Math.max(SIDEBAR_WIDTH_MIN, v));
+    }
+  } catch {
+    // 存储不可用时用默认值
+  }
+  return SIDEBAR_WIDTH_DEFAULT;
+}
+
 /** 布局：左侧边栏目录 + 右侧主内容区；移动端侧边栏收成抽屉 */
 export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(readSidebarCollapsed);
+  const [sidebarWidth, setSidebarWidth] = useState<number>(readSidebarWidth);
   const { pathname } = useLocation();
+
+  // 拖拽调宽：clamp 到 180–360px 并持久化
+  const handleSidebarWidthChange = useCallback((w: number) => {
+    const next = Math.min(SIDEBAR_WIDTH_MAX, Math.max(SIDEBAR_WIDTH_MIN, w));
+    setSidebarWidth(next);
+    try {
+      window.localStorage.setItem(SIDEBAR_WIDTH_KEY, String(next));
+    } catch {
+      // 存储不可用时只改本次状态
+    }
+  }, []);
 
   // 路由变化后自动收起移动端抽屉
   useEffect(() => {
@@ -57,6 +87,8 @@ export default function App() {
         onClose={() => setDrawerOpen(false)}
         collapsed={sidebarCollapsed}
         onToggleCollapse={toggleSidebarCollapsed}
+        width={sidebarWidth}
+        onWidthChange={handleSidebarWidthChange}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">

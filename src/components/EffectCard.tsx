@@ -10,7 +10,7 @@ import { EffectStats, FavoriteButton, ReportButton } from './EffectStats';
 export default function EffectCard({ effect }: { effect: Effect }) {
   const Demo = effect.demoComponent;
   return (
-    <article className="overflow-hidden rounded-2xl bg-white ring-1 ring-neutral-200 transition hover:shadow-lg hover:ring-neutral-300">
+    <article className="overflow-hidden rounded-2xl bg-white ring-1 ring-neutral-200 transition hover:bg-neutral-50 hover:shadow-xl hover:ring-2 hover:ring-neutral-600">
       <div className="h-48 border-b border-neutral-100 bg-neutral-50 p-3">
         <Demo />
       </div>
@@ -43,6 +43,12 @@ export default function EffectCard({ effect }: { effect: Effect }) {
             </span>
           )}
         </div>
+        <Link
+          to={`/effect/${effect.id}`}
+          className="mt-2 inline-block text-[11px] text-neutral-400 transition hover:text-neutral-700 hover:underline"
+        >
+          点击查看代码 →
+        </Link>
         <p className="mt-2 text-[11px] text-neutral-400">添加于 {effect.addedAt}</p>
         <div className="mt-2 flex items-center justify-between gap-2">
           <EffectStats effectId={effect.id} />
