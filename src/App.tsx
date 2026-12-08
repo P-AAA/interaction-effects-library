@@ -5,6 +5,7 @@ import CategoryPage from './pages/CategoryPage';
 import EffectPage from './pages/EffectPage';
 import FavoritesPage from './pages/FavoritesPage';
 import SubmitPage from './pages/SubmitPage';
+import AnalyticsPage from './pages/AnalyticsPage';
 import Sidebar from './components/Sidebar';
 
 function ScrollToTop() {
@@ -15,9 +16,21 @@ function ScrollToTop() {
   return null;
 }
 
+/** 桌面端侧边栏折叠状态（localStorage 持久化，下次打开保持） */
+const SIDEBAR_COLLAPSED_KEY = 'ixlib-sidebar-collapsed';
+
+function readSidebarCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 /** 布局：左侧边栏目录 + 右侧主内容区；移动端侧边栏收成抽屉 */
 export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(readSidebarCollapsed);
   const { pathname } = useLocation();
 
   // 路由变化后自动收起移动端抽屉
@@ -25,9 +38,26 @@ export default function App() {
     setDrawerOpen(false);
   }, [pathname]);
 
+  const toggleSidebarCollapsed = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? '1' : '0');
+      } catch {
+        // 存储不可用时只改本次状态
+      }
+      return next;
+    });
+  };
+
   return (
     <div className="flex min-h-screen">
-      <Sidebar open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      <Sidebar
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapsed}
+      />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white">
@@ -74,6 +104,7 @@ export default function App() {
             <Route path="/effect/:id" element={<EffectPage />} />
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/submit" element={<SubmitPage />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
             <Route
               path="*"
               element={

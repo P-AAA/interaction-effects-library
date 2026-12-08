@@ -112,40 +112,38 @@ function incrementLocal(effectId: string, field: 'views' | 'clicks'): void {
   writeJson(LOCAL_STATS_KEY, all);
 }
 
-/** 调 RPC increment_stat 给 effect_stats 表指定列 +1；失败静默，不抛错 */
-async function incrementStat(effectId: string, field: 'views' | 'clicks'): Promise<void> {
+/** 调 RPC increment_stat 给 effect_stats 表指定列 +1；返回是否成功写入 */
+async function incrementStat(effectId: string, field: 'views' | 'clicks'): Promise<boolean> {
   try {
-    if (!supabase) return;
+    if (!supabase) return false;
     const { error } = await supabase.rpc('increment_stat', {
       p_effect_id: effectId,
       p_field: field,
     });
-    if (error) {
-      // RPC 不存在或 RLS 拒绝时静默失败，不抛错、不影响页面
-      return;
-    }
+    return !error;
   } catch {
-    return;
+    return false;
   }
 }
 
 /**
  * 浏览计数：详情页挂载时调一次。
  * 每浏览器每天每效果只记一次（ixlib-viewed-dates 记日期守卫）。
- * 未配 Supabase 时只记本地（ixlib-local-stats），不报错。
+ * 返回 Promise<boolean>：本次是否真的记了一次（去重挡住或写入失败返回 false）。
+ * 调用方可在 resolve 后重拉统计刷新显示。未配 Supabase 时只记本地，不报错。
  */
-export function recordView(effectId: string): void {
+export function recordView(effectId: string): Promise<boolean> {
   const viewed = readJson<Record<string, string>>(VIEWED_DATES_KEY, {});
-  if (viewed[effectId] === todayLocal()) return;
+  if (viewed[effectId] === todayLocal()) return Promise.resolve(false);
   viewed[effectId] = todayLocal();
   writeJson(VIEWED_DATES_KEY, viewed);
 
   if (isSupabaseConfigured && supabase) {
-    // fire-and-forget：不阻塞详情页渲染
-    void incrementStat(effectId, 'views');
-    return;
+    // 返回递增 Promise：调用方可在完成后重拉统计
+    return incrementStat(effectId, 'views');
   }
   incrementLocal(effectId, 'views');
+  return Promise.resolve(true);
 }
 
 /**
@@ -257,6 +255,63 @@ export async function getStats(effectIds: string[]): Promise<Map<string, EffectS
     });
   }
   return result;
+}
+
+export interface AllStatsResult {
+  stats: Map<string, EffectStats>;
+  /** true=读到后端数据；false=后端不可用已回退本地（未配 Supabase 时也是本地） */
+  fromBackend: boolean;
+}
+
+/**
+ * 全表读统计（数据分析页用）：直接查 effect_stats 全表，不用 id 列表 .in()。
+ * 配了 Supabase 时读后端；后端查不到时回退本地计数并标记 fromBackend=false，
+ * 不抛错。未配 Supabase 时只读本地计数。
+ */
+export async function getAllStats(): Promise<AllStatsResult> {
+  const localFallback = (): Map<string, EffectStats> => {
+    const result = new Map<string, EffectStats>();
+    const local = readJson<Record<string, LocalStatRow>>(LOCAL_STATS_KEY, {});
+    const favoriteIds = new Set(getFavoriteIds());
+    for (const [id, row] of Object.entries(local)) {
+      result.set(id, {
+        views: toCount(row.views),
+        clicks: toCount(row.clicks),
+        favorites: favoriteIds.has(id) ? 1 : 0,
+      });
+    }
+    // 只有本地收藏、没有浏览记录的效果也要出现（收藏数为 1）
+    for (const id of favoriteIds) {
+      if (!result.has(id)) result.set(id, { views: 0, clicks: 0, favorites: 1 });
+    }
+    return result;
+  };
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('effect_stats')
+        .select('effect_id, views, clicks, favorites');
+      if (!error && Array.isArray(data)) {
+        const result = new Map<string, EffectStats>();
+        for (const raw of data as unknown[]) {
+          const row = raw as Record<string, unknown>;
+          if (typeof row.effect_id !== 'string') continue;
+          result.set(row.effect_id, {
+            views: toCount(row.views),
+            clicks: toCount(row.clicks),
+            favorites: toCount(row.favorites),
+          });
+        }
+        return { stats: result, fromBackend: true };
+      }
+    } catch {
+      // 回退到本地计数
+    }
+    return { stats: localFallback(), fromBackend: false };
+  }
+
+  return { stats: localFallback(), fromBackend: false };
 }
 
 /** 本地收藏 id 数组（读 ixlib-favorites）；损坏或不存在时返回 [] */

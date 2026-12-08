@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getStats, isFavorited, reportSubmission, toggleFavorite } from '../lib/stats';
 
 /**
@@ -84,13 +84,34 @@ export function FavoriteButton({ effectId }: { effectId: string }) {
   );
 }
 
-/** 统计行：浏览数、点击数、收藏数；没数据时显示“—”。 */
-export function EffectStats({ effectId }: { effectId: string }) {
+/**
+ * 统计行：浏览数、点击数、收藏数；没数据时显示“—”。
+ * refreshKey 变化时重拉一次（详情页浏览递增完成后用）；extraViews 是乐观加的
+ * 浏览数（重拉回数前先显示 +1），重拉完成后通过 onRefreshed 通知调用方清掉，
+ * 避免重复加。
+ */
+export function EffectStats({
+  effectId,
+  refreshKey = 0,
+  extraViews = 0,
+  onRefreshed,
+}: {
+  effectId: string;
+  refreshKey?: number;
+  extraViews?: number;
+  onRefreshed?: () => void;
+}) {
   const [stats, setStats] = useState<StatsValue | null>(null);
+  const onRefreshedRef = useRef(onRefreshed);
+  onRefreshedRef.current = onRefreshed;
+
+  // 换效果时先清空，避免闪出旧效果的数字
+  useEffect(() => {
+    setStats(null);
+  }, [effectId]);
 
   useEffect(() => {
     let cancelled = false;
-    setStats(null);
     getStats([effectId])
       .then((result) => {
         if (cancelled) {
@@ -100,6 +121,10 @@ export function EffectStats({ effectId }: { effectId: string }) {
         if (item) {
           setStats({ views: item.views, clicks: item.clicks, favorites: item.favorites });
         }
+        // 重拉完成：通知调用方清掉乐观加数，之后只显示后台数
+        if (refreshKey > 0) {
+          onRefreshedRef.current?.();
+        }
       })
       .catch(() => {
         // 统计接口不可用时只显示“—”，不报错。
@@ -107,12 +132,12 @@ export function EffectStats({ effectId }: { effectId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [effectId]);
+  }, [effectId, refreshKey]);
 
   return (
     <p className="text-[11px] text-neutral-400" aria-label="效果统计">
       <span>
-        浏览 {formatCount(stats ? stats.views : null)}
+        浏览 {formatCount(stats ? stats.views + extraViews : null)}
       </span>
       <span className="mx-1.5 text-neutral-300">·</span>
       <span>

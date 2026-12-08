@@ -48,17 +48,19 @@ function highlightHtml(code: string): string {
   );
 }
 
-/** 默认闭合的折叠面板（Radix Collapsible，平滑高度动画见 index.css） */
+/** 折叠面板（Radix Collapsible，平滑高度动画见 index.css）；代码面板默认展开 */
 function Panel({
   title,
   action,
   children,
+  defaultOpen = false,
 }: {
   title: string;
   action?: ReactNode;
   children: ReactNode;
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <Collapsible.Root
       open={open}
@@ -83,12 +85,24 @@ function Panel({
   );
 }
 
-/** 效果详情：放大演示区 → 描述 → 三个默认闭合的折叠面板 → 来源链接 */
+/** 效果详情：放大演示区 → 描述 → 三个折叠面板（代码默认展开）→ 来源链接 */
 export default function EffectDetail({ effect }: { effect: Effect }) {
   const Demo = effect.demoComponent;
+  // 浏览递增完成后重拉统计：先乐观 +1 立即显示，再以后台数为准
+  const [statsRefreshKey, setStatsRefreshKey] = useState(0);
+  const [viewBump, setViewBump] = useState(0);
 
   useEffect(() => {
-    recordView(effect.id);
+    setViewBump(0);
+    let cancelled = false;
+    recordView(effect.id).then((counted) => {
+      if (cancelled || !counted) return;
+      setViewBump(1);
+      setStatsRefreshKey((k) => k + 1);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [effect.id]);
 
   return (
@@ -121,7 +135,12 @@ export default function EffectDetail({ effect }: { effect: Effect }) {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <p className="text-xs text-neutral-400">添加于 {effect.addedAt}</p>
-        <EffectStats effectId={effect.id} />
+        <EffectStats
+          effectId={effect.id}
+          refreshKey={statsRefreshKey}
+          extraViews={viewBump}
+          onRefreshed={() => setViewBump(0)}
+        />
         <div className="flex items-center gap-1.5">
           <FavoriteButton effectId={effect.id} />
           {effect.source === 'user' && <ReportButton effectId={effect.id} />}
@@ -143,7 +162,7 @@ export default function EffectDetail({ effect }: { effect: Effect }) {
         <Panel title="English Prompt" action={<CopyButton text={effect.promptEn} />}>
           <p className="text-sm leading-relaxed">{effect.promptEn}</p>
         </Panel>
-        <Panel title="代码" action={<CopyButton text={effect.codeSnippet} />}>
+        <Panel title="代码" defaultOpen action={<CopyButton text={effect.codeSnippet} />}>
           <pre className="code-scroll max-h-96 overflow-auto rounded-lg bg-neutral-900 p-4 font-mono text-xs leading-relaxed text-neutral-100">
             <code dangerouslySetInnerHTML={{ __html: highlightHtml(effect.codeSnippet) }} />
           </pre>

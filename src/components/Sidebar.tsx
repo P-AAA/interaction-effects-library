@@ -10,12 +10,17 @@ interface SidebarProps {
   open: boolean;
   /** 关闭移动端抽屉 */
   onClose: () => void;
+  /** 桌面端是否已折叠成窄条（只影响桌面端，移动端抽屉不变） */
+  collapsed: boolean;
+  /** 切换桌面端折叠状态 */
+  onToggleCollapse: () => void;
 }
 
 const TOP_LINKS = [
   { to: '/', label: '首页', end: true },
   { to: '/favorites', label: '我的收藏', end: false },
   { to: '/submit', label: '投稿', end: false },
+  { to: '/analytics', label: '数据分析', end: false },
 ] as const;
 
 function isComponentCategory(value: string | undefined): value is ComponentCategory {
@@ -33,7 +38,7 @@ function isComponentCategory(value: string | undefined): value is ComponentCateg
  * 二级只用 VALID_COMBOS 矩阵里的合法组合；当前路由对应的一级/二级高亮，
  * 当前一级分组按路由自动展开；每项后带该分类的效果数。
  */
-export default function Sidebar({ open, onClose }: SidebarProps) {
+export default function Sidebar({ open, onClose, collapsed, onToggleCollapse }: SidebarProps) {
   const { effects } = useEffects();
   const matchType = useMatch('/category/:componentCategory/:interactionType');
   const matchCat = useMatch('/category/:componentCategory');
@@ -88,7 +93,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
             `rounded-lg px-3 py-2 text-sm transition ${
               isActive
                 ? 'bg-neutral-900 font-medium text-white'
-                : 'text-neutral-700 hover:bg-neutral-100'
+                : 'text-neutral-800 hover:bg-neutral-100'
             }`
           }
         >
@@ -98,7 +103,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
       <div className="my-3 border-t border-neutral-200" />
 
-      <p className="px-3 pb-1 text-xs font-medium text-neutral-400">分类</p>
+      <p className="px-3 pb-1 text-xs font-medium text-neutral-600">分类</p>
 
       {COMPONENT_CATEGORIES.map((c) => {
         const cat = c.value;
@@ -115,11 +120,11 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                 to={`/category/${encodeURIComponent(cat)}`}
                 onClick={onClose}
                 className={`min-w-0 flex-1 truncate px-3 py-2 text-sm ${
-                  isActiveCat ? 'font-medium text-neutral-900' : 'text-neutral-700'
+                  isActiveCat ? 'font-medium text-neutral-900' : 'text-neutral-800'
                 }`}
               >
                 {cat}
-                <span className="ml-1.5 text-xs text-neutral-400">
+                <span className="ml-1.5 text-xs text-neutral-500">
                   {counts.byCat.get(cat) ?? 0}
                 </span>
               </Link>
@@ -128,7 +133,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                 onClick={() => toggle(cat)}
                 aria-label={isOpen ? `收起${cat}` : `展开${cat}`}
                 aria-expanded={isOpen}
-                className="shrink-0 px-2 py-2 text-xs text-neutral-400 hover:text-neutral-700"
+                className="shrink-0 px-2 py-2 text-xs text-neutral-500 hover:text-neutral-800"
               >
                 <span
                   className={`inline-block transition-transform ${isOpen ? 'rotate-90' : ''}`}
@@ -149,11 +154,11 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                       className={`truncate rounded-md px-2 py-1.5 text-xs transition ${
                         isActiveType
                           ? 'bg-sky-50 font-medium text-sky-700'
-                          : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800'
+                          : 'text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900'
                       }`}
                     >
                       {t}
-                      <span className="ml-1.5 text-neutral-400">
+                      <span className="ml-1.5 text-neutral-500">
                         {counts.byType.get(`${cat}|||${t}`) ?? 0}
                       </span>
                     </Link>
@@ -169,10 +174,35 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
   return (
     <>
-      {/* 桌面端：固定侧边栏，独立滚动 */}
-      <aside className="hidden w-[248px] shrink-0 self-start border-r border-neutral-200 bg-white lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto">
-        {content}
-      </aside>
+      {/* 桌面端：固定侧边栏，独立滚动；折叠时只剩一条窄边 + 展开按钮 */}
+      {collapsed ? (
+        <aside className="hidden w-12 shrink-0 self-start border-r border-neutral-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:items-center lg:py-4">
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label="展开侧边栏"
+            title="展开侧边栏"
+            className="rounded-lg p-2 text-lg leading-none text-neutral-700 hover:bg-neutral-100"
+          >
+            »
+          </button>
+        </aside>
+      ) : (
+        <aside className="hidden w-[248px] shrink-0 self-start border-r border-neutral-200 bg-white lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto">
+          <div className="flex justify-end px-2 pt-2">
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              aria-label="收起侧边栏"
+              title="收起侧边栏"
+              className="rounded-lg p-1.5 text-lg leading-none text-neutral-700 hover:bg-neutral-100"
+            >
+              «
+            </button>
+          </div>
+          {content}
+        </aside>
+      )}
 
       {/* 移动端：遮罩 + 抽屉 */}
       {open && (
