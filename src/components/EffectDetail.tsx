@@ -96,8 +96,51 @@ function Panel({
   );
 }
 
+/** 上一个 / 下一个效果：只在同个一级分类里按热度顺序走，不回首页；
+ * 到头时对应按钮置灰不可点。顶部和底部各放一组。 */
+function PrevNextNav({ prev, next }: { prev?: Effect; next?: Effect }) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      {prev ? (
+        <Link
+          to={`/effect/${prev.id}`}
+          className="flex min-w-0 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 transition hover:bg-neutral-100"
+        >
+          <span className="shrink-0">← 上一个</span>
+          <span className="min-w-0 truncate text-xs text-neutral-400">{prev.titleZh}</span>
+        </Link>
+      ) : (
+        <span className="flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-300">
+          ← 上一个
+        </span>
+      )}
+      {next ? (
+        <Link
+          to={`/effect/${next.id}`}
+          className="flex min-w-0 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 transition hover:bg-neutral-100"
+        >
+          <span className="min-w-0 truncate text-xs text-neutral-400">{next.titleZh}</span>
+          <span className="shrink-0">下一个 →</span>
+        </Link>
+      ) : (
+        <span className="flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-300">
+          下一个 →
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** 效果详情：放大演示区 → 描述 → 三个折叠面板（代码默认展开）→ 来源链接 */
-export default function EffectDetail({ effect }: { effect: Effect }) {
+export default function EffectDetail({
+  effect,
+  prev,
+  next,
+}: {
+  effect: Effect;
+  prev?: Effect;
+  next?: Effect;
+}) {
   const Demo = effect.demoComponent;
   // 浏览递增完成后重拉统计：先乐观 +1 立即显示，再以后台数为准
   const [statsRefreshKey, setStatsRefreshKey] = useState(0);
@@ -129,9 +172,7 @@ export default function EffectDetail({ effect }: { effect: Effect }) {
 
   return (
     <div>
-      <Link to="/" className="text-xs text-sky-600 hover:underline">
-        ← 返回全部效果
-      </Link>
+      <PrevNextNav prev={prev} next={next} />
       <h1 className="mt-2 text-2xl font-bold">
         {effect.titleZh}{' '}
         <span className="text-base font-normal text-neutral-400">{effect.titleEn}</span>
@@ -222,6 +263,10 @@ export default function EffectDetail({ effect }: { effect: Effect }) {
           </a>
         </p>
       )}
+
+      <div className="mt-6">
+        <PrevNextNav prev={prev} next={next} />
+      </div>
     </div>
   );
 }

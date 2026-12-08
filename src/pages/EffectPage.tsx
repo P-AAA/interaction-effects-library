@@ -1,15 +1,46 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getEffectById } from '../data/effects';
 import { useEffects } from '../lib/useEffects';
+import { getAllStats } from '../lib/stats';
+import type { EffectStats } from '../lib/stats';
+import { sortEffects } from '../lib/sort';
 import EffectDetail from '../components/EffectDetail';
 
-/** 效果详情页 /effect/:id（静态效果与用户投稿都从 useEffects 里找） */
+/** 效果详情页 /effect/:id（静态效果与用户投稿都从 useEffects 里找）。
+ * 上一个 / 下一个：只在当前效果的同个一级分类里，按热度顺序（与分类页默认排序一致）走；
+ * 统计没读到之前不算邻居，避免先按错误顺序跳。 */
 export default function EffectPage() {
   const { id } = useParams();
   const { effects, loading } = useEffects();
   const effect = id
     ? effects.find((e) => e.id === id) ?? getEffectById(id)
     : undefined;
+
+  const [stats, setStats] = useState<Map<string, EffectStats> | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getAllStats().then(({ stats: s }) => {
+      if (!cancelled) setStats(s);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const { prev, next } = useMemo(() => {
+    if (!effect || !stats) return { prev: undefined, next: undefined };
+    const siblings = sortEffects(
+      effects.filter((e) => e.componentCategory === effect.componentCategory),
+      'hot',
+      stats,
+    );
+    const i = siblings.findIndex((e) => e.id === effect.id);
+    return {
+      prev: i > 0 ? siblings[i - 1] : undefined,
+      next: i >= 0 && i < siblings.length - 1 ? siblings[i + 1] : undefined,
+    };
+  }, [effect, effects, stats]);
 
   if (!effect && loading) {
     return (
@@ -29,5 +60,5 @@ export default function EffectPage() {
       </div>
     );
   }
-  return <EffectDetail effect={effect} />;
+  return <EffectDetail effect={effect} prev={prev} next={next} />;
 }
