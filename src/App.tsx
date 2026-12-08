@@ -81,7 +81,10 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen">
+    <div
+      className="flex min-h-screen"
+      style={{ '--sidebar-offset': `${sidebarCollapsed ? 48 : sidebarWidth}px` } as React.CSSProperties}
+    >
       <Sidebar
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}

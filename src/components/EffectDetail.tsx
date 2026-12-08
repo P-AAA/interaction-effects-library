@@ -96,38 +96,45 @@ function Panel({
   );
 }
 
-/** 上一个 / 下一个效果：只在同个一级分类里按热度顺序走，不回首页；
- * 到头时对应按钮置灰不可点。顶部和底部各放一组。 */
-function PrevNextNav({ prev, next }: { prev?: Effect; next?: Effect }) {
+/** 上一个 / 下一个效果：轮播箭头样式，固定在显示区域左右边缘中央，
+ * 只在同个一级分类里按热度顺序走，不回首页；到头时对应按钮置灰不可点。
+ * 左右位置见 index.css 的 .effect-side-nav（桌面端用 --sidebar-offset 避开侧边栏）。 */
+function SideNav({ prev, next }: { prev?: Effect; next?: Effect }) {
+  const btnClass =
+    'effect-side-nav flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-2xl leading-none text-neutral-700 shadow-md ring-1 ring-neutral-300 backdrop-blur transition hover:bg-white hover:text-neutral-900';
+  const disabledClass =
+    'effect-side-nav flex h-11 w-11 cursor-default items-center justify-center rounded-full bg-white/60 text-2xl leading-none text-neutral-300 shadow-md ring-1 ring-neutral-200 backdrop-blur';
   return (
-    <div className="flex items-center justify-between gap-2">
+    <>
       {prev ? (
         <Link
           to={`/effect/${prev.id}`}
-          className="flex min-w-0 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 transition hover:bg-neutral-100"
+          aria-label={`上一个：${prev.titleZh}`}
+          title={`上一个：${prev.titleZh}`}
+          className={`${btnClass} effect-side-nav-left`}
         >
-          <span className="shrink-0">← 上一个</span>
-          <span className="min-w-0 truncate text-xs text-neutral-400">{prev.titleZh}</span>
+          ‹
         </Link>
       ) : (
-        <span className="flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-300">
-          ← 上一个
+        <span aria-hidden="true" className={`${disabledClass} effect-side-nav-left`}>
+          ‹
         </span>
       )}
       {next ? (
         <Link
           to={`/effect/${next.id}`}
-          className="flex min-w-0 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 transition hover:bg-neutral-100"
+          aria-label={`下一个：${next.titleZh}`}
+          title={`下一个：${next.titleZh}`}
+          className={`${btnClass} effect-side-nav-right`}
         >
-          <span className="min-w-0 truncate text-xs text-neutral-400">{next.titleZh}</span>
-          <span className="shrink-0">下一个 →</span>
+          ›
         </Link>
       ) : (
-        <span className="flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-300">
-          下一个 →
+        <span aria-hidden="true" className={`${disabledClass} effect-side-nav-right`}>
+          ›
         </span>
       )}
-    </div>
+    </>
   );
 }
 
@@ -172,7 +179,13 @@ export default function EffectDetail({
 
   return (
     <div>
-      <PrevNextNav prev={prev} next={next} />
+      <SideNav prev={prev} next={next} />
+      <Link
+        to={`/category/${encodeURIComponent(effect.componentCategory)}`}
+        className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-sm text-neutral-700 transition hover:bg-neutral-100"
+      >
+        ← 返回 {effect.componentCategory}
+      </Link>
       <h1 className="mt-2 text-2xl font-bold">
         {effect.titleZh}{' '}
         <span className="text-base font-normal text-neutral-400">{effect.titleEn}</span>
@@ -263,10 +276,6 @@ export default function EffectDetail({
           </a>
         </p>
       )}
-
-      <div className="mt-6">
-        <PrevNextNav prev={prev} next={next} />
-      </div>
     </div>
   );
 }

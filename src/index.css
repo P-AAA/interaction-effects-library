@@ -37,3 +37,23 @@ body {
 .code-scroll::-webkit-scrollbar-thumb {
   @apply rounded bg-neutral-700;
 }
+
+/* 详情页侧边翻页箭头：固定在显示区域左右边缘中央（轮播箭头样式）；
+ * 移动端贴视口边缘，桌面端（lg+）用 --sidebar-offset 避开左侧边栏（App 下发）。 */
+.effect-side-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+}
+.effect-side-nav-left {
+  left: 12px;
+}
+.effect-side-nav-right {
+  right: 12px;
+}
+@media (min-width: 1024px) {
+  .effect-side-nav-left {
+    left: calc(var(--sidebar-offset, 248px) + 12px);
+  }
+}
