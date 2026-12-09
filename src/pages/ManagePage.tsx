@@ -4,14 +4,16 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import SandboxDemo from '../components/SandboxDemo';
 
 /**
- * 投稿管理页 /manage：
+ * 投稿管理页 /manage（仅查看）：
  * - 读 submissions 全表（按投稿时间倒序），顶部显示总数与各状态数量，状态筛选 tabs；
  * - 每条显示标题、分类、状态、投稿人（昵称，没有为匿名）、投稿日期（本地时间）；
  *   点开看完整内容：描述、中英文提示词、代码（复制 + 沙箱预览）、来源链接、驳回原因；
- * - 操作：通过（pending → published）、驳回（pending / published → rejected，可填原因）、
- *   退回待审核（published → pending，走已有的 report_submission RPC）；
- *   通过/驳回走新 RPC moderate_submission（见 supabase/manage-submissions.sql，
- *   用户跑了那段 SQL 才生效；没跑时操作会报失败，不影响查看与退回待审核）。
+ * - 本页不做任何审核操作：通过 / 驳回 / 退回待审核请到 Supabase 后台
+ *   Table Editor 里直接改 submissions 表的 status 字段
+ *   （published 已发布 / pending 待审核 / rejected 已驳回），
+ *   驳回原因改 reject_reason 字段。
+ *   审核函数 moderate_submission 已不对匿名开放（见 supabase/manage-submissions.sql
+ *   末尾的 revoke），就算有人直接调接口也改不了状态。
  */
 
 type SubmissionStatus = 'published' | 'pending' | 'rejected';
@@ -122,8 +124,6 @@ function CopyButton({ text }: { text: string }) {
 
 const btnBase =
   'rounded-lg px-3 py-1.5 text-xs font-medium ring-1 transition disabled:opacity-50';
-const btnPrimary = `${btnBase} bg-neutral-900 text-white ring-neutral-900 hover:bg-neutral-700`;
-const btnDanger = `${btnBase} bg-white text-red-700 ring-red-200 hover:bg-red-50`;
 const btnGhost = `${btnBase} bg-white text-neutral-700 ring-neutral-200 hover:bg-neutral-100`;
 
 export default function ManagePage() {
@@ -131,11 +131,7 @@ export default function ManagePage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [filter, setFilter] = useState<FilterKey>('all');
-  const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [rejectingId, setRejectingId] = useState<string | null>(null);
-  const [rejectReason, setRejectReason] = useState('');
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -173,69 +169,6 @@ export default function ManagePage() {
     [rows, filter],
   );
 
-  async function runModerate(
-    row: SubmissionRow,
-    status: 'published' | 'rejected',
-    reason: string | null,
-  ) {
-    if (!supabase) return;
-    setBusyId(row.id);
-    setNotice(null);
-    const { data, error } = await supabase.rpc('moderate_submission', {
-      p_id: row.id,
-      p_status: status,
-      p_reason: reason,
-    });
-    setBusyId(null);
-    if (error) {
-      setNotice({
-        kind: 'err',
-        text: `${status === 'published' ? '通过' : '驳回'}失败：${error.message}`,
-      });
-      return;
-    }
-    if (data !== true) {
-      setNotice({
-        kind: 'err',
-        text: '操作未生效：该投稿状态可能已变化，请刷新后重试。',
-      });
-      return;
-    }
-    setNotice({
-      kind: 'ok',
-      text:
-        status === 'published'
-          ? `已通过「${row.title_zh}」`
-          : `已驳回「${row.title_zh}」`,
-    });
-    setRejectingId(null);
-    setRejectReason('');
-    setReloadKey((k) => k + 1);
-  }
-
-  async function sendBackToPending(row: SubmissionRow) {
-    if (!supabase) return;
-    setBusyId(row.id);
-    setNotice(null);
-    const { data, error } = await supabase.rpc('report_submission', {
-      p_effect_id: row.id,
-    });
-    setBusyId(null);
-    if (error) {
-      setNotice({ kind: 'err', text: `退回待审核失败：${error.message}` });
-      return;
-    }
-    if (data !== true) {
-      setNotice({
-        kind: 'err',
-        text: '操作未生效：该投稿状态可能已变化，请刷新后重试。',
-      });
-      return;
-    }
-    setNotice({ kind: 'ok', text: `已把「${row.title_zh}」退回待审核` });
-    setReloadKey((k) => k + 1);
-  }
-
   if (!isSupabaseConfigured) {
     return (
       <div>
@@ -252,29 +185,10 @@ export default function ManagePage() {
       <div className="mb-5">
         <h1 className="text-2xl font-bold">投稿管理</h1>
         <p className="mt-1 text-sm text-neutral-500">
-          别人从网站投稿的效果都在这里：谁投的、什么时候投的、投了什么内容；通过、驳回或退回待审核。
+          别人从网站投稿的效果都在这里：谁投的、什么时候投的、投了什么内容。本页仅查看，不做审核；
+          通过、驳回请到 Supabase 后台 Table Editor 里改 submissions 表的 status 字段。
         </p>
       </div>
-
-      {notice && (
-        <div
-          className={`mb-4 flex items-start justify-between gap-3 rounded-xl px-4 py-3 text-sm ring-1 ${
-            notice.kind === 'ok'
-              ? 'bg-green-50 text-green-800 ring-green-200'
-              : 'bg-red-50 text-red-800 ring-red-200'
-          }`}
-        >
-          <span>{notice.text}</span>
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
-            aria-label="关闭提示"
-            className="shrink-0 text-base leading-none opacity-60 hover:opacity-100"
-          >
-            ×
-          </button>
-        </div>
-      )}
 
       {loadError && (
         <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-700 ring-1 ring-amber-200">
@@ -343,8 +257,6 @@ export default function ManagePage() {
         <div className="mt-4 space-y-3">
           {filtered.map((row) => {
             const isExpanded = expandedId === row.id;
-            const isRejecting = rejectingId === row.id;
-            const busy = busyId === row.id;
             const submitter = row.submitter_name?.trim()
               ? row.submitter_name.trim()
               : '匿名';
@@ -378,86 +290,12 @@ export default function ManagePage() {
                   >
                     {isExpanded ? '收起内容 ↑' : '查看完整内容 ↓'}
                   </button>
-                  {row.status === 'pending' && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => runModerate(row, 'published', null)}
-                      className={btnPrimary}
-                    >
-                      通过
-                    </button>
-                  )}
-                  {row.status === 'published' && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => sendBackToPending(row)}
-                      className={btnGhost}
-                    >
-                      退回待审核
-                    </button>
-                  )}
-                  {(row.status === 'pending' || row.status === 'published') && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => {
-                        setRejectingId(isRejecting ? null : row.id);
-                        setRejectReason('');
-                      }}
-                      className={btnDanger}
-                    >
-                      驳回
-                    </button>
-                  )}
                   {row.status === 'published' && (
                     <Link to={`/effect/${row.id}`} className={`${btnGhost} inline-flex items-center`}>
                       在网站上查看 →
                     </Link>
                   )}
                 </div>
-
-                {isRejecting && (
-                  <div className="mt-3 rounded-lg bg-red-50 p-3 ring-1 ring-red-100">
-                    <label
-                      htmlFor={`reject-reason-${row.id}`}
-                      className="mb-1 block text-xs font-medium text-red-800"
-                    >
-                      驳回原因（可选，会显示给投稿管理看）
-                    </label>
-                    <textarea
-                      id={`reject-reason-${row.id}`}
-                      value={rejectReason}
-                      onChange={(e) => setRejectReason(e.target.value)}
-                      rows={2}
-                      className="w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                      placeholder="如：分类不合逻辑 / 代码无法独立运行…"
-                    />
-                    <div className="mt-2 flex gap-2">
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() =>
-                          runModerate(row, 'rejected', rejectReason.trim() || null)
-                        }
-                        className={btnDanger}
-                      >
-                        确认驳回
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setRejectingId(null);
-                          setRejectReason('');
-                        }}
-                        className={btnGhost}
-                      >
-                        取消
-                      </button>
-                    </div>
-                  </div>
-                )}
 
                 {row.reject_reason && (
                   <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 ring-1 ring-red-100">

@@ -227,7 +227,9 @@ grant execute on function public.increment_click(text) to anon, authenticated;
 grant execute on function public.increment_stat(text, text) to anon, authenticated;
 grant execute on function public.toggle_favorite(text, text) to anon, authenticated;
 grant execute on function public.report_submission(text) to anon, authenticated;
-grant execute on function public.moderate_submission(text, text, text) to anon, authenticated;
+-- 管理页已改成仅查看（2026-12-09）：不给匿名调用审核函数的权限，
+-- 审核改到 Supabase 后台 Table Editor 里直接改 status 字段。
+revoke execute on function public.moderate_submission(text, text, text) from anon, authenticated;
 
 -- ============================================================
 -- 6. RLS（行级安全）

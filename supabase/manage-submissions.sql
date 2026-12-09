@@ -1,9 +1,11 @@
 -- ============================================================
--- 投稿管理：投稿人昵称列 + 审核 RPC
+-- 投稿管理：投稿人昵称列 + 审核 RPC + 收回匿名审核权限
 -- 用法：Supabase 控制台 → SQL Editor → 粘贴本文件全部内容 → Run
 -- 注意：
--- - 管理页的查看与“退回待审核”不用跑这段 SQL 就能用；
--- - “通过 / 驳回”按钮与投稿人昵称入库，要等跑了这段 SQL 才生效。
+-- - 管理页已改成仅查看（2026-12-09），审核改到 Supabase 后台 Table Editor，
+--   直接改 submissions 表的 status 字段；
+-- - 末尾的 revoke 会收回匿名调用 moderate_submission 的权限，
+--   免得有人绕过页面直接调接口改状态；投稿人昵称入库不受影响。
 -- ============================================================
 
 -- 投稿人昵称（可选，不填为匿名）
@@ -40,4 +42,7 @@ begin
 end;
 $$;
 
-grant execute on function public.moderate_submission(text, text, text) to anon, authenticated;
+-- 管理页已改成仅查看（2026-12-09）：审核改到 Supabase 后台 Table Editor，
+-- 直接改 submissions 表的 status 字段；这里收回匿名调用权限，
+-- 免得有人绕过页面直接调接口改状态。
+revoke execute on function public.moderate_submission(text, text, text) from anon, authenticated;
