@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Effect } from '../types';
 import { EffectStats, FavoriteButton, ReportButton } from './EffectStats';
+import LazyDemo from './LazyDemo';
 
 /**
  * 效果卡片：只展示微型可运行演示区 + 名称 + 一级/二级分类标签
@@ -12,7 +13,7 @@ export default function EffectCard({ effect }: { effect: Effect }) {
   return (
     <article className="overflow-hidden rounded-2xl bg-white ring-1 ring-neutral-200 transition hover:bg-neutral-50 hover:shadow-xl hover:ring-2 hover:ring-neutral-600">
       <div className="h-48 border-b border-neutral-100 bg-neutral-50 p-3">
-        <Demo />
+        <LazyDemo demo={Demo} />
       </div>
       <div className="p-4">
         <h3 className="text-sm font-semibold">

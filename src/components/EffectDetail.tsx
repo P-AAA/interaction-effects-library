@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import type { Effect } from '../types';
 import { recordClick, recordView } from '../lib/stats';
 import { EffectStats, FavoriteButton, ReportButton } from './EffectStats';
+import LazyDemo from './LazyDemo';
 
 /** 复制按钮：写剪贴板失败时回退到 textarea + execCommand */
 function CopyButton({ text }: { text: string }) {
@@ -227,7 +228,7 @@ export default function EffectDetail({
         onPointerDownCapture={() => recordClick(effect.id)}
         className="mt-4 h-80 overflow-hidden rounded-2xl bg-neutral-50 p-4 ring-1 ring-neutral-200"
       >
-        <Demo />
+        <LazyDemo demo={Demo} eager />
       </div>
       <p className="mt-3 text-sm leading-relaxed text-neutral-600">{effect.description}</p>
 

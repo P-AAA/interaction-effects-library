@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
-import HomePage from './pages/HomePage';
-import CategoryPage from './pages/CategoryPage';
-import EffectPage from './pages/EffectPage';
-import FavoritesPage from './pages/FavoritesPage';
-import SubmitPage from './pages/SubmitPage';
-import ManagePage from './pages/ManagePage';
-import AnalyticsPage from './pages/AnalyticsPage';
 import Sidebar from './components/Sidebar';
+
+/** 路由按需加载：首屏只下载 App 壳 + 侧边栏，各页面 chunk 点到才下载 */
+const HomePage = lazy(() => import('./pages/HomePage'));
+const CategoryPage = lazy(() => import('./pages/CategoryPage'));
+const EffectPage = lazy(() => import('./pages/EffectPage'));
+const FavoritesPage = lazy(() => import('./pages/FavoritesPage'));
+const SubmitPage = lazy(() => import('./pages/SubmitPage'));
+const ManagePage = lazy(() => import('./pages/ManagePage'));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -133,30 +135,38 @@ export default function App() {
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
           <ScrollToTop />
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/category/:componentCategory" element={<CategoryPage />} />
-            <Route
-              path="/category/:componentCategory/:interactionType"
-              element={<CategoryPage />}
-            />
-            <Route path="/effect/:id" element={<EffectPage />} />
-            <Route path="/favorites" element={<FavoritesPage />} />
-            <Route path="/submit" element={<SubmitPage />} />
-            <Route path="/manage" element={<ManagePage />} />
-            <Route path="/analytics" element={<AnalyticsPage />} />
-            <Route
-              path="*"
-              element={
-                <div className="rounded-xl bg-white p-8 text-center ring-1 ring-neutral-200">
-                  <p className="text-sm text-neutral-500">页面不存在。</p>
-                  <Link to="/" className="mt-3 inline-block text-sm text-sky-600 hover:underline">
-                    回首页
-                  </Link>
-                </div>
-              }
-            />
-          </Routes>
+          <Suspense
+            fallback={
+              <div className="rounded-xl bg-white p-8 text-center ring-1 ring-neutral-200">
+                <p className="text-sm text-neutral-500">正在加载…</p>
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/category/:componentCategory" element={<CategoryPage />} />
+              <Route
+                path="/category/:componentCategory/:interactionType"
+                element={<CategoryPage />}
+              />
+              <Route path="/effect/:id" element={<EffectPage />} />
+              <Route path="/favorites" element={<FavoritesPage />} />
+              <Route path="/submit" element={<SubmitPage />} />
+              <Route path="/manage" element={<ManagePage />} />
+              <Route path="/analytics" element={<AnalyticsPage />} />
+              <Route
+                path="*"
+                element={
+                  <div className="rounded-xl bg-white p-8 text-center ring-1 ring-neutral-200">
+                    <p className="text-sm text-neutral-500">页面不存在。</p>
+                    <Link to="/" className="mt-3 inline-block text-sm text-sky-600 hover:underline">
+                      回首页
+                    </Link>
+                  </div>
+                }
+              />
+            </Routes>
+          </Suspense>
         </main>
 
         <footer className="border-t border-neutral-200 py-6 text-center text-xs text-neutral-400">

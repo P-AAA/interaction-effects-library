@@ -43,3 +43,16 @@ export interface Effect {
   /** official：官方收录；user：用户投稿 */
   source: 'official' | 'user';
 }
+
+/**
+ * 效果详情数据（描述 / 提示词 / 代码 / 来源）：
+ * 只在详情页按需加载，不随列表数据进首屏包；
+ * 与 Effect 的同名字段一一对应，详情页用它补齐轻量条目。
+ */
+export interface EffectDetails {
+  description: string;
+  promptZh: string;
+  promptEn: string;
+  codeSnippet: string;
+  sourceUrl: string | null;
+}

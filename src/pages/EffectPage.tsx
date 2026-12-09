@@ -4,6 +4,8 @@ import { getEffectById } from '../data/effects';
 import { useEffects } from '../lib/useEffects';
 import { getAllStats } from '../lib/stats';
 import type { EffectStats } from '../lib/stats';
+import { loadEffectWithDetails } from '../lib/effectDetails';
+import type { Effect } from '../types';
 import { sortEffects } from '../lib/sort';
 import EffectDetail from '../components/EffectDetail';
 
@@ -42,6 +44,23 @@ export default function EffectPage() {
     };
   }, [effect, effects, stats]);
 
+  // 详情数据按需加载：轻量条目里的描述 / 提示词 / 代码是空的，
+  // 从对应分类的详情模块里补齐后再渲染详情页。
+  const [detailed, setDetailed] = useState<Effect | null>(null);
+  useEffect(() => {
+    if (!effect) {
+      setDetailed(null);
+      return;
+    }
+    let cancelled = false;
+    void loadEffectWithDetails(effect).then((e) => {
+      if (!cancelled) setDetailed(e);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [effect]);
+
   if (!effect && loading) {
     return (
       <div className="rounded-xl bg-white p-8 text-center ring-1 ring-neutral-200">
@@ -60,5 +79,13 @@ export default function EffectPage() {
       </div>
     );
   }
-  return <EffectDetail effect={effect} prev={prev} next={next} />;
+
+  if (!detailed || detailed.id !== effect.id) {
+    return (
+      <div className="rounded-xl bg-white p-8 text-center ring-1 ring-neutral-200">
+        <p className="text-sm text-neutral-500">正在加载…</p>
+      </div>
+    );
+  }
+  return <EffectDetail effect={detailed} prev={prev} next={next} />;
 }
